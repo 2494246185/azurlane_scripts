@@ -76,20 +76,14 @@ function AttireDescPanel:UpdateIconDesc(arg_3_1, arg_3_2)
 		end)
 		self.startList:align(var_3_2:getStar())
 	elseif var_3_1 then
-		PoolMgr.GetInstance():GetPrefab(arg_3_1:getIcon(), arg_3_1:getConfig("id") .. "_self", true, function(arg_6_0)
-			self.loadedIcon = arg_3_1
-			self.loadedIconTF = arg_6_0
+		LoadSpriteAsync("ChatFrame4Display/" .. arg_3_1:getConfig("id"), function(arg_6_0)
+			local var_6_0 = self.icon:GetComponent(typeof(Image))
 
-			setParent(arg_6_0, self.chatContainer, false)
+			var_6_0.sprite = arg_6_0
 
-			tf(arg_6_0).localPosition = Vector3(0, 0, 0)
-			findTF(arg_6_0, "Text"):GetComponent(typeof(Text)).supportRichText = true
-
-			setText(findTF(arg_6_0, "Text"), arg_3_1:getConfig("desc"))
+			var_6_0:SetNativeSize()
 		end)
 	end
-
-	setActive(self.conditionTF, not var_3_1)
 end
 
 function AttireDescPanel:AddTimer(arg_7_1, arg_7_2)

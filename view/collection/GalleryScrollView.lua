@@ -99,6 +99,10 @@ function GalleryScrollView:openPicViewLayer(arg_14_1)
 		return
 	end
 
+	if GalleryConst.CheckLockTip(var_14_0.id) then
+		return
+	end
+
 	LoadContextCommand.LoadLayerOnTopContext(Context.New({
 		mediator = AppreciatePicViewMediator,
 		viewComponent = AppreciatePicViewLayer,
@@ -117,7 +121,12 @@ function GalleryScrollView:openPicViewLayer(arg_14_1)
 
 			for iter_16_0, iter_16_1 in pairs(self.cardTFList) do
 				if iter_16_1 then
-					self:updateCardUsedTag(self:getPicInfoForShowByIndex(iter_16_0), iter_16_1)
+					local var_16_0 = self:getPicInfoForShowByIndex(iter_16_0)
+
+					if var_16_0 then
+						self:updateCardUsedTag(var_16_0, iter_16_1)
+						self:updateCardNewTag(var_16_0, iter_16_1)
+					end
 				end
 			end
 		end
@@ -156,68 +165,85 @@ function GalleryScrollView:updateCard(arg_19_1, arg_19_2)
 	setText(var_19_1:Find("Text"), "#" .. arg_19_1 + 1)
 	self:updateCardImg(var_19_0, arg_19_2)
 	self:updateCardUsedTag(var_19_0, arg_19_2)
+	GalleryConst.UpdateCardLockState(arg_19_2, var_19_0.id, "LockMask")
+	self:updateCardNewTag(var_19_0, arg_19_2)
 end
 
-function GalleryScrollView:updateCardImg(arg_20_1, arg_20_2)
-	local var_20_0 = arg_20_2:Find("CardImg")
-	local var_20_1 = self:getPreviewPicPath(arg_20_1)
+function GalleryScrollView:updateCardNewTag(arg_20_1, arg_20_2)
+	local var_20_0 = arg_20_2:Find("NewTag")
 
-	setActive(var_20_0, true)
-	self.resLoader:LoadSprite(var_20_1, GetFileName(var_20_1), var_20_0, false)
+	if not IsNil(var_20_0) then
+		setActive(var_20_0, AppreciatePicConst.isNewPicInfo(arg_20_1))
+	end
 end
 
-function GalleryScrollView:updateCardUsedTag(arg_21_1, arg_21_2)
-	setActive(arg_21_2:Find("UsedTag"), self:isPicUsed(arg_21_1))
+function GalleryScrollView:updateCardImg(arg_21_1, arg_21_2)
+	local var_21_0 = arg_21_2:Find("CardImg")
+	local var_21_1 = self:getPreviewPicPath(arg_21_1)
+
+	setActive(var_21_0, true)
+	self.resLoader:LoadSprite(var_21_1, GetFileName(var_21_1), var_21_0, false)
 end
 
-function GalleryScrollView:updateEmptyCard(arg_22_1)
-	local var_22_0
+function GalleryScrollView:updateCardUsedTag(arg_22_1, arg_22_2)
+	setActive(arg_22_2:Find("UsedTag"), self:isPicUsed(arg_22_1))
+end
 
-	for iter_22_0, iter_22_1 in ipairs(self.owner.picInfoListForShow) do
-		if iter_22_1 then
-			var_22_0 = iter_22_1
+function GalleryScrollView:updateEmptyCard(arg_23_1)
+	local var_23_0
+
+	for iter_23_0, iter_23_1 in ipairs(self.owner.picInfoListForShow) do
+		if iter_23_1 then
+			var_23_0 = iter_23_1
 
 			break
 		end
 	end
 
-	if not var_22_0 then
+	if not var_23_0 then
 		return
 	end
 
-	setActive(arg_22_1:Find("SelectBtn"), false)
-	setActive(arg_22_1:Find("BlackMask"), true)
-	setActive(arg_22_1:Find("CardNum"), false)
-	setActive(arg_22_1:Find("UsedTag"), false)
-	self:updateCardImg(var_22_0, arg_22_1)
-	self:updateEmptyCardDownloadState(arg_22_1)
-end
+	setActive(arg_23_1:Find("SelectBtn"), false)
+	setActive(arg_23_1:Find("BlackMask"), true)
+	setActive(arg_23_1:Find("CardNum"), false)
+	setActive(arg_23_1:Find("UsedTag"), false)
 
-function GalleryScrollView:updateEmptyCardDownloadState(arg_23_1)
-	local var_23_0 = arg_23_1:Find("BlackMask")
+	local var_23_1 = arg_23_1:Find("LockMask")
 
-	setActive(var_23_0, true)
-
-	local var_23_1 = var_23_0:Find("Update")
-	local var_23_2 = var_23_1:Find("Btn")
-	local var_23_3 = var_23_2:Find("Text")
-	local var_23_4 = self.owner:isGalleryDownloading()
-
-	setActive(var_23_1, true)
-	setActive(var_23_2, not var_23_4)
-	setActive(var_23_1:Find("Progress"), var_23_4)
-
-	if var_23_4 then
-		local var_23_5, var_23_6 = self.owner:getGalleryDownloadProgress()
-
-		setText(var_23_3, i18n("word_manga_updating", var_23_5, var_23_6))
-	elseif self.owner:isGalleryDownloadFailed() then
-		setText(var_23_3, i18n("word_manga_updatefailure"))
-	else
-		setText(var_23_3, i18n("word_manga_checktoupdate"))
+	if not IsNil(var_23_1) then
+		setActive(var_23_1, false)
 	end
 
-	onButton(self.owner, var_23_2, function()
+	self:updateCardImg(var_23_0, arg_23_1)
+	self:updateEmptyCardDownloadState(arg_23_1)
+end
+
+function GalleryScrollView:updateEmptyCardDownloadState(arg_24_1)
+	local var_24_0 = arg_24_1:Find("BlackMask")
+
+	setActive(var_24_0, true)
+
+	local var_24_1 = var_24_0:Find("Update")
+	local var_24_2 = var_24_1:Find("Btn")
+	local var_24_3 = var_24_2:Find("Text")
+	local var_24_4 = self.owner:isGalleryDownloading()
+
+	setActive(var_24_1, true)
+	setActive(var_24_2, not var_24_4)
+	setActive(var_24_1:Find("Progress"), var_24_4)
+
+	if var_24_4 then
+		local var_24_5, var_24_6 = self.owner:getGalleryDownloadProgress()
+
+		setText(var_24_3, i18n("word_manga_updating", var_24_5, var_24_6))
+	elseif self.owner:isGalleryDownloadFailed() then
+		setText(var_24_3, i18n("word_manga_updatefailure"))
+	else
+		setText(var_24_3, i18n("word_manga_checktoupdate"))
+	end
+
+	onButton(self.owner, var_24_2, function()
 		self.owner:showDownloadMsgBox()
 	end, SFX_PANEL)
 end
@@ -227,37 +253,37 @@ function GalleryScrollView:updateEmptyCardDownloadStateList()
 		return
 	end
 
-	for iter_25_0, iter_25_1 in pairs(self.cardTFList) do
-		if iter_25_1 and self:getPicInfoForShowByIndex(iter_25_0) == false then
-			self:updateEmptyCardDownloadState(iter_25_1)
+	for iter_26_0, iter_26_1 in pairs(self.cardTFList) do
+		if iter_26_1 and self:getPicInfoForShowByIndex(iter_26_0) == false then
+			self:updateEmptyCardDownloadState(iter_26_1)
 
 			break
 		end
 	end
 end
 
-function GalleryScrollView:getPreviewPicPath(arg_26_1)
-	return GalleryConst.GetGalleryPreviewPicPathByID(arg_26_1.id)
+function GalleryScrollView:getPreviewPicPath(arg_27_1)
+	return GalleryConst.GetGalleryPreviewPicPathByID(arg_27_1.id)
 end
 
-function GalleryScrollView:isPicUsed(arg_27_1)
-	return AppreciatePicConst.isUsedPicInfo(arg_27_1)
+function GalleryScrollView:isPicUsed(arg_28_1)
+	return AppreciatePicConst.isUsedPicInfo(arg_28_1)
 end
 
 function GalleryScrollView:getPicInfoListForShow()
-	local var_28_0 = {}
+	local var_29_0 = {}
 
-	for iter_28_0, iter_28_1 in ipairs(self.owner.picInfoListForShow) do
-		if iter_28_1 then
-			table.insert(var_28_0, iter_28_1)
+	for iter_29_0, iter_29_1 in ipairs(self.owner.picInfoListForShow) do
+		if iter_29_1 then
+			table.insert(var_29_0, iter_29_1)
 		end
 	end
 
-	return var_28_0
+	return var_29_0
 end
 
-function GalleryScrollView:getPicInfoForShowByIndex(arg_29_1)
-	return self.owner:getPicInfoForShowByIndex(arg_29_1)
+function GalleryScrollView:getPicInfoForShowByIndex(arg_30_1)
+	return self.owner:getPicInfoForShowByIndex(arg_30_1)
 end
 
 return GalleryScrollView

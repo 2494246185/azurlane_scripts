@@ -427,7 +427,7 @@ function AttireLoadingPicPanel:initPicInfoList()
 	local var_49_0 = {}
 
 	for iter_49_0, iter_49_1 in ipairs(pg.gallery_config.all) do
-		if checkABExist((GalleryConst.GetGalleryPicPathByID(iter_49_1))) then
+		if checkABExist((GalleryConst.GetGalleryPicPathByID(iter_49_1))) and GalleryConst.isUnlocked(iter_49_1) then
 			table.insert(var_49_0, (AppreciatePicConst.createPicInfo(AppreciatePicConst.TYPE_GALLERY, iter_49_1)))
 		end
 	end

@@ -45,7 +45,8 @@ function MainSequenceView:Ctor()
 		MainPrevPeriodCrusingChargeTipSequence.New(),
 		MainCalcHxSequence.New(),
 		MainGuideSequence.New(),
-		MainOpenSystemSequence.New()
+		MainOpenSystemSequence.New(),
+		MainManualsSequence.New()
 	}
 end
 

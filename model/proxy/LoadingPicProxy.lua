@@ -21,6 +21,10 @@ function LoadingPicProxy:initData()
 	self.mangaNewPicOpenList = {}
 
 	self:initNewPicOpenList()
+
+	self.galleryDropNewIDList = {}
+
+	self:initGalleryDropNewIDList()
 end
 
 function LoadingPicProxy:addListener()
@@ -89,7 +93,7 @@ function LoadingPicProxy:getMangaPicIDList(arg_11_1)
 end
 
 function LoadingPicProxy:checkExistCount()
-	if #AppreciatePicConst.filterExistGalleryPicIDList(self:getGalleryPicIDList(true)) + #AppreciatePicConst.filterExistMangaPicIDList(self:getMangaPicIDList(true)) == 0 then
+	if #AppreciatePicConst.filterExistGalleryPicIDList(AppreciatePicConst.filterUnlockedGalleryPicIDList(self:getGalleryPicIDList(true))) + #AppreciatePicConst.filterExistMangaPicIDList(self:getMangaPicIDList(true)) == 0 then
 		self:sendNotification(GAME.UPDATE_LOADING_PIC_DONE, {
 			galleryPicIDList = AppreciatePicConst.getDefaultGalleryPicIDList()
 		})
@@ -118,6 +122,8 @@ function LoadingPicProxy:initNewPicOpenList()
 end
 
 function LoadingPicProxy:addGalleryNewPicOpenList(arg_14_1)
+	self:removeGalleryDropNewID(arg_14_1)
+
 	if not table.contains(AppreciatePicConst.getGalleryConfigNewIDList(), arg_14_1) then
 		return
 	end
@@ -153,6 +159,45 @@ end
 
 function LoadingPicProxy:getMangaNewPicOpenList(arg_18_1)
 	return (arg_18_1 or nil) and (self.mangaNewPicOpenList or Clone(self.mangaNewPicOpenList))
+end
+
+function LoadingPicProxy:initGalleryDropNewIDList()
+	self.galleryDropNewIDList = {}
+
+	for iter_19_0, iter_19_1 in ipairs(PlayerPrefs.GetString("galleryDrop_new_id_list", ""):split(",")) do
+		iter_19_1 = tonumber(iter_19_1)
+
+		if iter_19_1 and not table.contains(self.galleryDropNewIDList, iter_19_1) then
+			table.insert(self.galleryDropNewIDList, iter_19_1)
+		end
+	end
+end
+
+function LoadingPicProxy:addGalleryDropNewID(arg_20_1)
+	if table.contains(self.galleryDropNewIDList, arg_20_1) then
+		return
+	end
+
+	table.insert(self.galleryDropNewIDList, arg_20_1)
+	self:saveGalleryDropNewIDList()
+end
+
+function LoadingPicProxy:removeGalleryDropNewID(arg_21_1)
+	if not table.contains(self.galleryDropNewIDList, arg_21_1) then
+		return
+	end
+
+	table.removebyvalue(self.galleryDropNewIDList, arg_21_1, true)
+	self:saveGalleryDropNewIDList()
+end
+
+function LoadingPicProxy:saveGalleryDropNewIDList()
+	PlayerPrefs.SetString("galleryDrop_new_id_list", table.concat(self.galleryDropNewIDList, ","))
+	PlayerPrefs.Save()
+end
+
+function LoadingPicProxy:isGalleryDropNew(arg_23_1)
+	return table.contains(self.galleryDropNewIDList, arg_23_1)
 end
 
 return LoadingPicProxy

@@ -61,4 +61,20 @@ function ActivityRemasterAward:IsEquipmentSkin()
 	return self:GetRawDropData()[1] == DROP_TYPE_EQUIPMENT_SKIN
 end
 
+function ActivityRemasterAward:GetDropStatic()
+	if pg.activity_limit_item_guide_re[self].type == DROP_TYPE_SHIP then
+		return Drop.Create({
+			pg.activity_limit_item_guide_re[self].type,
+			ShipGroup.getDefaultShipConfig(pg.activity_limit_item_guide_re[self].drop_id).id,
+			0
+		})
+	else
+		return Drop.Create({
+			pg.activity_limit_item_guide_re[self].type,
+			pg.activity_limit_item_guide_re[self].drop_id,
+			0
+		})
+	end
+end
+
 return ActivityRemasterAward

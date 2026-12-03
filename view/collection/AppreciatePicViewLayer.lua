@@ -66,6 +66,12 @@ function AppreciatePicViewLayer:addListener()
 		self:removeLike(self.curPicInfo)
 	end, SFX_PANEL)
 	onButton(self, self.galleryPicImg, function()
+		if self:isPicInfoLocked(self.curPicInfo) then
+			GalleryConst.CheckLockTip(self.curPicInfo.id)
+
+			return
+		end
+
 		self:openFullScreenLayer()
 	end, SFX_PANEL)
 	onButton(self, self.mangaPicImg, function()
@@ -164,121 +170,139 @@ function AppreciatePicViewLayer:openFullScreenLayer()
 	}))
 end
 
-function AppreciatePicViewLayer:switchToPrePic()
-	if self.curIndex > 1 then
-		self.curIndex = self.curIndex - 1
-		self.curPicInfo = self.picInfoList[self.curIndex]
+function AppreciatePicViewLayer:findNearestUnlockedIndex(arg_32_1)
+	while self.curIndex + arg_32_1 >= 1 and self.curIndex + arg_32_1 <= #self.picInfoList do
+		if not self:isPicInfoLocked(self.picInfoList[self.curIndex + arg_32_1]) then
+			return self.curIndex + arg_32_1
+		end
+	end
 
-		self:updatePanel()
-		existCall(self.onPicSwitch, self.curPicInfo)
+	return nil
+end
+
+function AppreciatePicViewLayer:switchToPic(arg_33_1)
+	self.curIndex = arg_33_1
+	self.curPicInfo = self.picInfoList[arg_33_1]
+
+	self:updatePanel()
+	existCall(self.onPicSwitch, self.curPicInfo)
+end
+
+function AppreciatePicViewLayer:switchToPrePic()
+	local var_34_0 = self:findNearestUnlockedIndex(-1)
+
+	if var_34_0 then
+		self:switchToPic(var_34_0)
 	end
 end
 
 function AppreciatePicViewLayer:switchToNextPic()
-	if self.curIndex < #self.picInfoList then
-		self.curIndex = self.curIndex + 1
-		self.curPicInfo = self.picInfoList[self.curIndex]
+	local var_35_0 = self:findNearestUnlockedIndex(1)
 
-		self:updatePanel()
-		existCall(self.onPicSwitch, self.curPicInfo)
+	if var_35_0 then
+		self:switchToPic(var_35_0)
 	end
 end
 
-function AppreciatePicViewLayer:isPicInfoUsed(arg_34_1)
-	return AppreciatePicConst.isUsedPicInfo(arg_34_1)
+function AppreciatePicViewLayer:isPicInfoLocked(arg_36_1)
+	return arg_36_1.type == AppreciatePicConst.TYPE_GALLERY and GalleryConst.isLocked(arg_36_1.id)
 end
 
-function AppreciatePicViewLayer:removeLoadingPic(arg_35_1)
-	local var_35_0 = {}
+function AppreciatePicViewLayer:isPicInfoUsed(arg_37_1)
+	return AppreciatePicConst.isUsedPicInfo(arg_37_1)
+end
 
-	if arg_35_1.type == AppreciatePicConst.TYPE_GALLERY then
-		local var_35_1 = self.loadingPicProxy:getGalleryPicIDList()
+function AppreciatePicViewLayer:removeLoadingPic(arg_38_1)
+	local var_38_0 = {}
 
-		for iter_35_0, iter_35_1 in ipairs(var_35_1) do
-			if iter_35_1 == arg_35_1.id then
-				table.remove(var_35_1, iter_35_0)
+	if arg_38_1.type == AppreciatePicConst.TYPE_GALLERY then
+		local var_38_1 = self.loadingPicProxy:getGalleryPicIDList()
+
+		for iter_38_0, iter_38_1 in ipairs(var_38_1) do
+			if iter_38_1 == arg_38_1.id then
+				table.remove(var_38_1, iter_38_0)
 
 				break
 			end
 		end
 
-		var_35_0.galleryPicIDList = var_35_1
-	elseif arg_35_1.type == AppreciatePicConst.TYPE_MANGA then
-		local var_35_2 = self.loadingPicProxy:getMangaPicIDList()
+		var_38_0.galleryPicIDList = var_38_1
+	elseif arg_38_1.type == AppreciatePicConst.TYPE_MANGA then
+		local var_38_2 = self.loadingPicProxy:getMangaPicIDList()
 
-		for iter_35_2, iter_35_3 in ipairs(var_35_2) do
-			if iter_35_3 == arg_35_1.id then
-				table.remove(var_35_2, iter_35_2)
+		for iter_38_2, iter_38_3 in ipairs(var_38_2) do
+			if iter_38_3 == arg_38_1.id then
+				table.remove(var_38_2, iter_38_2)
 
 				break
 			end
 		end
 
-		var_35_0.mangaPicIDList = var_35_2
+		var_38_0.mangaPicIDList = var_38_2
 	end
 
-	pg.m02:sendNotification(GAME.UPDATE_LOADING_PIC, var_35_0)
+	pg.m02:sendNotification(GAME.UPDATE_LOADING_PIC, var_38_0)
 end
 
-function AppreciatePicViewLayer:addLoadingPic(arg_36_1)
-	if self:isPicInfoUsed(arg_36_1) then
-		warning("already used.", arg_36_1.type, arg_36_1.id)
+function AppreciatePicViewLayer:addLoadingPic(arg_39_1)
+	if self:isPicInfoUsed(arg_39_1) then
+		warning("already used.", arg_39_1.type, arg_39_1.id)
 
 		return
 	end
 
-	local var_36_0 = {}
-
-	if arg_36_1.type == AppreciatePicConst.TYPE_GALLERY then
-		local var_36_1 = self.loadingPicProxy:getGalleryPicIDList()
-
-		table.insert(var_36_1, arg_36_1.id)
-
-		var_36_0.galleryPicIDList = var_36_1
-	elseif arg_36_1.type == AppreciatePicConst.TYPE_MANGA then
-		local var_36_2 = self.loadingPicProxy:getMangaPicIDList()
-
-		table.insert(var_36_2, arg_36_1.id)
-
-		var_36_0.mangaPicIDList = var_36_2
-	end
-
-	pg.m02:sendNotification(GAME.UPDATE_LOADING_PIC, var_36_0)
-end
-
-function AppreciatePicViewLayer:isPicInfoLiked(arg_37_1)
-	return AppreciatePicConst.isPicInfoLiked(arg_37_1)
-end
-
-function AppreciatePicViewLayer:addLike(arg_38_1)
-	local var_38_0 = {}
-
-	if arg_38_1.type == AppreciatePicConst.TYPE_GALLERY then
-		var_38_0.picID = arg_38_1.id
-		var_38_0.isAdd = 0
-
-		pg.m02:sendNotification(GAME.APPRECIATE_GALLERY_LIKE, var_38_0)
-	elseif arg_38_1.type == AppreciatePicConst.TYPE_MANGA then
-		var_38_0.mangaID = arg_38_1.id
-		var_38_0.action = 0
-
-		pg.m02:sendNotification(GAME.APPRECIATE_MANGA_LIKE, var_38_0)
-	end
-end
-
-function AppreciatePicViewLayer:removeLike(arg_39_1)
 	local var_39_0 = {}
 
 	if arg_39_1.type == AppreciatePicConst.TYPE_GALLERY then
-		var_39_0.picID = arg_39_1.id
-		var_39_0.isAdd = 1
+		local var_39_1 = self.loadingPicProxy:getGalleryPicIDList()
 
-		pg.m02:sendNotification(GAME.APPRECIATE_GALLERY_LIKE, var_39_0)
+		table.insert(var_39_1, arg_39_1.id)
+
+		var_39_0.galleryPicIDList = var_39_1
 	elseif arg_39_1.type == AppreciatePicConst.TYPE_MANGA then
-		var_39_0.mangaID = arg_39_1.id
-		var_39_0.action = 1
+		local var_39_2 = self.loadingPicProxy:getMangaPicIDList()
 
-		pg.m02:sendNotification(GAME.APPRECIATE_MANGA_LIKE, var_39_0)
+		table.insert(var_39_2, arg_39_1.id)
+
+		var_39_0.mangaPicIDList = var_39_2
+	end
+
+	pg.m02:sendNotification(GAME.UPDATE_LOADING_PIC, var_39_0)
+end
+
+function AppreciatePicViewLayer:isPicInfoLiked(arg_40_1)
+	return AppreciatePicConst.isPicInfoLiked(arg_40_1)
+end
+
+function AppreciatePicViewLayer:addLike(arg_41_1)
+	local var_41_0 = {}
+
+	if arg_41_1.type == AppreciatePicConst.TYPE_GALLERY then
+		var_41_0.picID = arg_41_1.id
+		var_41_0.isAdd = 0
+
+		pg.m02:sendNotification(GAME.APPRECIATE_GALLERY_LIKE, var_41_0)
+	elseif arg_41_1.type == AppreciatePicConst.TYPE_MANGA then
+		var_41_0.mangaID = arg_41_1.id
+		var_41_0.action = 0
+
+		pg.m02:sendNotification(GAME.APPRECIATE_MANGA_LIKE, var_41_0)
+	end
+end
+
+function AppreciatePicViewLayer:removeLike(arg_42_1)
+	local var_42_0 = {}
+
+	if arg_42_1.type == AppreciatePicConst.TYPE_GALLERY then
+		var_42_0.picID = arg_42_1.id
+		var_42_0.isAdd = 1
+
+		pg.m02:sendNotification(GAME.APPRECIATE_GALLERY_LIKE, var_42_0)
+	elseif arg_42_1.type == AppreciatePicConst.TYPE_MANGA then
+		var_42_0.mangaID = arg_42_1.id
+		var_42_0.action = 1
+
+		pg.m02:sendNotification(GAME.APPRECIATE_MANGA_LIKE, var_42_0)
 	end
 end
 
@@ -290,10 +314,10 @@ function AppreciatePicViewLayer:addOpenList()
 	end
 end
 
-function AppreciatePicViewLayer:getPicInfoIndex(arg_41_1)
-	for iter_41_0, iter_41_1 in ipairs(self.picInfoList) do
-		if iter_41_1.id == arg_41_1.id and iter_41_1.type == arg_41_1.type then
-			return iter_41_0
+function AppreciatePicViewLayer:getPicInfoIndex(arg_44_1)
+	for iter_44_0, iter_44_1 in ipairs(self.picInfoList) do
+		if iter_44_1.id == arg_44_1.id and iter_44_1.type == arg_44_1.type then
+			return iter_44_0
 		end
 	end
 

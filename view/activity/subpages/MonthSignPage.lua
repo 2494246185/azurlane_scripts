@@ -51,6 +51,7 @@ function MonthSignPage:OnInit()
 	setActive(self.spDay, false)
 	setText(self._tf:Find("login/Text"), i18n("yearly_sign_in"))
 	setText(self._tf:Find("login/count/Text"), i18n("word_date"))
+	changeToScrollText(self._tf:Find("timer/Text"), i18n("monthsign_timer"))
 end
 
 function MonthSignPage:OnDataSetting()

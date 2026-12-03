@@ -201589,6 +201589,7 @@ end)()
 		equip_info = {},
 		weapon_id = {
 			171191,
+			171193,
 		},
 		skill_id = {},
 		hidden_skill_id = {},

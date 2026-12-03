@@ -1234058,8 +1234058,9 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
-			lastTime = 0.01,
+			ignoreB = true,
 			ignoreShield = true,
+			lastTime = 0.01,
 			shrapnel = {
 				FXID = "",
 				[1] = {
@@ -1234137,8 +1234138,9 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
-			lastTime = 0.01,
+			ignoreB = true,
 			ignoreShield = true,
+			lastTime = 0.01,
 			shrapnel = {
 				FXID = "",
 				[1] = {
@@ -1234148,9 +1234150,10 @@ end)()
 					barrage_ID = 3345205,
 				},
 				[2] = {
+					ignoreB = true,
 					bullet_ID = 3345206,
-					inheritAngle = 1,
 					emitterType = "BattleBulletEmitter",
+					inheritAngle = 1,
 					barrage_ID = 3345206,
 				},
 				[3] = {
@@ -1234216,8 +1234219,9 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
-			lastTime = 0.01,
+			ignoreB = true,
 			ignoreShield = true,
+			lastTime = 0.01,
 			shrapnel = {
 				FXID = "",
 				[1] = {
@@ -1234295,8 +1234299,9 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
-			lastTime = 0.01,
+			ignoreB = true,
 			ignoreShield = true,
+			lastTime = 0.01,
 			shrapnel = {
 				FXID = "",
 				[1] = {
@@ -1234578,6 +1234583,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1234635,6 +1234641,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1234692,6 +1234699,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1235081,6 +1235089,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1235361,6 +1235370,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1235884,6 +1235894,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1235941,6 +1235952,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1235998,6 +1236010,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236055,6 +1236068,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236112,6 +1236126,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236169,6 +1236184,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236226,6 +1236242,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236283,6 +1236300,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236340,6 +1236358,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236397,6 +1236416,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236454,6 +1236474,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236608,6 +1236629,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236672,6 +1236694,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236729,8 +1236752,9 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
-			lastTime = 0.01,
+			ignoreB = true,
 			ignoreShield = true,
+			lastTime = 0.01,
 			fragile = 1,
 			shrapnel = {
 				FXID = "",
@@ -1236797,8 +1236821,9 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
-			lastTime = 0.01,
+			ignoreB = true,
 			ignoreShield = true,
+			lastTime = 0.01,
 			fragile = 1,
 			shrapnel = {
 				FXID = "",
@@ -1236865,6 +1236890,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1236922,6 +1236948,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1237356,6 +1237383,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1237413,6 +1237441,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1237470,6 +1237499,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1237527,6 +1237557,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1237584,6 +1237615,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1237641,6 +1237673,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1237698,6 +1237731,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1237755,6 +1237789,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1237812,6 +1237847,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1237985,6 +1238021,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1238042,6 +1238079,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1238099,6 +1238137,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1238156,6 +1238195,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1238213,6 +1238253,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1238270,6 +1238311,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1238327,6 +1238369,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1238384,6 +1238427,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1238441,6 +1238485,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1238863,6 +1238908,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1238939,6 +1238985,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239130,6 +1239177,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239187,6 +1239235,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239244,6 +1239293,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239301,6 +1239351,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239358,6 +1239409,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239415,6 +1239467,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239472,6 +1239525,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239529,6 +1239583,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239586,6 +1239641,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239643,6 +1239699,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239700,6 +1239757,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239757,6 +1239815,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1239987,6 +1240046,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1240069,6 +1240129,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1240151,6 +1240212,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1240313,6 +1240375,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1240395,6 +1240458,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1240477,6 +1240541,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1240559,6 +1240624,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}
@@ -1240641,6 +1240707,7 @@ end)()
 		hit_type = {},
 		attach_buff = {},
 		extra_param = {
+			ignoreB = true,
 			ignoreShield = true,
 		},
 	}

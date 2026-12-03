@@ -50,6 +50,8 @@ function PaintingOpacity:ResizeRenderTexture(arg_5_1, arg_5_2)
 	self._rt = UnityEngine.RenderTexture.New(arg_5_1, arg_5_2, 0)
 	self._camera.targetTexture = self._rt
 
+	self:ClearRenderTextureContent()
+
 	if self._rawImage then
 		self._rawImage.texture = self._rt
 	end
@@ -205,6 +207,17 @@ function PaintingOpacity:SetLive2DPainting(arg_22_1, arg_22_2)
 	self:SetRawImageAlpha(1)
 end
 
+function PaintingOpacity:ClearRenderTextureContent()
+	if not self._rt or IsNil(self._camera) then
+		return
+	end
+
+	self._camera.clearFlags = CameraClearFlags.SolidColor
+	self._camera.backgroundColor = Color.New(0, 0, 0, 0)
+
+	self._camera:Render()
+end
+
 function PaintingOpacity:ClearRendererTexture()
 	if not self._rt then
 		return
@@ -222,13 +235,13 @@ function PaintingOpacity:GetCanvasTF()
 	return self._canvasTF
 end
 
-function PaintingOpacity:SetVisible(arg_25_1)
+function PaintingOpacity:SetVisible(arg_26_1)
 	if IsNil(self._go) then
 		return
 	end
 
-	setActive(self._go, arg_25_1)
-	self:SetRawImageAlpha(arg_25_1 and 1 or 0)
+	setActive(self._go, arg_26_1)
+	self:SetRawImageAlpha(arg_26_1 and 1 or 0)
 end
 
 function PaintingOpacity:GetVisible()

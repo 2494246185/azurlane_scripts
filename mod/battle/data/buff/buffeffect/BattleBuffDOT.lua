@@ -28,7 +28,7 @@ function ys.Battle.BattleBuffDOT:SetArgs(arg_3_1, arg_3_2)
 	self._minRestHPRatio = self._tempData.arg_list.minRestHPRatio or 0
 	self._randExtraRange = self._tempData.arg_list.randExtraRange or 0
 	self._cloakExpose = self._tempData.arg_list.cloakExpose or 0
-	self._exposeGroup = self._tempData.arg_list._exposeGroup or arg_3_2:GetID()
+	self._exposeGroup = self._tempData.arg_list.exposeGroup or arg_3_2:GetID()
 	self._level = self._level or 0
 	self._metaDot = self._tempData.arg_list.metaDot
 

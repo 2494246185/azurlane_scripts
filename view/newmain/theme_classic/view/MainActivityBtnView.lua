@@ -50,7 +50,8 @@ function MainActivityBtnView.GetSpecailBtns()
 		MainActDelegationBtn,
 		MainIslandActDelegationBtn,
 		MainVoteEntranceBtn,
-		MainActCompensatBtn
+		MainActCompensatBtn,
+		MainManualsBtn
 	}
 end
 

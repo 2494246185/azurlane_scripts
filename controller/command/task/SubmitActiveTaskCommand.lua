@@ -109,7 +109,8 @@ function SubmitActiveTaskCommand:submitActivity(arg_6_1, arg_6_2, arg_6_3, arg_6
 					var_7_0 = PlayerConst.addTranDrop(arg_7_0.award_list, {})
 
 					self:sendNotification(self:GetSubmitActivityTaskDone(), {
-						awards = var_7_0
+						awards = var_7_0,
+						callback = arg_6_1.awardCallback
 					}, arg_6_1.task_ids)
 				end
 			elseif table.contains(TotalTaskProxy.normal_task_type, arg_6_3) then
@@ -128,7 +129,8 @@ function SubmitActiveTaskCommand:submitActivity(arg_6_1, arg_6_2, arg_6_3, arg_6
 				end
 
 				self:sendNotification(self:GetSubmitActivityTaskDone(), {
-					awards = var_7_0
+					awards = var_7_0,
+					callback = arg_6_1.awardCallback
 				}, arg_6_1.task_ids)
 			end
 

@@ -68,6 +68,9 @@ function WorldPortLayer:init()
 	GetImageSpriteFromAtlasAsync(var_2_0:getIcon(), "", self.rtNShopRes:Find("icon/Image"), false)
 	setText(self.rtNShopRes:Find("icon/name"), var_2_0:getName())
 
+	self.btnPurchase = self.rtNShop:Find("frame/content/purchase/btnPurchase")
+	self.btnCancel = self.rtNShop:Find("frame/content/purchase/mode/btnCancel")
+	self.shopPurchase = WorldShopPurchase.New(self, self.rtNShop:Find("frame/content/purchase"))
 	self.rtTop = self.rtBlurPanel:Find("adapt/top")
 	self.btnBack = self.rtTop:Find("title/back_button")
 	self.rtTopTitle = self.rtTop:Find("title")
@@ -138,6 +141,10 @@ function WorldPortLayer:didEnter()
 	onButton(self, self.btnDockyard, function()
 		self:emit(WorldPortMediator.OnOpenBay)
 	end, SFX_PANEL)
+	onButton(self, self.btnPurchase, function()
+		self.shopPurchase:setShop(self.nGoodsPortDic[self.nShopPortId])
+		self.shopPurchase:Switch()
+	end)
 	self:UpdatePainting(self:GetPaintingInfo())
 	self:UpdateTaskTip()
 	self:UpdateCDTip()
@@ -151,6 +158,10 @@ function WorldPortLayer:didEnter()
 
 	self:SetPage(self.contextData.page or WorldPortLayer.PageMain)
 	self:EaseInUI()
+end
+
+function WorldPortLayer:updateShopGoodList()
+	self:UpdateNShopGoods(self.nShopPortId or self.port.id)
 end
 
 function WorldPortLayer:onBackPressed()
@@ -211,55 +222,55 @@ function WorldPortLayer:GetPaintingInfo()
 	end
 end
 
-function WorldPortLayer:UpdatePainting(arg_13_1, arg_13_2)
-	self.paintingName = arg_13_1
+function WorldPortLayer:UpdatePainting(arg_15_1, arg_15_2)
+	self.paintingName = arg_15_1
 
-	setPaintingPrefab(self.rtPainting, arg_13_1, "chuanwu")
+	setPaintingPrefab(self.rtPainting, arg_15_1, "chuanwu")
 
-	if arg_13_2 then
+	if arg_15_2 then
 		self:AddGlitchArtEffectForPating(self.rtPainting)
 	end
 end
 
-function WorldPortLayer:AddGlitchArtEffectForPating(arg_14_1)
-	for iter_14_0, iter_14_1 in ipairs((arg_14_1:GetComponentsInChildren(typeof(Image)):ToTable())) do
-		iter_14_1.material = self.glitchArtMaterial
+function WorldPortLayer:AddGlitchArtEffectForPating(arg_16_1)
+	for iter_16_0, iter_16_1 in ipairs((arg_16_1:GetComponentsInChildren(typeof(Image)):ToTable())) do
+		iter_16_1.material = self.glitchArtMaterial
 	end
 end
 
-function WorldPortLayer:RecyclePainting(arg_15_1)
-	if arg_15_1:Find("fitter").childCount > 0 then
-		for iter_15_0, iter_15_1 in ipairs((arg_15_1:GetComponentsInChildren(typeof(Image)):ToTable())) do
-			if iter_15_1.material ~= iter_15_1.defaultGraphicMaterial then
-				iter_15_1.material = iter_15_1.defaultGraphicMaterial
+function WorldPortLayer:RecyclePainting(arg_17_1)
+	if arg_17_1:Find("fitter").childCount > 0 then
+		for iter_17_0, iter_17_1 in ipairs((arg_17_1:GetComponentsInChildren(typeof(Image)):ToTable())) do
+			if iter_17_1.material ~= iter_17_1.defaultGraphicMaterial then
+				iter_17_1.material = iter_17_1.defaultGraphicMaterial
 
-				iter_15_1.material:SetColor("_Color", Color.white)
+				iter_17_1.material:SetColor("_Color", Color.white)
 			end
 		end
 
-		setGray(arg_15_1, false, true)
+		setGray(arg_17_1, false, true)
 
-		local var_15_0 = arg_15_1:Find("fitter"):GetChild(0)
+		local var_17_0 = arg_17_1:Find("fitter"):GetChild(0)
 
-		retPaintingPrefab(arg_15_1, var_15_0.name)
+		retPaintingPrefab(arg_17_1, var_17_0.name)
 
-		local var_15_1 = var_15_0:Find("temp_mask")
+		local var_17_1 = var_17_0:Find("temp_mask")
 
-		if var_15_1 then
-			Destroy(var_15_1)
+		if var_17_1 then
+			Destroy(var_17_1)
 		end
 	end
 end
 
-function WorldPortLayer:DisplayTopUI(arg_16_1)
-	setActive(self.rtImageTitle, arg_16_1 == WorldPortLayer.PageMain)
-	setActive(self.rtImageTitleTask, arg_16_1 == WorldPortLayer.PageTask)
-	setActive(self.rtImageTitleShop, arg_16_1 == WorldPortLayer.PageShop or arg_16_1 == WorldPortLayer.PageNShop)
-	setActive(self.rtTopLeft, arg_16_1 ~= WorldPortLayer.PageNShop)
-	setActive(self.rtTopRight, arg_16_1 == WorldPortLayer.PageMain)
-	setActive(self.rtTopBottom, arg_16_1 == WorldPortLayer.PageMain)
-	setActive(self.rtBg, arg_16_1 ~= WorldPortLayer.PageNShop)
-	setActive(self.rtBgNShop, arg_16_1 == WorldPortLayer.PageNShop)
+function WorldPortLayer:DisplayTopUI(arg_18_1)
+	setActive(self.rtImageTitle, arg_18_1 == WorldPortLayer.PageMain)
+	setActive(self.rtImageTitleTask, arg_18_1 == WorldPortLayer.PageTask)
+	setActive(self.rtImageTitleShop, arg_18_1 == WorldPortLayer.PageShop or arg_18_1 == WorldPortLayer.PageNShop)
+	setActive(self.rtTopLeft, arg_18_1 ~= WorldPortLayer.PageNShop)
+	setActive(self.rtTopRight, arg_18_1 == WorldPortLayer.PageMain)
+	setActive(self.rtTopBottom, arg_18_1 == WorldPortLayer.PageMain)
+	setActive(self.rtBg, arg_18_1 ~= WorldPortLayer.PageNShop)
+	setActive(self.rtBgNShop, arg_18_1 == WorldPortLayer.PageNShop)
 end
 
 function WorldPortLayer:DisposeTopUI()
@@ -267,24 +278,24 @@ function WorldPortLayer:DisposeTopUI()
 end
 
 function WorldPortLayer:NewPortLeft()
-	local var_18_0 = WSPortLeft.New()
+	local var_20_0 = WSPortLeft.New()
 
-	var_18_0.transform = self.rtTopLeft
+	var_20_0.transform = self.rtTopLeft
 
-	var_18_0:Setup()
-	var_18_0:UpdateMap(nowWorld():GetActiveMap())
+	var_20_0:Setup()
+	var_20_0:UpdateMap(nowWorld():GetActiveMap())
 
-	return var_18_0
+	return var_20_0
 end
 
-function WorldPortLayer:EnterPortAnim(arg_19_1)
-	local var_19_0 = self.rtEnterIcon:GetComponent(typeof(DftAniEvent))
+function WorldPortLayer:EnterPortAnim(arg_21_1)
+	local var_21_0 = self.rtEnterIcon:GetComponent(typeof(DftAniEvent))
 
-	if var_19_0 then
-		var_19_0:SetTriggerEvent(function(arg_20_0)
-			arg_19_1()
+	if var_21_0 then
+		var_21_0:SetTriggerEvent(function(arg_22_0)
+			arg_21_1()
 		end)
-		var_19_0:SetEndEvent(function(arg_21_0)
+		var_21_0:SetEndEvent(function(arg_23_0)
 			setActive(self.rtEnterIcon, false)
 		end)
 	end
@@ -292,27 +303,27 @@ function WorldPortLayer:EnterPortAnim(arg_19_1)
 	setActive(self.rtEnterIcon, true)
 end
 
-function WorldPortLayer:EaseInUI(arg_22_1)
+function WorldPortLayer:EaseInUI(arg_24_1)
 	self.isTweening = true
 
-	local var_22_0 = {}
+	local var_24_0 = {}
 
 	self:CancelUITween()
 
 	if #self.enterIcon > 0 and not self.contextData.isEnter then
-		table.insert(var_22_0, function(arg_23_0)
+		table.insert(var_24_0, function(arg_25_0)
 			setActive(self.rtTop, false)
 			self:EnterPortAnim(function()
 				setActive(self.rtTop, true)
 
-				return arg_23_0()
+				return arg_25_0()
 			end)
 		end)
 	else
 		setActive(self.rtEnterIcon, false)
 	end
 
-	seriesAsync(var_22_0, function()
+	seriesAsync(var_24_0, function()
 		setAnchoredPosition(self.rtTopLeft, {
 			x = -self.rtTopLeft.rect.width
 		})
@@ -331,12 +342,12 @@ function WorldPortLayer:EaseInUI(arg_22_1)
 		LeanTween.moveY(self.rtTopBottom, 0, WorldConst.UIEaseDuration):setEase(LeanTweenType.easeOutSine):setOnComplete(System.Action(function()
 			self.isTweening = false
 
-			return existCall(arg_22_1)
+			return existCall(arg_24_1)
 		end))
 	end)
 end
 
-function WorldPortLayer:EaseOutUI(arg_27_1)
+function WorldPortLayer:EaseOutUI(arg_29_1)
 	self:CancelUITween()
 	LeanTween.moveX(self.rtTopLeft, -self.rtTopLeft.rect.width, WorldConst.UIEaseDuration):setEase(LeanTweenType.easeOutSine)
 	LeanTween.moveX(self.rtTopRight, self.rtTopRight.rect.width, WorldConst.UIEaseDuration):setEase(LeanTweenType.easeOutSine)
@@ -344,7 +355,7 @@ function WorldPortLayer:EaseOutUI(arg_27_1)
 	LeanTween.moveY(self.rtTopBottom, -self.rtTopRight.rect.height, WorldConst.UIEaseDuration):setEase(LeanTweenType.easeOutSine):setOnComplete(System.Action(function()
 		self.isTweening = false
 
-		return existCall(arg_27_1)
+		return existCall(arg_29_1)
 	end))
 end
 
@@ -355,49 +366,49 @@ function WorldPortLayer:CancelUITween()
 	LeanTween.cancel(go(self.rtTopBottom))
 end
 
-function WorldPortLayer:SetPlayer(arg_30_1)
-	self.player = arg_30_1
+function WorldPortLayer:SetPlayer(arg_32_1)
+	self.player = arg_32_1
 
-	self.resPanel:setPlayer(arg_30_1)
+	self.resPanel:setPlayer(arg_32_1)
 end
 
-function WorldPortLayer:SetAtlas(arg_31_1)
-	self.atlas = arg_31_1
+function WorldPortLayer:SetAtlas(arg_33_1)
+	self.atlas = arg_33_1
 
 	self.atlas:AddListener(WorldAtlas.EventUpdateNGoodsCount, self.onUpdateNGoods)
 
 	self.nGoodsDic = {}
 	self.nGoodsPortDic = {}
 
-	for iter_31_0, iter_31_1 in pairs(arg_31_1.nShopGoodsDic) do
-		self.nGoodsDic[iter_31_0] = Goods.Create({
-			id = iter_31_0,
-			count = iter_31_1
+	for iter_33_0, iter_33_1 in pairs(arg_33_1.nShopGoodsDic) do
+		self.nGoodsDic[iter_33_0] = Goods.Create({
+			id = iter_33_0,
+			count = iter_33_1
 		}, Goods.TYPE_WORLD_NSHOP)
 
-		local var_31_0 = self.nGoodsDic[iter_31_0]:getConfig("port_id")
+		local var_33_0 = self.nGoodsDic[iter_33_0]:getConfig("port_id")
 
-		self.nGoodsPortDic[var_31_0] = self.nGoodsPortDic[var_31_0] or {}
+		self.nGoodsPortDic[var_33_0] = self.nGoodsPortDic[var_33_0] or {}
 
-		table.insert(self.nGoodsPortDic[var_31_0], self.nGoodsDic[iter_31_0])
+		table.insert(self.nGoodsPortDic[var_33_0], self.nGoodsDic[iter_33_0])
 	end
 
-	for iter_31_2, iter_31_3 in pairs(self.nGoodsPortDic) do
-		table.sort(iter_31_3, CompareFuncs({
-			function(arg_32_0)
-				return -arg_32_0:getConfig("priority")
+	for iter_33_2, iter_33_3 in pairs(self.nGoodsPortDic) do
+		table.sort(iter_33_3, CompareFuncs({
+			function(arg_34_0)
+				return -arg_34_0:getConfig("priority")
 			end,
-			function(arg_33_0)
-				return arg_33_0.id
+			function(arg_35_0)
+				return arg_35_0.id
 			end
 		}))
 	end
 end
 
-function WorldPortLayer:SetPort(arg_34_1)
-	local var_34_0 = nowWorld()
+function WorldPortLayer:SetPort(arg_36_1)
+	local var_36_0 = nowWorld()
 
-	self.port = arg_34_1
+	self.port = arg_36_1
 
 	self.port:AddListener(WorldMapPort.EventUpdateTaskIds, self.onUpdateTasks)
 	self.port:AddListener(WorldMapPort.EventUpdateGoods, self.onUpdateGoods)
@@ -407,36 +418,36 @@ function WorldPortLayer:SetPort(arg_34_1)
 		if self.port:IsValid() then
 			self:UpdateRefreshTime(self.port.expiredTime - pg.TimeMgr.GetInstance():GetServerTime())
 		else
-			self:emit(WorldPortMediator.OnReqPort, var_34_0:GetActiveMap().id)
+			self:emit(WorldPortMediator.OnReqPort, var_36_0:GetActiveMap().id)
 		end
 	end, 1, -1)
 
 	self.refreshTimer:Start()
 	self.refreshTimer.func()
 
-	local var_34_1 = var_34_0:GetActiveMap():GetFleet()
+	local var_36_1 = var_36_0:GetActiveMap():GetFleet()
 
 	self.wsPortLeft = self:NewPortLeft()
 
-	local var_34_2 = self.port:GetRealm()
+	local var_36_2 = self.port:GetRealm()
 
-	setActive(self.btnOperation, var_34_2 == 0 or var_34_2 == var_34_0:GetRealm())
-	setActive(self.btnDockyard, var_34_2 == 0 or var_34_2 == var_34_0:GetRealm())
-	setActive(self.btnSupply, self.nGoodsPortDic[arg_34_1.id])
-	setActive(self.resPanel._tf, var_34_0:IsSystemOpen(WorldConst.SystemResource))
+	setActive(self.btnOperation, var_36_2 == 0 or var_36_2 == var_36_0:GetRealm())
+	setActive(self.btnDockyard, var_36_2 == 0 or var_36_2 == var_36_0:GetRealm())
+	setActive(self.btnSupply, self.nGoodsPortDic[arg_36_1.id])
+	setActive(self.resPanel._tf, var_36_0:IsSystemOpen(WorldConst.SystemResource))
 
-	self.inventory = var_34_0:GetInventoryProxy()
+	self.inventory = var_36_0:GetInventoryProxy()
 
 	self.inventory:AddListener(WorldInventoryProxy.EventUpdateItem, self.onUpdateMoneyCount)
 	self:OnUpdateMoneyCount()
 
-	self.taskProxy = var_34_0:GetTaskProxy()
+	self.taskProxy = var_36_0:GetTaskProxy()
 
 	self.taskProxy:AddListener(WorldTaskProxy.EventUpdateTask, self.onUpdateTasks)
 end
 
-function WorldPortLayer:SetBg(arg_36_1)
-	self.portBg = pg.world_port_data[arg_36_1].port_bg
+function WorldPortLayer:SetBg(arg_38_1)
+	self.portBg = pg.world_port_data[arg_38_1].port_bg
 
 	setImageAlpha(self.rtBg, #self.portBg > 0 and 1 or 0)
 
@@ -444,7 +455,7 @@ function WorldPortLayer:SetBg(arg_36_1)
 		GetImageSpriteFromAtlasAsync("world/port/" .. self.portBg, "", self.rtBg)
 	end
 
-	self.enterIcon = pg.world_port_data[arg_36_1].port_entrance_icon
+	self.enterIcon = pg.world_port_data[arg_38_1].port_entrance_icon
 
 	setActive(self.rtEnterIcon, #self.enterIcon > 0)
 
@@ -474,49 +485,57 @@ function WorldPortLayer:OnUpdateGoods()
 	end
 end
 
-function WorldPortLayer:OnUpdateNGoods(arg_39_1, arg_39_2, arg_39_3, arg_39_4)
+function WorldPortLayer:OnUpdateNGoods(arg_41_1, arg_41_2, arg_41_3, arg_41_4)
 	if self.page == WorldPortLayer.PageNShop then
-		self.nGoodsDic[arg_39_3].buyCount = arg_39_4
+		self.nGoodsDic[arg_41_3].buyCount = arg_41_4
 
-		setText(self.rtNGoodsDic[arg_39_3]:Find("count_contain/count"), self.nGoodsDic[arg_39_3]:GetPurchasableCnt() .. "/" .. self.nGoodsDic[arg_39_3]:GetLimitGoodCount())
-		setActive(self.rtNGoodsDic[arg_39_3]:Find("mask"), not self.nGoodsDic[arg_39_3]:canPurchase())
-		setActive(self.rtNGoodsDic[arg_39_3]:Find("new"), false)
+		setText(self.rtNGoodsDic[arg_41_3]:Find("count_contain/count"), self.nGoodsDic[arg_41_3]:GetPurchasableCnt() .. "/" .. self.nGoodsDic[arg_41_3]:GetLimitGoodCount())
+		setActive(self.rtNGoodsDic[arg_41_3]:Find("mask"), not self.nGoodsDic[arg_41_3]:canPurchase())
+		setActive(self.rtNGoodsDic[arg_41_3]:Find("new"), false)
+
+		if self.shopPurchase:IsOn() then
+			self.shopPurchase:Switch()
+		end
 	else
 		self:SetPageDirty(WorldPortLayer.PageNShop)
 	end
 end
 
-function WorldPortLayer:SetPage(arg_40_1)
-	if self.page ~= arg_40_1 then
-		if WorldPortLayer.BlurPages[self.page or 0] ~= WorldPortLayer.BlurPages[arg_40_1] then
-			if WorldPortLayer.BlurPages[arg_40_1] then
+function WorldPortLayer:SetPage(arg_42_1)
+	if self.page ~= arg_42_1 then
+		if WorldPortLayer.BlurPages[self.page or 0] ~= WorldPortLayer.BlurPages[arg_42_1] then
+			if WorldPortLayer.BlurPages[arg_42_1] then
 				pg.UIMgr.GetInstance():BlurPanel(self.rtBlurPanel)
 			else
 				pg.UIMgr.GetInstance():UnOverlayPanel(self.rtBlurPanel, self._tf)
 			end
 		end
 
-		if arg_40_1 == WorldPortLayer.PageShop and self.paintingName == "buzhihuo_shop" then
+		if arg_42_1 == WorldPortLayer.PageShop and self.paintingName == "buzhihuo_shop" then
 			self:showRandomShipWord(pg.navalacademy_shoppingstreet_template[1].words_enter, true, "enter")
 		end
 
-		self.page = arg_40_1
+		self.page = arg_42_1
 
 		self:UpdatePage()
 
-		self.contextData.page = arg_40_1
+		self.contextData.page = arg_42_1
 	end
 end
 
-function WorldPortLayer:SetPageDirty(arg_41_1)
-	self.dirtyFlags[arg_41_1] = true
+function WorldPortLayer:SetPageDirty(arg_43_1)
+	self.dirtyFlags[arg_43_1] = true
 end
 
-function WorldPortLayer:IsPageDirty(arg_42_1)
-	return self.dirtyFlags[arg_42_1] == true or self.dirtyFlags[arg_42_1] == nil
+function WorldPortLayer:IsPageDirty(arg_44_1)
+	return self.dirtyFlags[arg_44_1] == true or self.dirtyFlags[arg_44_1] == nil
 end
 
 function WorldPortLayer:UpdatePage()
+	if self.shopPurchase and self.shopPurchase:IsOn() and self.page ~= WorldPortLayer.PageNShop then
+		self.shopPurchase:Switch()
+	end
+
 	self:DisplayTopUI(self.page)
 	setActive(self.rtTasks, self.page == WorldPortLayer.PageTask)
 	setActive(self.rtShop, self.page == WorldPortLayer.PageShop)
@@ -536,42 +555,42 @@ end
 function WorldPortLayer:UpdateTasks()
 	self.dirtyFlags[WorldPortLayer.PageTask] = false
 
-	local var_44_0 = self.rtTasks:Find("frame/viewport/content")
-	local var_44_1 = _.map(self.port.taskIds, function(arg_45_0)
+	local var_46_0 = self.rtTasks:Find("frame/viewport/content")
+	local var_46_1 = _.map(self.port.taskIds, function(arg_47_0)
 		return WorldTask.New({
-			id = arg_45_0
+			id = arg_47_0
 		})
 	end)
 
-	table.sort(var_44_1, CompareFuncs(WorldTask.sortDic))
-	UIItemList.StaticAlign(var_44_0, var_44_0:GetChild(0), #var_44_1, function(arg_46_0, arg_46_1, arg_46_2)
-		if arg_46_0 == UIItemList.EventUpdate then
-			local var_46_0 = var_44_1[arg_46_1 + 1]
+	table.sort(var_46_1, CompareFuncs(WorldTask.sortDic))
+	UIItemList.StaticAlign(var_46_0, var_46_0:GetChild(0), #var_46_1, function(arg_48_0, arg_48_1, arg_48_2)
+		if arg_48_0 == UIItemList.EventUpdate then
+			local var_48_0 = var_46_1[arg_48_1 + 1]
 
-			self.wsTasks[arg_46_1 + 1] = self.wsTasks[arg_46_1 + 1] or WSPortTask.New(arg_46_2)
+			self.wsTasks[arg_48_1 + 1] = self.wsTasks[arg_48_1 + 1] or WSPortTask.New(arg_48_2)
 
-			self.wsTasks[arg_46_1 + 1]:Setup(var_44_1[arg_46_1 + 1])
-			onButton(self, self.wsTasks[arg_46_1 + 1].btnInactive, function()
-				self:emit(WorldPortMediator.OnAccepetTask, var_46_0, self.port.id)
+			self.wsTasks[arg_48_1 + 1]:Setup(var_46_1[arg_48_1 + 1])
+			onButton(self, self.wsTasks[arg_48_1 + 1].btnInactive, function()
+				self:emit(WorldPortMediator.OnAccepetTask, var_48_0, self.port.id)
 			end, SFX_PANEL)
-			onButton(self, self.wsTasks[arg_46_1 + 1].btnOnGoing, function()
-				self:showTaskWindow(var_46_0)
+			onButton(self, self.wsTasks[arg_48_1 + 1].btnOnGoing, function()
+				self:showTaskWindow(var_48_0)
 			end, SFX_PANEL)
-			onButton(self, self.wsTasks[arg_46_1 + 1].btnFinished, function()
-				self:emit(WorldPortMediator.OnSubmitTask, var_46_0)
+			onButton(self, self.wsTasks[arg_48_1 + 1].btnFinished, function()
+				self:emit(WorldPortMediator.OnSubmitTask, var_48_0)
 			end, SFX_PANEL)
 
-			self.wsTasks[arg_46_1 + 1].onDrop = function(arg_50_0)
-				self:emit(WorldPortLayer.ON_DROP, arg_50_0)
+			self.wsTasks[arg_48_1 + 1].onDrop = function(arg_52_0)
+				self:emit(WorldPortLayer.ON_DROP, arg_52_0)
 			end
 		end
 	end)
-	setActive(self.rtTasks:Find("frame/empty"), #var_44_1 == 0)
+	setActive(self.rtTasks:Find("frame/empty"), #var_46_1 == 0)
 end
 
 function WorldPortLayer:DisposeTasks()
-	_.each(self.wsTasks, function(arg_52_0)
-		arg_52_0:Dispose()
+	_.each(self.wsTasks, function(arg_54_0)
+		arg_54_0:Dispose()
 	end)
 
 	self.wsTasks = {}
@@ -580,34 +599,34 @@ end
 function WorldPortLayer:UpdateGoods()
 	self.dirtyFlags[WorldPortLayer.PageShop] = false
 
-	local var_53_0 = self.rtShop:Find("frame/scrollview/view")
-	local var_53_1 = underscore.to_array(self.port.goods)
+	local var_55_0 = self.rtShop:Find("frame/scrollview/view")
+	local var_55_1 = underscore.to_array(self.port.goods)
 
-	table.sort(var_53_1, CompareFuncs({
-		function(arg_54_0)
-			return -arg_54_0.config.priority
+	table.sort(var_55_1, CompareFuncs({
+		function(arg_56_0)
+			return -arg_56_0.config.priority
 		end,
-		function(arg_55_0)
-			return arg_55_0.id
+		function(arg_57_0)
+			return arg_57_0.id
 		end
 	}))
-	UIItemList.StaticAlign(var_53_0, var_53_0:GetChild(0), #var_53_1, function(arg_56_0, arg_56_1, arg_56_2)
-		arg_56_1 = arg_56_1 + 1
+	UIItemList.StaticAlign(var_55_0, var_55_0:GetChild(0), #var_55_1, function(arg_58_0, arg_58_1, arg_58_2)
+		arg_58_1 = arg_58_1 + 1
 
-		if arg_56_0 == UIItemList.EventUpdate then
-			local var_56_0 = var_53_1[arg_56_1]
+		if arg_58_0 == UIItemList.EventUpdate then
+			local var_58_0 = var_55_1[arg_58_1]
 
-			self.wsGoods[arg_56_1] = self.wsGoods[arg_56_1] or WSPortGoods.New(arg_56_2)
+			self.wsGoods[arg_58_1] = self.wsGoods[arg_58_1] or WSPortGoods.New(arg_58_2)
 
-			self.wsGoods[arg_56_1]:Setup(var_53_1[arg_56_1])
-			onButton(self, self.wsGoods[arg_56_1].transform, function()
-				if var_56_0.count > 0 then
+			self.wsGoods[arg_58_1]:Setup(var_55_1[arg_58_1])
+			onButton(self, self.wsGoods[arg_58_1].transform, function()
+				if var_58_0.count > 0 then
 					pg.MsgboxMgr.GetInstance():ShowMsgBox({
 						yesText = "text_buy",
 						type = MSGBOX_TYPE_SINGLE_ITEM,
-						drop = var_56_0.item,
+						drop = var_58_0.item,
 						onYes = function()
-							self:emit(WorldPortMediator.OnBuyGoods, var_56_0)
+							self:emit(WorldPortMediator.OnBuyGoods, var_58_0)
 						end
 					})
 				end
@@ -617,8 +636,8 @@ function WorldPortLayer:UpdateGoods()
 end
 
 function WorldPortLayer:DisposeGoods()
-	_.each(self.wsGoods, function(arg_60_0)
-		arg_60_0:Dispose()
+	_.each(self.wsGoods, function(arg_62_0)
+		arg_62_0:Dispose()
 	end)
 
 	self.wsGoods = {}
@@ -627,114 +646,144 @@ end
 function WorldPortLayer:UpdateNShopPorts()
 	self.dirtyFlags[WorldPortLayer.PageNShop] = false
 
-	local var_61_0 = underscore.keys(self.nGoodsPortDic)
+	local var_63_0 = underscore.keys(self.nGoodsPortDic)
 
-	table.sort(var_61_0)
+	table.sort(var_63_0)
 
-	for iter_61_0, iter_61_1 in ipairs(var_61_0) do
-		if not self.poolTplPort[iter_61_0] then
+	for iter_63_0, iter_63_1 in ipairs(var_63_0) do
+		if not self.poolTplPort[iter_63_0] then
 			table.insert(self.poolTplPort, cloneTplTo(self.tplPort, self.containerPort))
 		end
 
-		local var_61_1 = self.poolTplPort[iter_61_0]
+		local var_63_1 = self.poolTplPort[iter_63_0]
 
-		setText(self.poolTplPort[iter_61_0]:Find("Text"), pg.world_port_data[iter_61_1].name)
-		setActive(var_61_1:Find("tip"), self.atlas.markPortDic.newGoods[iter_61_1])
-		onToggle(self, var_61_1, function(arg_62_0)
-			if arg_62_0 then
-				if self.nShopPortId == iter_61_1 then
+		setText(self.poolTplPort[iter_63_0]:Find("Text"), pg.world_port_data[iter_63_1].name)
+		setActive(var_63_1:Find("tip"), self.atlas.markPortDic.newGoods[iter_63_1])
+		onToggle(self, var_63_1, function(arg_64_0)
+			if arg_64_0 then
+				if self.nShopPortId == iter_63_1 then
 					return
 				end
 
-				setActive(var_61_1:Find("tip"), false)
-				self.atlas:UpdatePortMarkNShop(iter_61_1, false)
+				setActive(var_63_1:Find("tip"), false)
+				self.atlas:UpdatePortMarkNShop(iter_63_1, false)
 				self:UpdateNShopTip()
-				self:UpdateNShopGoods(iter_61_1)
+				self:UpdateNShopGoods(iter_63_1)
+				self.shopPurchase:setShop(self.nGoodsPortDic[self.nShopPortId])
+				self.shopPurchase:Reset()
 			end
 		end, SFX_PANEL)
-		triggerToggle(var_61_1, iter_61_1 == self.port.id)
+		triggerToggle(var_63_1, iter_63_1 == self.port.id)
 	end
 end
 
-function WorldPortLayer:UpdateNShopGoods(arg_63_1)
-	self.nShopPortId = arg_63_1
+function WorldPortLayer:UpdateNShopGoods(arg_65_1)
+	self.nShopPortId = arg_65_1
 
-	local var_63_0 = self.atlas:GetPressingUnlockCount()
-	local var_63_1 = self.atlas:GetPressingUnlockRecordCount(arg_63_1)
-	local var_63_2 = {}
+	local var_65_0 = self.atlas:GetPressingUnlockCount()
+	local var_65_1 = self.atlas:GetPressingUnlockRecordCount(arg_65_1)
+	local var_65_2 = {}
 
-	for iter_63_0, iter_63_1 in ipairs(self.nGoodsPortDic[arg_63_1]) do
-		local var_63_3 = iter_63_1:getConfig("unlock_num")
+	for iter_65_0, iter_65_1 in ipairs(self.nGoodsPortDic[arg_65_1]) do
+		local var_65_3 = iter_65_1:getConfig("unlock_num")
 
-		var_63_2[var_63_3] = var_63_2[var_63_3] or {}
+		var_65_2[var_65_3] = var_65_2[var_65_3] or {}
 
-		table.insert(var_63_2[var_63_3], iter_63_1)
+		table.insert(var_65_2[var_65_3], iter_65_1)
 	end
 
 	self.rtNGoodsDic = {}
 
-	local var_63_4 = underscore.keys(var_63_2)
+	local var_65_4 = underscore.keys(var_65_2)
 
-	table.sort(var_63_4)
-	UIItemList.StaticAlign(self.rtNGoodsContainer, self.rtNGoodsContainer:Find("group"), #var_63_4, function(arg_64_0, arg_64_1, arg_64_2)
-		arg_64_1 = arg_64_1 + 1
+	table.sort(var_65_4)
+	UIItemList.StaticAlign(self.rtNGoodsContainer, self.rtNGoodsContainer:Find("group"), #var_65_4, function(arg_66_0, arg_66_1, arg_66_2)
+		arg_66_1 = arg_66_1 + 1
 
-		if arg_64_0 == UIItemList.EventUpdate then
-			local var_64_0 = var_63_4[arg_64_1]
+		if arg_66_0 == UIItemList.EventUpdate then
+			local var_66_0 = var_65_4[arg_66_1]
 
-			setActive(arg_64_2:Find("title"), arg_64_1 > 1)
-			setText(arg_64_2:Find("title/other/Text"), i18n("world_instruction_port_goods_locked"))
-			setText(arg_64_2:Find("title/other/progress"), math.min(var_63_0, var_64_0) .. "/" .. var_64_0)
+			setActive(arg_66_2:Find("title"), arg_66_1 > 1)
+			setText(arg_66_2:Find("title/other/Text"), i18n("world_instruction_port_goods_locked"))
+			setText(arg_66_2:Find("title/other/progress"), math.min(var_65_0, var_66_0) .. "/" .. var_66_0)
 
-			local var_64_1 = arg_64_2:Find("container")
+			local var_66_1 = arg_66_2:Find("container")
 
-			UIItemList.StaticAlign(var_64_1, var_64_1:Find("item_tpl"), #var_63_2[var_64_0], function(arg_65_0, arg_65_1, arg_65_2)
-				arg_65_1 = arg_65_1 + 1
+			UIItemList.StaticAlign(var_66_1, var_66_1:Find("item_tpl"), #var_65_2[var_66_0], function(arg_67_0, arg_67_1, arg_67_2)
+				arg_67_1 = arg_67_1 + 1
 
-				if arg_65_0 == UIItemList.EventUpdate then
-					local var_65_0 = var_63_2[var_64_0][arg_65_1]
+				if arg_67_0 == UIItemList.EventUpdate then
+					local var_67_0 = var_65_2[var_66_0][arg_67_1]
 
-					self.rtNGoodsDic[var_63_2[var_64_0][arg_65_1].id] = arg_65_2
+					self.rtNGoodsDic[var_65_2[var_66_0][arg_67_1].id] = arg_67_2
 
-					local var_65_1 = var_65_0:getDropInfo()
+					local var_67_1 = var_67_0:getDropInfo()
 
-					updateDrop(arg_65_2:Find("IconTpl"), var_65_1)
-					setText(arg_65_2:Find("name_mask/name"), shortenString(var_65_1:getConfig("name"), 6))
+					updateDrop(arg_67_2:Find("IconTpl"), var_67_1)
+					setText(arg_67_2:Find("name_mask/name"), shortenString(var_67_1:getConfig("name"), 6))
 
-					local var_65_2 = var_65_0:GetPriceInfo()
+					local var_67_2 = var_67_0:GetPriceInfo()
 
-					GetImageSpriteFromAtlasAsync(var_65_2:getIcon(), "", arg_65_2:Find("consume/contain/icon"), false)
-					setText(arg_65_2:Find("consume/contain/Text"), var_65_2.count)
-					setText(arg_65_2:Find("count_contain/count"), var_65_0:GetPurchasableCnt() .. "/" .. var_65_0:GetLimitGoodCount())
-					setText(arg_65_2:Find("count_contain/label"), i18n("activity_shop_exchange_count"))
-					setText(arg_65_2:Find("mask/tag/sellout_tag"), i18n("word_sell_out"))
-					setActive(arg_65_2:Find("mask"), not var_65_0:canPurchase())
-					setText(arg_65_2:Find("lock/Image/Text"), i18n("word_sell_lock"))
-					setActive(arg_65_2:Find("lock"), var_63_0 < var_64_0)
-					setActive(arg_65_2:Find("new"), var_65_0.buyCount == 0 and var_63_1 < var_64_0 and var_64_0 <= var_63_0)
-					onButton(self, arg_65_2, function()
-						((var_65_0:GetLimitGoodCount() > 1 or nil) and (self.multiWindow or self.singleWindow)):ExecuteAction("Open", var_65_0, function(arg_67_0, arg_67_1)
-							self:emit(WorldPortMediator.OnBuyNShopGoods, arg_67_0, arg_67_1)
+					GetImageSpriteFromAtlasAsync(var_67_2:getIcon(), "", arg_67_2:Find("consume/contain/icon"), false)
+					setText(arg_67_2:Find("consume/contain/Text"), var_67_2.count)
+					setText(arg_67_2:Find("count_contain/count"), var_67_0:GetPurchasableCnt() .. "/" .. var_67_0:GetLimitGoodCount())
+					setText(arg_67_2:Find("count_contain/label"), i18n("activity_shop_exchange_count"))
+					setText(arg_67_2:Find("mask/tag/sellout_tag"), i18n("word_sell_out"))
+					setActive(arg_67_2:Find("mask"), not var_67_0:canPurchase())
+					setText(arg_67_2:Find("lock/Image/Text"), i18n("word_sell_lock"))
+					setActive(arg_67_2:Find("lock"), var_65_0 < var_66_0)
+					setActive(arg_67_2:Find("new"), var_67_0.buyCount == 0 and var_65_1 < var_66_0 and var_66_0 <= var_65_0)
+
+					local var_67_3 = self.shopPurchase:isInShoppingCart(var_67_0.id)
+
+					setActive(arg_67_2:Find("select"), var_65_0 >= var_66_0 and self.shopPurchase:IsOn())
+					setActive(arg_67_2:Find("select/on"), var_67_3)
+					onButton(self, arg_67_2, function()
+						if self.shopPurchase:IsOn() then
+							self.shopPurchase:updateShoppingCart(var_67_0, function()
+								local var_69_0 = self.shopPurchase:isInShoppingCart(var_67_0.id)
+
+								setActive(arg_67_2:Find("select/on"), var_69_0)
+
+								if var_69_0 then
+									setText(arg_67_2:Find("count_contain/count"), string.format("%d/%d", self.shopPurchase:getGoodBuyCount(var_67_0.id), var_67_0:GetPurchasableCnt()))
+									setText(arg_67_2:Find("count_contain/label"), i18n("world_shop_purchase_count"))
+								else
+									setText(arg_67_2:Find("count_contain/count"), var_67_0:GetPurchasableCnt() .. "/" .. var_67_0:GetLimitGoodCount())
+									setText(arg_67_2:Find("count_contain/label"), i18n("activity_shop_exchange_count"))
+								end
+							end)
+
+							return
+						end
+
+						;((var_67_0:GetLimitGoodCount() > 1 or nil) and (self.multiWindow or self.singleWindow)):ExecuteAction("Open", var_67_0, function(arg_70_0, arg_70_1)
+							self:emit(WorldPortMediator.OnBuyNShopGoods, {
+								[arg_70_0.id] = {
+									vo = arg_70_0,
+									buyCount = arg_70_1
+								}
+							})
 						end)
 					end, SFX_PANEL)
 				end
 			end)
 		end
 	end)
-	self.atlas:SetPressingUnlockRecordCount(arg_63_1, var_63_0)
+	self.atlas:SetPressingUnlockRecordCount(arg_65_1, var_65_0)
 end
 
-function WorldPortLayer:OnUpdateMoneyCount(arg_68_1, arg_68_2, arg_68_3)
-	if not arg_68_1 or arg_68_3.id == WorldItem.PortMoneyId then
-		local var_68_0 = self.inventory:GetItemCount(WorldItem.PortMoneyId)
+function WorldPortLayer:OnUpdateMoneyCount(arg_71_1, arg_71_2, arg_71_3)
+	if not arg_71_1 or arg_71_3.id == WorldItem.PortMoneyId then
+		local var_71_0 = self.inventory:GetItemCount(WorldItem.PortMoneyId)
 
-		setText(self.rtShop:Find("quick_count/value"), var_68_0)
-		setText(self.rtNShopRes:Find("Text"), var_68_0)
+		setText(self.rtShop:Find("quick_count/value"), var_71_0)
+		setText(self.rtNShopRes:Find("Text"), var_71_0)
 	end
 end
 
-function WorldPortLayer:UpdateRefreshTime(arg_69_1)
-	setText(self.cdTF:Find("Text"), pg.TimeMgr.GetInstance():DescCDTime(arg_69_1))
+function WorldPortLayer:UpdateRefreshTime(arg_72_1)
+	setText(self.cdTF:Find("Text"), pg.TimeMgr.GetInstance():DescCDTime(arg_72_1))
 end
 
 function WorldPortLayer:UpdateCDTip()
@@ -756,58 +805,58 @@ function WorldPortLayer:UpdateNShopTip()
 	end
 end
 
-function WorldPortLayer:showTaskWindow(arg_73_1)
-	local var_73_0 = self.rtTaskWindow:Find("main_window/left_panel")
+function WorldPortLayer:showTaskWindow(arg_76_1)
+	local var_76_0 = self.rtTaskWindow:Find("main_window/left_panel")
 
-	setActive(var_73_0:Find("bg"), arg_73_1:IsSpecialType())
+	setActive(var_76_0:Find("bg"), arg_76_1:IsSpecialType())
 
-	if #arg_73_1.config.rare_task_icon > 0 then
-		GetImageSpriteFromAtlasAsync("shipyardicon/" .. arg_73_1.config.rare_task_icon, "", var_73_0:Find("card"), true)
+	if #arg_76_1.config.rare_task_icon > 0 then
+		GetImageSpriteFromAtlasAsync("shipyardicon/" .. arg_76_1.config.rare_task_icon, "", var_76_0:Find("card"), true)
 	else
-		GetImageSpriteFromAtlasAsync("ui/worldportui_atlas", "nobody", var_73_0:Find("card"), true)
+		GetImageSpriteFromAtlasAsync("ui/worldportui_atlas", "nobody", var_76_0:Find("card"), true)
 	end
 
-	local var_73_1 = self.rtTaskWindow:Find("main_window/right_panel")
+	local var_76_1 = self.rtTaskWindow:Find("main_window/right_panel")
 
-	setText(var_73_1:Find("title/Text"), arg_73_1.config.name)
-	setText(var_73_1:Find("content/desc"), arg_73_1.config.rare_task_text)
-	setText(var_73_1:Find("content/slider_progress/Text"), arg_73_1:getProgress() .. "/" .. arg_73_1:getMaxProgress())
-	setSlider(var_73_1:Find("content/slider"), 0, arg_73_1:getMaxProgress(), arg_73_1:getProgress())
+	setText(var_76_1:Find("title/Text"), arg_76_1.config.name)
+	setText(var_76_1:Find("content/desc"), arg_76_1.config.rare_task_text)
+	setText(var_76_1:Find("content/slider_progress/Text"), arg_76_1:getProgress() .. "/" .. arg_76_1:getMaxProgress())
+	setSlider(var_76_1:Find("content/slider"), 0, arg_76_1:getMaxProgress(), arg_76_1:getProgress())
 
-	local var_73_2 = var_73_1:Find("content/item_tpl")
-	local var_73_3 = var_73_1:Find("content/award_bg/panel/content")
-	local var_73_4 = arg_73_1.config.show
+	local var_76_2 = var_76_1:Find("content/item_tpl")
+	local var_76_3 = var_76_1:Find("content/award_bg/panel/content")
+	local var_76_4 = arg_76_1.config.show
 
-	removeAllChildren(var_73_3)
+	removeAllChildren(var_76_3)
 
-	for iter_73_0, iter_73_1 in ipairs(var_73_4) do
-		local var_73_5 = cloneTplTo(var_73_2, var_73_3)
-		local var_73_6 = {
-			type = iter_73_1[1],
-			id = iter_73_1[2],
-			count = iter_73_1[3]
+	for iter_76_0, iter_76_1 in ipairs(var_76_4) do
+		local var_76_5 = cloneTplTo(var_76_2, var_76_3)
+		local var_76_6 = {
+			type = iter_76_1[1],
+			id = iter_76_1[2],
+			count = iter_76_1[3]
 		}
 
-		updateDrop(var_73_5, var_73_6)
-		onButton(self, var_73_5, function()
-			self:emit(WorldPortLayer.ON_DROP, var_73_6)
+		updateDrop(var_76_5, var_76_6)
+		onButton(self, var_76_5, function()
+			self:emit(WorldPortLayer.ON_DROP, var_76_6)
 		end, SFX_PANEL)
-		setActive(var_73_5, true)
+		setActive(var_76_5, true)
 	end
 
-	setActive(var_73_2, false)
-	setActive(var_73_1:Find("content/award_bg/arror"), #var_73_4 > 3)
-	onButton(self, var_73_1:Find("btn_close"), function()
+	setActive(var_76_2, false)
+	setActive(var_76_1:Find("content/award_bg/arror"), #var_76_4 > 3)
+	onButton(self, var_76_1:Find("btn_close"), function()
 		self:hideTaskWindow()
 	end, SFX_CANCEL)
 	onButton(self, self.rtTaskWindow:Find("bg"), function()
 		self:hideTaskWindow()
 	end, SFX_CANCEL)
-	onButton(self, var_73_1:Find("btn_go"), function()
+	onButton(self, var_76_1:Find("btn_go"), function()
 		self:hideTaskWindow()
-		self:emit(WorldPortMediator.OnTaskGoto, arg_73_1.id)
+		self:emit(WorldPortMediator.OnTaskGoto, arg_76_1.id)
 	end, SFX_PANEL)
-	setButtonEnabled(var_73_1:Find("btn_go"), arg_73_1:GetFollowingAreaId() or arg_73_1:GetFollowingEntrance())
+	setButtonEnabled(var_76_1:Find("btn_go"), arg_76_1:GetFollowingAreaId() or arg_76_1:GetFollowingEntrance())
 	setActive(self.rtTaskWindow, true)
 	pg.UIMgr.GetInstance():BlurPanel(self.rtTaskWindow)
 end

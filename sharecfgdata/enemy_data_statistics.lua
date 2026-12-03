@@ -171849,7 +171849,7 @@ end)()
 		armor = 0,
 		friendly_cld = 0,
 		id = 91187,
-		scale = 200,
+		scale = 120,
 		prefab = "unknownV_boss_creep",
 		cannon_growth = 0,
 		pilot_ai_template_id = 20006,

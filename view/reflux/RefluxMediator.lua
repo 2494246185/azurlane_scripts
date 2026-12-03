@@ -64,7 +64,9 @@ function RefluxMediator:handleNotification(arg_8_1)
 	if var_8_0 == GAME.REFLUX_SIGN_DONE then
 		if self:isCanUpdateView(self.viewComponent.signView) then
 			self.viewComponent.signView:updateUI()
-			self.viewComponent:emit(BaseUI.ON_ACHIEVE, var_8_1.awards)
+			self.viewComponent:emit(BaseUI.ON_ACHIEVE, var_8_1.awards, function()
+				self.viewComponent:TriggerToggle(RefluxScene.Summary)
+			end)
 		end
 
 		self.viewComponent:updateRedPotList()
@@ -108,8 +110,8 @@ function RefluxMediator:handleNotification(arg_8_1)
 	end
 end
 
-function RefluxMediator:isCanUpdateView(arg_9_1)
-	if arg_9_1 and arg_9_1:GetLoaded() then
+function RefluxMediator:isCanUpdateView(arg_10_1)
+	if arg_10_1 and arg_10_1:GetLoaded() then
 		return true
 	else
 		return false

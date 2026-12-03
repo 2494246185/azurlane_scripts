@@ -559,17 +559,23 @@ function ActivityProxy:getBannerDisplays()
 		end
 	end
 
-	return var_56_0
+	return _.select(var_56_0, function(arg_59_0)
+		if arg_59_0.platform and type(arg_59_0.platform) == "table" and #arg_59_0.platform > 0 then
+			return table.contains(arg_59_0.platform, PLATFORM)
+		end
+
+		return true
+	end)
 end
 
-function ActivityProxy:getActiveBannerByType(arg_59_1)
-	if not pg.activity_banner.get_id_list_by_type[arg_59_1] then
+function ActivityProxy:getActiveBannerByType(arg_60_1)
+	if not pg.activity_banner.get_id_list_by_type[arg_60_1] then
 		return nil
 	end
 
-	for iter_59_0, iter_59_1 in ipairs(pg.activity_banner.get_id_list_by_type[arg_59_1]) do
-		if pg.TimeMgr.GetInstance():inTime(pg.activity_banner[iter_59_1].time) then
-			return pg.activity_banner[iter_59_1]
+	for iter_60_0, iter_60_1 in ipairs(pg.activity_banner.get_id_list_by_type[arg_60_1]) do
+		if pg.TimeMgr.GetInstance():inTime(pg.activity_banner[iter_60_1].time) then
+			return pg.activity_banner[iter_60_1]
 		end
 	end
 
@@ -577,70 +583,70 @@ function ActivityProxy:getActiveBannerByType(arg_59_1)
 end
 
 function ActivityProxy:getNoticeBannerDisplays()
-	return _.map(pg.activity_banner_notice.all, function(arg_61_0)
-		return pg.activity_banner_notice[arg_61_0]
+	return _.map(pg.activity_banner_notice.all, function(arg_62_0)
+		return pg.activity_banner_notice[arg_62_0]
 	end)
 end
 
-function ActivityProxy:findNextAutoActivity(arg_62_1)
-	local var_62_0
-	local var_62_1 = pg.TimeMgr.GetInstance()
-	local var_62_2 = var_62_1:GetServerTime()
+function ActivityProxy:findNextAutoActivity(arg_63_1)
+	local var_63_0
+	local var_63_1 = pg.TimeMgr.GetInstance()
+	local var_63_2 = var_63_1:GetServerTime()
 
-	for iter_62_0, iter_62_1 in ipairs(arg_62_1 and arg_62_1 ~= "" and self:getCorePanelActivities(arg_62_1) or self:getPanelActivities()) do
-		if not iter_62_1.autoActionForbidden then
-			local var_62_3 = iter_62_1:getConfig("type")
+	for iter_63_0, iter_63_1 in ipairs(arg_63_1 and arg_63_1 ~= "" and self:getCorePanelActivities(arg_63_1) or self:getPanelActivities()) do
+		if not iter_63_1.autoActionForbidden then
+			local var_63_3 = iter_63_1:getConfig("type")
 
-			if var_62_3 == ActivityConst.ACTIVITY_TYPE_7DAYSLOGIN then
-				local var_62_4 = iter_62_1:getConfig("config_client")
+			if var_63_3 == ActivityConst.ACTIVITY_TYPE_7DAYSLOGIN then
+				local var_63_4 = iter_63_1:getConfig("config_client")
 
-				if var_62_4 and var_62_4.manulSign == true then
+				if var_63_4 and var_63_4.manulSign == true then
 					-- block empty
-				elseif iter_62_1.data1 < #pg.activity_7_day_sign[iter_62_1:getConfig("config_id")].front_drops and not var_62_1:IsSameDay(var_62_2, iter_62_1.data2) and var_62_2 > iter_62_1.data2 then
-					var_62_0 = iter_62_1
+				elseif iter_63_1.data1 < #pg.activity_7_day_sign[iter_63_1:getConfig("config_id")].front_drops and not var_63_1:IsSameDay(var_63_2, iter_63_1.data2) and var_63_2 > iter_63_1.data2 then
+					var_63_0 = iter_63_1
 
 					break
 				end
-			elseif var_62_3 == ActivityConst.ACTIVITY_TYPE_PROGRESSLOGIN then
-				if iter_62_1.data1 < 7 and not var_62_1:IsSameDay(var_62_2, iter_62_1.data2) or iter_62_1.data1 == 7 and not iter_62_1.achieved and getProxy(ChapterProxy):isClear(204) then
-					var_62_0 = iter_62_1
+			elseif var_63_3 == ActivityConst.ACTIVITY_TYPE_PROGRESSLOGIN then
+				if iter_63_1.data1 < 7 and not var_63_1:IsSameDay(var_63_2, iter_63_1.data2) or iter_63_1.data1 == 7 and not iter_63_1.achieved and getProxy(ChapterProxy):isClear(204) then
+					var_63_0 = iter_63_1
 
 					break
 				end
-			elseif var_62_3 == ActivityConst.ACTIVITY_TYPE_MONTHSIGN then
-				local var_62_5 = pg.TimeMgr.GetInstance():STimeDescS(var_62_2, "*t")
+			elseif var_63_3 == ActivityConst.ACTIVITY_TYPE_MONTHSIGN then
+				local var_63_5 = pg.TimeMgr.GetInstance():STimeDescS(var_63_2, "*t")
 
-				iter_62_1:setSpecialData("reMonthSignDay", nil)
+				iter_63_1:setSpecialData("reMonthSignDay", nil)
 
-				if var_62_5.year ~= iter_62_1.data1 or var_62_5.month ~= iter_62_1.data2 then
-					iter_62_1.data1 = var_62_5.year
-					iter_62_1.data2 = var_62_5.month
-					iter_62_1.data1_list = {}
-					var_62_0 = iter_62_1
-
-					break
-				elseif not table.contains(iter_62_1.data1_list, var_62_5.day) then
-					var_62_0 = iter_62_1
+				if var_63_5.year ~= iter_63_1.data1 or var_63_5.month ~= iter_63_1.data2 then
+					iter_63_1.data1 = var_63_5.year
+					iter_63_1.data2 = var_63_5.month
+					iter_63_1.data1_list = {}
+					var_63_0 = iter_63_1
 
 					break
-				elseif var_62_5.day > #iter_62_1.data1_list and pg.activity_month_sign[iter_62_1.data2].resign_count > iter_62_1.data3 then
-					for iter_62_2 = var_62_5.day, 1, -1 do
-						if not table.contains(iter_62_1.data1_list, iter_62_2) then
-							iter_62_1:setSpecialData("reMonthSignDay", iter_62_2)
+				elseif not table.contains(iter_63_1.data1_list, var_63_5.day) then
+					var_63_0 = iter_63_1
+
+					break
+				elseif var_63_5.day > #iter_63_1.data1_list and pg.activity_month_sign[iter_63_1.data2].resign_count > iter_63_1.data3 then
+					for iter_63_2 = var_63_5.day, 1, -1 do
+						if not table.contains(iter_63_1.data1_list, iter_63_2) then
+							iter_63_1:setSpecialData("reMonthSignDay", iter_63_2)
 
 							break
 						end
 					end
 
-					var_62_0 = iter_62_1
+					var_63_0 = iter_63_1
 				end
-			elseif iter_62_1.id == ActivityConst.SHADOW_PLAY_ID and iter_62_1.clientData1 == 0 then
-				local var_62_6 = iter_62_1:getConfig("config_data")[1]
-				local var_62_7 = getProxy(TaskProxy)
-				local var_62_8 = var_62_7:getTaskById(var_62_6) or var_62_7:getFinishTaskById(var_62_6)
+			elseif iter_63_1.id == ActivityConst.SHADOW_PLAY_ID and iter_63_1.clientData1 == 0 then
+				local var_63_6 = iter_63_1:getConfig("config_data")[1]
+				local var_63_7 = getProxy(TaskProxy)
+				local var_63_8 = var_63_7:getTaskById(var_63_6) or var_63_7:getFinishTaskById(var_63_6)
 
-				if var_62_8 and not var_62_8:isReceive() then
-					var_62_0 = iter_62_1
+				if var_63_8 and not var_63_8:isReceive() then
+					var_63_0 = iter_63_1
 
 					break
 				end
@@ -648,161 +654,145 @@ function ActivityProxy:findNextAutoActivity(arg_62_1)
 		end
 	end
 
-	if not var_62_0 then
-		for iter_62_3, iter_62_4 in pairs(self.data) do
-			if not iter_62_4:isShow() and iter_62_4:getConfig("type") == ActivityConst.ACTIVITY_TYPE_7DAYSLOGIN and iter_62_4.data1 < #pg.activity_7_day_sign[iter_62_4:getConfig("config_id")].front_drops and not var_62_1:IsSameDay(var_62_2, iter_62_4.data2) and var_62_2 > iter_62_4.data2 then
-				var_62_0 = iter_62_4
+	if not var_63_0 then
+		for iter_63_3, iter_63_4 in pairs(self.data) do
+			if not iter_63_4:isShow() and iter_63_4:getConfig("type") == ActivityConst.ACTIVITY_TYPE_7DAYSLOGIN and iter_63_4.data1 < #pg.activity_7_day_sign[iter_63_4:getConfig("config_id")].front_drops and not var_63_1:IsSameDay(var_63_2, iter_63_4.data2) and var_63_2 > iter_63_4.data2 then
+				var_63_0 = iter_63_4
 
 				break
 			end
 		end
 	end
 
-	return var_62_0
+	return var_63_0
 end
 
 function ActivityProxy:findRefluxAutoActivity()
-	local var_63_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_REFLUX)
+	local var_64_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_REFLUX)
 
-	if var_63_0 and not var_63_0:isEnd() and not var_63_0.autoActionForbidden then
-		local var_63_1 = pg.TimeMgr.GetInstance()
+	if var_64_0 and not var_64_0:isEnd() and not var_64_0.autoActionForbidden then
+		local var_64_1 = pg.TimeMgr.GetInstance()
 
-		if var_63_0.data1_list[2] < #pg.return_sign_template.all and not var_63_1:IsSameDay(var_63_1:GetServerTime(), var_63_0.data1_list[1]) then
+		if var_64_0.data1_list[2] < #pg.return_sign_template.all and not var_64_1:IsSameDay(var_64_1:GetServerTime(), var_64_0.data1_list[1]) then
 			return 1
 		end
 	end
 end
 
 function ActivityProxy:existRefluxAwards()
-	local var_64_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_REFLUX)
+	local var_65_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_REFLUX)
 
-	if var_64_0 and not var_64_0:isEnd() then
-		for iter_64_0 = #pg.return_pt_template.all, 1, -1 do
-			if var_64_0.data3 >= pg.return_pt_template[pg.return_pt_template.all[iter_64_0]].pt_require and pg.return_pt_template.all[iter_64_0] > var_64_0.data4 then
+	if var_65_0 and not var_65_0:isEnd() then
+		for iter_65_0 = #pg.return_pt_template.all, 1, -1 do
+			if var_65_0.data3 >= pg.return_pt_template[pg.return_pt_template.all[iter_65_0]].pt_require and pg.return_pt_template.all[iter_65_0] > var_65_0.data4 then
 				return true
 			end
 		end
 
-		local var_64_1 = getProxy(TaskProxy)
+		local var_65_1 = getProxy(TaskProxy)
 
-		if _.any(_(var_64_0:getConfig("config_data")[7]):chain():map(function(arg_65_0)
-			return arg_65_0[2]
-		end):flatten():map(function(arg_66_0)
-			return var_64_1:getTaskById(arg_66_0) or var_64_1:getFinishTaskById(arg_66_0) or false
-		end):filter(function(arg_67_0)
-			return not not arg_67_0
-		end):value(), function(arg_68_0)
-			return arg_68_0:getTaskStatus() == 1
+		if _.any(_(var_65_0:getConfig("config_data")[7]):chain():map(function(arg_66_0)
+			return arg_66_0[2]
+		end):flatten():map(function(arg_67_0)
+			return var_65_1:getTaskById(arg_67_0) or var_65_1:getFinishTaskById(arg_67_0) or false
+		end):filter(function(arg_68_0)
+			return not not arg_68_0
+		end):value(), function(arg_69_0)
+			return arg_69_0:getTaskStatus() == 1
 		end) then
 			return true
 		end
 	end
 end
 
-function ActivityProxy:getActivityById(arg_69_1)
-	return Clone(self.data[arg_69_1])
+function ActivityProxy:getActivityById(arg_70_1)
+	return Clone(self.data[arg_70_1])
 end
 
-function ActivityProxy:RawGetActivityById(arg_70_1)
-	return self.data[arg_70_1]
+function ActivityProxy:RawGetActivityById(arg_71_1)
+	return self.data[arg_71_1]
 end
 
-function ActivityProxy:updateActivity(arg_71_1)
-	assert(self.data[arg_71_1.id], "activity should exist" .. arg_71_1.id)
-	assert(isa(arg_71_1, Activity), "activity should instance of Activity")
+function ActivityProxy:updateActivity(arg_72_1)
+	assert(self.data[arg_72_1.id], "activity should exist" .. arg_72_1.id)
+	assert(isa(arg_72_1, Activity), "activity should instance of Activity")
 
-	if isa(arg_71_1, CrusingActivity) or isa(arg_71_1, Hei5Activity) then
-		local var_71_0 = arg_71_1:GetUpdateToastData(self.data[arg_71_1.id])
+	if isa(arg_72_1, CrusingActivity) or isa(arg_72_1, Hei5Activity) then
+		local var_72_0 = arg_72_1:GetUpdateToastData(self.data[arg_72_1.id])
 
-		if var_71_0 then
-			pg.ToastMgr.GetInstance():ShowToast(pg.ToastMgr.TYPE_CRUSING, var_71_0)
+		if var_72_0 then
+			pg.ToastMgr.GetInstance():ShowToast(pg.ToastMgr.TYPE_CRUSING, var_72_0)
 		end
 	end
 
-	self.data[arg_71_1.id] = arg_71_1
-
-	self:sendNotification(ActivityProxy.ACTIVITY_UPDATED, arg_71_1:clone())
-	self:sendNotification(GAME.SYN_GRAFTING_ACTIVITY, {
-		id = arg_71_1.id
-	})
-	BuffHelper.GenBuffsForActivity(arg_71_1)
-end
-
-function ActivityProxy:addActivity(arg_72_1)
-	assert(self.data[arg_72_1.id] == nil, "activity already exist" .. arg_72_1.id)
-	assert(isa(arg_72_1, Activity), "activity should instance of Activity")
-
 	self.data[arg_72_1.id] = arg_72_1
 
-	self:sendNotification(ActivityProxy.ACTIVITY_ADDED, arg_72_1:clone())
+	self:sendNotification(ActivityProxy.ACTIVITY_UPDATED, arg_72_1:clone())
+	self:sendNotification(GAME.SYN_GRAFTING_ACTIVITY, {
+		id = arg_72_1.id
+	})
+	BuffHelper.GenBuffsForActivity(arg_72_1)
+end
 
-	if arg_72_1.stopTime > 0 then
+function ActivityProxy:addActivity(arg_73_1)
+	assert(self.data[arg_73_1.id] == nil, "activity already exist" .. arg_73_1.id)
+	assert(isa(arg_73_1, Activity), "activity should instance of Activity")
+
+	self.data[arg_73_1.id] = arg_73_1
+
+	self:sendNotification(ActivityProxy.ACTIVITY_ADDED, arg_73_1:clone())
+
+	if arg_73_1.stopTime > 0 then
 		table.insert(self.stopList, {
-			arg_72_1.stopTime,
-			arg_72_1.id
+			arg_73_1.stopTime,
+			arg_73_1.id
 		})
 		table.sort(self.stopList, CompareFuncs({
-			function(arg_73_0)
-				return arg_73_0[1]
+			function(arg_74_0)
+				return arg_74_0[1]
 			end
 		}))
 	end
 end
 
-function ActivityProxy:deleteActivityById(arg_74_1)
-	assert(self.data[arg_74_1], "activity should exist" .. arg_74_1)
+function ActivityProxy:deleteActivityById(arg_75_1)
+	assert(self.data[arg_75_1], "activity should exist" .. arg_75_1)
 
-	self.data[arg_74_1] = nil
+	self.data[arg_75_1] = nil
 
-	self:sendNotification(ActivityProxy.ACTIVITY_DELETED, arg_74_1)
+	self:sendNotification(ActivityProxy.ACTIVITY_DELETED, arg_75_1)
 
-	local var_74_0 = table.getIndex(self.stopList, function(arg_75_0)
-		return arg_75_0[2] == arg_74_1
+	local var_75_0 = table.getIndex(self.stopList, function(arg_76_0)
+		return arg_76_0[2] == arg_75_1
 	end)
 
-	if var_74_0 then
-		table.remove(self.stopList, var_74_0)
+	if var_75_0 then
+		table.remove(self.stopList, var_75_0)
 	end
 end
 
-function ActivityProxy:IsActivityNotEnd(arg_76_1)
-	return self.data[arg_76_1] and not self.data[arg_76_1]:isEnd()
+function ActivityProxy:IsActivityNotEnd(arg_77_1)
+	return self.data[arg_77_1] and not self.data[arg_77_1]:isEnd()
 end
 
-function ActivityProxy:readyToAchieveByType(arg_77_1)
-	local var_77_0 = false
+function ActivityProxy:readyToAchieveByType(arg_78_1)
+	local var_78_0 = false
 
-	for iter_77_0, iter_77_1 in ipairs((self:getActivitiesByType(arg_77_1))) do
-		if iter_77_1:readyToAchieve() then
-			var_77_0 = true
+	for iter_78_0, iter_78_1 in ipairs((self:getActivitiesByType(arg_78_1))) do
+		if iter_78_1:readyToAchieve() then
+			var_78_0 = true
 
 			break
 		end
 	end
 
-	return var_77_0
+	return var_78_0
 end
 
-function ActivityProxy:getBuildActivityCfgByID(arg_78_1)
-	for iter_78_0, iter_78_1 in ipairs((self:getActivitiesByTypes({
+function ActivityProxy:getBuildActivityCfgByID(arg_79_1)
+	for iter_79_0, iter_79_1 in ipairs((self:getActivitiesByTypes({
 		ActivityConst.ACTIVITY_TYPE_BUILDSHIP_1,
 		ActivityConst.ACTIVITY_TYPE_NEWSERVER_BUILD
-	}))) do
-		if not iter_78_1:isEnd() then
-			local var_78_0 = iter_78_1:getConfig("config_client")
-
-			if var_78_0 and var_78_0.id == arg_78_1 then
-				return var_78_0
-			end
-		end
-	end
-
-	return nil
-end
-
-function ActivityProxy:getNoneActBuildActivityCfgByID(arg_79_1)
-	for iter_79_0, iter_79_1 in ipairs((self:getActivitiesByTypes({
-		ActivityConst.ACTIVITY_TYPE_BUILD
 	}))) do
 		if not iter_79_1:isEnd() then
 			local var_79_0 = iter_79_1:getConfig("config_client")
@@ -816,93 +806,109 @@ function ActivityProxy:getNoneActBuildActivityCfgByID(arg_79_1)
 	return nil
 end
 
+function ActivityProxy:getNoneActBuildActivityCfgByID(arg_80_1)
+	for iter_80_0, iter_80_1 in ipairs((self:getActivitiesByTypes({
+		ActivityConst.ACTIVITY_TYPE_BUILD
+	}))) do
+		if not iter_80_1:isEnd() then
+			local var_80_0 = iter_80_1:getConfig("config_client")
+
+			if var_80_0 and var_80_0.id == arg_80_1 then
+				return var_80_0
+			end
+		end
+	end
+
+	return nil
+end
+
 function ActivityProxy:getBuffShipList()
-	local var_80_0 = {}
+	local var_81_0 = {}
 
-	_.each(self:getActivitiesByType(ActivityConst.ACTIVITY_TYPE_SHIP_BUFF), function(arg_81_0)
-		if arg_81_0 and not arg_81_0:isEnd() then
-			local var_81_0 = pg.activity_expup_ship[arg_81_0:getConfig("config_id")]
+	_.each(self:getActivitiesByType(ActivityConst.ACTIVITY_TYPE_SHIP_BUFF), function(arg_82_0)
+		if arg_82_0 and not arg_82_0:isEnd() then
+			local var_82_0 = pg.activity_expup_ship[arg_82_0:getConfig("config_id")]
 
-			if not var_81_0 then
+			if not var_82_0 then
 				return
 			end
 
-			for iter_81_0, iter_81_1 in pairs(var_81_0.expup) do
-				var_80_0[iter_81_1[1]] = iter_81_1[2]
+			for iter_82_0, iter_82_1 in pairs(var_82_0.expup) do
+				var_81_0[iter_82_1[1]] = iter_82_1[2]
 			end
 		end
 	end)
 
-	return var_80_0
+	return var_81_0
 end
 
-function ActivityProxy:getVirtualItemNumber(arg_82_1)
-	local var_82_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_VIRTUAL_BAG)
+function ActivityProxy:getVirtualItemNumber(arg_83_1)
+	local var_83_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_VIRTUAL_BAG)
 
-	if var_82_0 and not var_82_0:isEnd() then
-		return (var_82_0.data1KeyValueList[1][arg_82_1] or nil) and (var_82_0.data1KeyValueList[1][arg_82_1] or 0)
+	if var_83_0 and not var_83_0:isEnd() then
+		return (var_83_0.data1KeyValueList[1][arg_83_1] or nil) and (var_83_0.data1KeyValueList[1][arg_83_1] or 0)
 	end
 
 	return 0
 end
 
-function ActivityProxy:removeVitemById(arg_83_1, arg_83_2)
-	local var_83_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_VIRTUAL_BAG)
-
-	assert(var_83_0, "vbagType invalid")
-
-	if var_83_0 and not var_83_0:isEnd() then
-		var_83_0.data1KeyValueList[1][arg_83_1] = var_83_0.data1KeyValueList[1][arg_83_1] - arg_83_2
-	end
-
-	self:updateActivity(var_83_0)
-end
-
-function ActivityProxy:addVitemById(arg_84_1, arg_84_2)
-	local var_84_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_VIRTUAL_BAG) or self:getActivityByType(ActivityConst.ACTIVITY_TYPE_HOLIDAY_VILLA) or self:getActivityByType(ActivityConst.ACTIVITY_TYPE_CITY_REBUILD)
+function ActivityProxy:removeVitemById(arg_84_1, arg_84_2)
+	local var_84_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_VIRTUAL_BAG)
 
 	assert(var_84_0, "vbagType invalid")
 
 	if var_84_0 and not var_84_0:isEnd() then
-		var_84_0.data1KeyValueList[1][arg_84_1] = var_84_0.data1KeyValueList[1][arg_84_1] or 0
-		var_84_0.data1KeyValueList[1][arg_84_1] = var_84_0.data1KeyValueList[1][arg_84_1] + arg_84_2
+		var_84_0.data1KeyValueList[1][arg_84_1] = var_84_0.data1KeyValueList[1][arg_84_1] - arg_84_2
 	end
 
 	self:updateActivity(var_84_0)
+end
 
-	local var_84_1 = Item.getConfigData(arg_84_1).link_id
+function ActivityProxy:addVitemById(arg_85_1, arg_85_2)
+	local var_85_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_VIRTUAL_BAG) or self:getActivityByType(ActivityConst.ACTIVITY_TYPE_HOLIDAY_VILLA) or self:getActivityByType(ActivityConst.ACTIVITY_TYPE_CITY_REBUILD)
 
-	if var_84_1 ~= 0 then
-		local var_84_2 = self:getActivityById(var_84_1)
+	assert(var_85_0, "vbagType invalid")
 
-		if var_84_2 and not var_84_2:isEnd() then
-			PlayerResChangeCommand.UpdateActivity(var_84_2, arg_84_2)
+	if var_85_0 and not var_85_0:isEnd() then
+		var_85_0.data1KeyValueList[1][arg_85_1] = var_85_0.data1KeyValueList[1][arg_85_1] or 0
+		var_85_0.data1KeyValueList[1][arg_85_1] = var_85_0.data1KeyValueList[1][arg_85_1] + arg_85_2
+	end
+
+	self:updateActivity(var_85_0)
+
+	local var_85_1 = Item.getConfigData(arg_85_1).link_id
+
+	if var_85_1 ~= 0 then
+		local var_85_2 = self:getActivityById(var_85_1)
+
+		if var_85_2 and not var_85_2:isEnd() then
+			PlayerResChangeCommand.UpdateActivity(var_85_2, arg_85_2)
 		end
 	end
 end
 
-function ActivityProxy:monitorTaskList(arg_85_1)
-	if arg_85_1 and not arg_85_1:isEnd() and arg_85_1:getConfig("type") == ActivityConst.ACTIVITY_TYPE_TASK_LIST_MONITOR then
-		if getProxy(TaskProxy):isReceiveTasks(arg_85_1:getConfig("config_data")[1] or {}) then
+function ActivityProxy:monitorTaskList(arg_86_1)
+	if arg_86_1 and not arg_86_1:isEnd() and arg_86_1:getConfig("type") == ActivityConst.ACTIVITY_TYPE_TASK_LIST_MONITOR then
+		if getProxy(TaskProxy):isReceiveTasks(arg_86_1:getConfig("config_data")[1] or {}) then
 			self:sendNotification(GAME.ACTIVITY_OPERATION, {
 				cmd = 1,
-				activity_id = arg_85_1.id
+				activity_id = arg_86_1.id
 			})
 		end
 	end
 end
 
-function ActivityProxy:CheckCreateActivityFleet(arg_86_1, arg_86_2)
-	switch(arg_86_1:getConfig("type"), {
+function ActivityProxy:CheckCreateActivityFleet(arg_87_1, arg_87_2)
+	switch(arg_87_1:getConfig("type"), {
 		[ActivityConst.ACTIVITY_TYPE_BOSS_BATTLE_MARK_2] = function()
-			if arg_86_1:checkBattleTimeInBossAct() then
-				self:InitActtivityFleet(arg_86_1, arg_86_2)
+			if arg_87_1:checkBattleTimeInBossAct() then
+				self:InitActtivityFleet(arg_87_1, arg_87_2)
 			end
 
-			self:InitActivityBossData(arg_86_1)
+			self:InitActivityBossData(arg_87_1)
 		end,
 		[ActivityConst.ACTIVITY_TYPE_CHALLENGE] = function()
-			self:InitActtivityFleet(arg_86_1, arg_86_2)
+			self:InitActtivityFleet(arg_87_1, arg_87_2)
 		end,
 		[ActivityConst.ACTIVITY_TYPE_BOSSRUSH] = ActivityConst.ACTIVITY_TYPE_CHALLENGE,
 		[ActivityConst.ACTIVITY_TYPE_BOSSSINGLE] = ActivityConst.ACTIVITY_TYPE_CHALLENGE,
@@ -911,62 +917,62 @@ function ActivityProxy:CheckCreateActivityFleet(arg_86_1, arg_86_2)
 	})
 end
 
-function ActivityProxy:InitActtivityFleet(arg_89_1, arg_89_2)
-	getProxy(FleetProxy):addActivityFleet(arg_89_1, arg_89_2.group_list)
+function ActivityProxy:InitActtivityFleet(arg_90_1, arg_90_2)
+	getProxy(FleetProxy):addActivityFleet(arg_90_1, arg_90_2.group_list)
 end
 
-function ActivityProxy:InitActivityBossData(arg_90_1)
-	local var_90_0 = pg.activity_event_worldboss[arg_90_1:getConfig("config_id")]
+function ActivityProxy:InitActivityBossData(arg_91_1)
+	local var_91_0 = pg.activity_event_worldboss[arg_91_1:getConfig("config_id")]
 
-	if not var_90_0 then
+	if not var_91_0 then
 		return
 	end
 
-	local var_90_1 = arg_90_1.data1KeyValueList
+	local var_91_1 = arg_91_1.data1KeyValueList
 
-	for iter_90_0, iter_90_1 in pairs(var_90_0.normal_expedition_drop_num or {}) do
-		for iter_90_2, iter_90_3 in pairs(iter_90_1[1]) do
-			var_90_1[1][iter_90_3] = math.max(iter_90_1[2] - (var_90_1[1][iter_90_3] or 0), 0)
-			var_90_1[2][iter_90_3] = var_90_1[2][iter_90_3] or 0
+	for iter_91_0, iter_91_1 in pairs(var_91_0.normal_expedition_drop_num or {}) do
+		for iter_91_2, iter_91_3 in pairs(iter_91_1[1]) do
+			var_91_1[1][iter_91_3] = math.max(iter_91_1[2] - (var_91_1[1][iter_91_3] or 0), 0)
+			var_91_1[2][iter_91_3] = var_91_1[2][iter_91_3] or 0
 		end
 	end
 end
 
-function ActivityProxy:RegisterRequestTime(arg_91_1, arg_91_2)
-	if not arg_91_1 or arg_91_1 <= 0 then
+function ActivityProxy:RegisterRequestTime(arg_92_1, arg_92_2)
+	if not arg_92_1 or arg_92_1 <= 0 then
 		return
 	end
 
-	self.requestTime[arg_91_1] = arg_91_2
+	self.requestTime[arg_92_1] = arg_92_2
 end
 
-function ActivityProxy:addActivityParameter(arg_92_1)
-	for iter_92_0, iter_92_1 in ipairs((arg_92_1:getConfig("config_data"))) do
-		self.params[iter_92_1[1]] = {
-			iter_92_1[2],
-			arg_92_1.stopTime
+function ActivityProxy:addActivityParameter(arg_93_1)
+	for iter_93_0, iter_93_1 in ipairs((arg_93_1:getConfig("config_data"))) do
+		self.params[iter_93_1[1]] = {
+			iter_93_1[2],
+			arg_93_1.stopTime
 		}
 	end
 end
 
-function ActivityProxy:getActivityParameter(arg_93_1)
-	if self.params[arg_93_1] then
-		local var_93_0, var_93_1 = unpack(self.params[arg_93_1])
+function ActivityProxy:getActivityParameter(arg_94_1)
+	if self.params[arg_94_1] then
+		local var_94_0, var_94_1 = unpack(self.params[arg_94_1])
 
-		if var_93_1 > 0 then
-			if var_93_1 > pg.TimeMgr.GetInstance():GetServerTime() then
-				return var_93_0
+		if var_94_1 > 0 then
+			if var_94_1 > pg.TimeMgr.GetInstance():GetServerTime() then
+				return var_94_0
 			end
 		end
 	end
 end
 
-function ActivityProxy:IsShowFreeBuildMark(arg_94_1)
-	for iter_94_0, iter_94_1 in ipairs(self:getActivitiesByType(ActivityConst.ACTIVITY_TYPE_BUILD_FREE)) do
-		if iter_94_1 and not iter_94_1:isEnd() and iter_94_1.data1 > 0 then
-			if iter_94_1.stopTime - pg.TimeMgr.GetInstance():GetServerTime() < 259200 then
-				if tobool(arg_94_1) == (PlayerPrefs.GetString("Free_Build_Ticket_" .. iter_94_1.id, "") == pg.TimeMgr.GetInstance():CurrentSTimeDesc("%Y/%m/%d")) then
-					return iter_94_1
+function ActivityProxy:IsShowFreeBuildMark(arg_95_1)
+	for iter_95_0, iter_95_1 in ipairs(self:getActivitiesByType(ActivityConst.ACTIVITY_TYPE_BUILD_FREE)) do
+		if iter_95_1 and not iter_95_1:isEnd() and iter_95_1.data1 > 0 then
+			if iter_95_1.stopTime - pg.TimeMgr.GetInstance():GetServerTime() < 259200 then
+				if tobool(arg_95_1) == (PlayerPrefs.GetString("Free_Build_Ticket_" .. iter_95_1.id, "") == pg.TimeMgr.GetInstance():CurrentSTimeDesc("%Y/%m/%d")) then
+					return iter_95_1
 				end
 			end
 		end
@@ -975,74 +981,74 @@ function ActivityProxy:IsShowFreeBuildMark(arg_94_1)
 	return false
 end
 
-function ActivityProxy:getBuildFreeActivityByBuildId(arg_95_1)
-	for iter_95_0, iter_95_1 in ipairs(self:getActivitiesByType(ActivityConst.ACTIVITY_TYPE_BUILD_FREE)) do
-		if underscore.any(iter_95_1:getConfig("config_data"), function(arg_96_0)
-			return arg_96_0 == arg_95_1
+function ActivityProxy:getBuildFreeActivityByBuildId(arg_96_1)
+	for iter_96_0, iter_96_1 in ipairs(self:getActivitiesByType(ActivityConst.ACTIVITY_TYPE_BUILD_FREE)) do
+		if underscore.any(iter_96_1:getConfig("config_data"), function(arg_97_0)
+			return arg_97_0 == arg_96_1
 		end) then
-			return iter_95_1
+			return iter_96_1
 		end
 	end
 end
 
-function ActivityProxy:getBuildPoolActivity(arg_97_1)
-	if arg_97_1:IsActivity() then
-		return self:getActivityById(arg_97_1.activityId)
+function ActivityProxy:getBuildPoolActivity(arg_98_1)
+	if arg_98_1:IsActivity() then
+		return self:getActivityById(arg_98_1.activityId)
 	end
 end
 
 function ActivityProxy:getEnterReadyActivity()
-	local var_98_0 = {
-		[ActivityConst.ACTIVITY_TYPE_ZPROJECT] = function(arg_99_0)
+	local var_99_0 = {
+		[ActivityConst.ACTIVITY_TYPE_ZPROJECT] = function(arg_100_0)
 			return true
 		end,
-		[ActivityConst.ACTIVITY_TYPE_BOSS_BATTLE_MARK_2] = function(arg_100_0)
-			return arg_100_0:checkBattleTimeInBossAct()
+		[ActivityConst.ACTIVITY_TYPE_BOSS_BATTLE_MARK_2] = function(arg_101_0)
+			return arg_101_0:checkBattleTimeInBossAct()
 		end,
-		[ActivityConst.ACTIVITY_TYPE_BOSSRUSH] = function(arg_101_0)
+		[ActivityConst.ACTIVITY_TYPE_BOSSRUSH] = function(arg_102_0)
 			return true
 		end,
-		[ActivityConst.ACTIVITY_TYPE_BOSSSINGLE] = function(arg_102_0)
+		[ActivityConst.ACTIVITY_TYPE_BOSSSINGLE] = function(arg_103_0)
 			return true
 		end,
-		[ActivityConst.ACTIVITY_TYPE_BOSSSINGLE_VARIABLE] = function(arg_103_0)
+		[ActivityConst.ACTIVITY_TYPE_BOSSSINGLE_VARIABLE] = function(arg_104_0)
 			return true
 		end,
-		[ActivityConst.ACTIVITY_TYPE_BOSS_RUSH_DAL_COLLAB] = function(arg_104_0)
+		[ActivityConst.ACTIVITY_TYPE_BOSS_RUSH_DAL_COLLAB] = function(arg_105_0)
 			return true
 		end
 	}
-	local var_98_1 = {}
+	local var_99_1 = {}
 
-	for iter_98_0, iter_98_1 in pairs(self.data) do
-		if switch(iter_98_1:getConfig("type"), var_98_0, function(arg_105_0)
+	for iter_99_0, iter_99_1 in pairs(self.data) do
+		if switch(iter_99_1:getConfig("type"), var_99_0, function(arg_106_0)
 			return false
-		end, iter_98_1) and not iter_98_1:isEnd() and tobool(iter_98_1:getConfig("config_client").entrance_bg) then
-			table.insert(var_98_1, iter_98_1)
+		end, iter_99_1) and not iter_99_1:isEnd() and tobool(iter_99_1:getConfig("config_client").entrance_bg) then
+			table.insert(var_99_1, iter_99_1)
 		end
 	end
 
-	table.sort(var_98_1, CompareFuncs({
-		function(arg_106_0)
-			return arg_106_0:getConfig("config_client").order or 1
-		end,
+	table.sort(var_99_1, CompareFuncs({
 		function(arg_107_0)
-			return -arg_107_0.id
+			return arg_107_0:getConfig("config_client").order or 1
+		end,
+		function(arg_108_0)
+			return -arg_108_0.id
 		end
 	}))
 
-	return var_98_1
+	return var_99_1
 end
 
 function ActivityProxy:AtelierActivityAllSlotIsEmpty()
-	local var_108_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_ATELIER_LINK)
+	local var_109_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_ATELIER_LINK)
 
-	if not var_108_0 or var_108_0:isEnd() then
+	if not var_109_0 or var_109_0:isEnd() then
 		return false
 	end
 
-	for iter_108_0, iter_108_1 in pairs((var_108_0:GetSlots())) do
-		if iter_108_1[1] ~= 0 then
+	for iter_109_0, iter_109_1 in pairs((var_109_0:GetSlots())) do
+		if iter_109_1[1] ~= 0 then
 			return false
 		end
 	end
@@ -1050,21 +1056,21 @@ function ActivityProxy:AtelierActivityAllSlotIsEmpty()
 	return true
 end
 
-function ActivityProxy:OwnAtelierActivityItemCnt(arg_109_1, arg_109_2)
-	local var_109_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_ATELIER_LINK)
+function ActivityProxy:OwnAtelierActivityItemCnt(arg_110_1, arg_110_2)
+	local var_110_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_ATELIER_LINK)
 
-	if not var_109_0 or var_109_0:isEnd() then
+	if not var_110_0 or var_110_0:isEnd() then
 		return false
 	end
 
-	local var_109_1 = var_109_0:GetItems()[arg_109_1]
+	local var_110_1 = var_110_0:GetItems()[arg_110_1]
 
-	return var_109_1 and arg_109_2 <= var_109_1.count
+	return var_110_1 and arg_110_2 <= var_110_1.count
 end
 
-function ActivityProxy:InitContinuousTime(arg_110_1)
-	self.continuousOpeartionTime = arg_110_1
-	self.continuousOpeartionTotalTime = arg_110_1
+function ActivityProxy:InitContinuousTime(arg_111_1)
+	self.continuousOpeartionTime = arg_111_1
+	self.continuousOpeartionTotalTime = arg_111_1
 end
 
 function ActivityProxy:UseContinuousTime()
@@ -1079,10 +1085,10 @@ function ActivityProxy:GetContinuousTime()
 	return self.continuousOpeartionTime, self.continuousOpeartionTotalTime
 end
 
-function ActivityProxy:AddBossRushAwards(arg_113_1)
+function ActivityProxy:AddBossRushAwards(arg_114_1)
 	self.bossrushAwards = self.bossrushAwards or {}
 
-	table.insertto(self.bossrushAwards, arg_113_1)
+	table.insertto(self.bossrushAwards, arg_114_1)
 end
 
 function ActivityProxy:PopBossRushAwards()
@@ -1091,215 +1097,215 @@ function ActivityProxy:PopBossRushAwards()
 	return self.bossrushAwards or {}
 end
 
-function ActivityProxy:GetBossRushRuntime(arg_115_1)
-	self.extraDatas[arg_115_1] = self.extraDatas[arg_115_1] or {
+function ActivityProxy:GetBossRushRuntime(arg_116_1)
+	self.extraDatas[arg_116_1] = self.extraDatas[arg_116_1] or {
 		record = 0,
 		diff = 1
 	}
 
-	return self.extraDatas[arg_115_1]
+	return self.extraDatas[arg_116_1]
 end
 
-function ActivityProxy:GetActivityBossRuntime(arg_116_1)
-	self.extraDatas[arg_116_1] = self.extraDatas[arg_116_1] or {
+function ActivityProxy:GetActivityBossRuntime(arg_117_1)
+	self.extraDatas[arg_117_1] = self.extraDatas[arg_117_1] or {
 		buffIds = {},
 		spScore = {
 			score = 0
 		}
 	}
 
-	return self.extraDatas[arg_116_1]
+	return self.extraDatas[arg_117_1]
 end
 
 function ActivityProxy:GetTaskActivities()
-	local var_117_0 = {}
+	local var_118_0 = {}
 
-	table.Foreach(Activity.GetType2Class(), function(arg_118_0, arg_118_1)
-		if not isa(arg_118_1, ITaskActivity) then
+	table.Foreach(Activity.GetType2Class(), function(arg_119_0, arg_119_1)
+		if not isa(arg_119_1, ITaskActivity) then
 			return
 		end
 
-		table.insertto(var_117_0, self:getActivitiesByType(arg_118_0))
+		table.insertto(var_118_0, self:getActivitiesByType(arg_119_0))
 	end)
 
-	return var_117_0
+	return var_118_0
 end
 
-function ActivityProxy:setSurveyState(arg_119_1)
-	local var_119_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_SURVEY)
+function ActivityProxy:setSurveyState(arg_120_1)
+	local var_120_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_SURVEY)
 
-	if var_119_0 and not var_119_0:isEnd() then
-		self.surveyState = arg_119_1
+	if var_120_0 and not var_120_0:isEnd() then
+		self.surveyState = arg_120_1
 
-		if arg_119_1 > 0 then
-			self:sendNotification(GAME.SURVEY_DONE, var_119_0)
+		if arg_120_1 > 0 then
+			self:sendNotification(GAME.SURVEY_DONE, var_120_0)
 		end
 	end
 end
 
 function ActivityProxy:isSurveyDone()
-	local var_120_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_SURVEY)
+	local var_121_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_SURVEY)
 
-	if var_120_0 and not var_120_0:isEnd() then
+	if var_121_0 and not var_121_0:isEnd() then
 		return self.surveyState and self.surveyState > 0
 	end
 end
 
 function ActivityProxy:isSurveyOpen()
-	local var_121_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_SURVEY)
+	local var_122_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_SURVEY)
 
-	if var_121_0 and not var_121_0:isEnd() then
-		local var_121_1 = var_121_0:getConfig("config_data")
+	if var_122_0 and not var_122_0:isEnd() then
+		local var_122_1 = var_122_0:getConfig("config_data")
 
-		if var_121_1[1] == 1 then
-			return var_121_1[2] <= getProxy(PlayerProxy):getData().level, (var_121_0:getConfig("config_id"))
+		if var_122_1[1] == 1 then
+			return var_122_1[2] <= getProxy(PlayerProxy):getData().level, (var_122_0:getConfig("config_id"))
 		end
 	end
 end
 
-function ActivityProxy:GetActBossLinkPTActID(arg_122_1)
-	local var_122_0 = table.Find(self.data, function(arg_123_0, arg_123_1)
+function ActivityProxy:GetActBossLinkPTActID(arg_123_1)
+	local var_123_0 = table.Find(self.data, function(arg_124_0, arg_124_1)
 		if not ({
 			[ActivityConst.ACTIVITY_TYPE_PT_BUFF] = true,
 			[ActivityConst.ACTIVITY_TYPE_PT_BUFF_MARK2] = true
-		})[arg_123_1:getConfig("type")] then
+		})[arg_124_1:getConfig("type")] then
 			return
 		end
 
-		return arg_123_1:getDataConfig("link_id") == arg_122_1
+		return arg_124_1:getDataConfig("link_id") == arg_123_1
 	end)
 
-	return var_122_0 and var_122_0.id
+	return var_123_0 and var_123_0.id
 end
 
-function ActivityProxy:CheckDailyEventRequest(arg_124_1)
-	if arg_124_1:CheckDailyEventRequest() then
+function ActivityProxy:CheckDailyEventRequest(arg_125_1)
+	if arg_125_1:CheckDailyEventRequest() then
 		self:sendNotification(GAME.SINGLE_EVENT_REFRESH, {
-			actId = arg_124_1.id
+			actId = arg_125_1.id
 		})
 	end
 end
 
 function ActivityProxy:IsTipLoveLetterMail()
-	local var_125_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_LOVE_LETTER_MAIL)
+	local var_126_0 = self:getActivityByType(ActivityConst.ACTIVITY_TYPE_LOVE_LETTER_MAIL)
 
-	return var_125_0 and not var_125_0:isEnd() and var_125_0:readyToAchieve()
+	return var_126_0 and not var_126_0:isEnd() and var_126_0:readyToAchieve()
 end
 
-function ActivityProxy:GetBossRushActivities(arg_126_1)
-	return _.select(getProxy(ActivityProxy):getActivitiesByType(ActivityConst.ACTIVITY_TYPE_BOSSRUSH), function(arg_127_0)
-		local var_127_0 = pg.activity_task_permanent[arg_127_0.id] ~= nil
+function ActivityProxy:GetBossRushActivities(arg_127_1)
+	return _.select(getProxy(ActivityProxy):getActivitiesByType(ActivityConst.ACTIVITY_TYPE_BOSSRUSH), function(arg_128_0)
+		local var_128_0 = pg.activity_task_permanent[arg_128_0.id] ~= nil
 
-		if arg_126_1 then
-			return var_127_0 and not arg_127_0:isEnd()
+		if arg_127_1 then
+			return var_128_0 and not arg_128_0:isEnd()
 		else
-			return not var_127_0 and not arg_127_0:isEnd()
+			return not var_128_0 and not arg_128_0:isEnd()
 		end
 	end)
 end
 
-function ActivityProxy:GetBossRushActivitity(arg_128_1)
-	return self:GetBossRushActivities(arg_128_1)[1]
+function ActivityProxy:GetBossRushActivitity(arg_129_1)
+	return self:GetBossRushActivities(arg_129_1)[1]
 end
 
-function ActivityProxy:GetBossRushActivityById(arg_129_1)
-	local var_129_0 = self:getActivityById(arg_129_1)
+function ActivityProxy:GetBossRushActivityById(arg_130_1)
+	local var_130_0 = self:getActivityById(arg_130_1)
 
-	if var_129_0 and var_129_0:getConfig("type") == ActivityConst.ACTIVITY_TYPE_BOSSRUSH and not var_129_0:isEnd() then
-		return var_129_0
+	if var_130_0 and var_130_0:getConfig("type") == ActivityConst.ACTIVITY_TYPE_BOSSRUSH and not var_130_0:isEnd() then
+		return var_130_0
 	end
 
 	return nil
 end
 
-function ActivityProxy:GetBossActivityByChapterId(arg_130_1)
-	for iter_130_0, iter_130_1 in ipairs((getProxy(ActivityProxy):getActivitiesByType(ActivityConst.ACTIVITY_TYPE_BOSSRUSH))) do
-		if not iter_130_1:isEnd() and table.contains(iter_130_1:getConfig("config_data"), arg_130_1) then
-			return iter_130_1
+function ActivityProxy:GetBossActivityByChapterId(arg_131_1)
+	for iter_131_0, iter_131_1 in ipairs((getProxy(ActivityProxy):getActivitiesByType(ActivityConst.ACTIVITY_TYPE_BOSSRUSH))) do
+		if not iter_131_1:isEnd() and table.contains(iter_131_1:getConfig("config_data"), arg_131_1) then
+			return iter_131_1
 		end
 	end
 
 	return nil
 end
 
-function ActivityProxy:GetFakeGiftPackActivity(arg_131_1)
-	for iter_131_0, iter_131_1 in ipairs(self:getActivitiesByTypes({
+function ActivityProxy:GetFakeGiftPackActivity(arg_132_1)
+	for iter_132_0, iter_132_1 in ipairs(self:getActivitiesByTypes({
 		ActivityConst.ACTIVITY_TYPE_SKIN_FAKE_PACKAGE,
 		ActivityConst.ACTIVITY_TYPE_TIMES_FAKE_PACKAGE
 	})) do
-		if switch(iter_131_1:getConfig("type"), {
+		if switch(iter_132_1:getConfig("type"), {
 			[ActivityConst.ACTIVITY_TYPE_SKIN_FAKE_PACKAGE] = function()
-				return not iter_131_1:isEnd() and iter_131_1.data1 < 1 and underscore.any(iter_131_1:getConfig("config_data")[1], function(arg_133_0)
-					return pg.ship_skin_template[arg_133_0].shop_id == arg_131_1.id
+				return not iter_132_1:isEnd() and iter_132_1.data1 < 1 and underscore.any(iter_132_1:getConfig("config_data")[1], function(arg_134_0)
+					return pg.ship_skin_template[arg_134_0].shop_id == arg_132_1.id
 				end)
 			end,
 			[ActivityConst.ACTIVITY_TYPE_TIMES_FAKE_PACKAGE] = function()
-				local var_134_0 = pg.activity_giftpackage[iter_131_1:getConfig("config_id")]
+				local var_135_0 = pg.activity_giftpackage[iter_132_1:getConfig("config_id")]
 
-				return not iter_131_1:isEnd() and iter_131_1.data1 < var_134_0.limit_count and underscore.any(var_134_0.skin, function(arg_135_0)
-					return pg.ship_skin_template[arg_135_0].shop_id == arg_131_1.id
-				end) and not underscore.all(var_134_0.skin, function(arg_136_0)
-					return getProxy(ShipSkinProxy):hasNonLimitSkin(arg_136_0)
+				return not iter_132_1:isEnd() and iter_132_1.data1 < var_135_0.limit_count and underscore.any(var_135_0.skin, function(arg_136_0)
+					return pg.ship_skin_template[arg_136_0].shop_id == arg_132_1.id
+				end) and not underscore.all(var_135_0.skin, function(arg_137_0)
+					return getProxy(ShipSkinProxy):hasNonLimitSkin(arg_137_0)
 				end)
 			end
 		}, function()
 			return
 		end) then
-			return iter_131_1
+			return iter_132_1
 		end
 	end
 end
 
-function ActivityProxy:UpdatePTRank(arg_138_1)
-	local var_138_0 = {}
+function ActivityProxy:UpdatePTRank(arg_139_1)
+	local var_139_0 = {}
 
-	for iter_138_0, iter_138_1 in ipairs(self:getActivitiesByType(ActivityConst.ACTIVITY_TYPE_PT_RANK)) do
-		local var_138_1 = iter_138_1:GetPTDrop()
+	for iter_139_0, iter_139_1 in ipairs(self:getActivitiesByType(ActivityConst.ACTIVITY_TYPE_PT_RANK)) do
+		local var_139_1 = iter_139_1:GetPTDrop()
 
-		if iter_138_1 and not iter_138_1:isEnd() then
-			assert(not var_138_0[var_138_1.type .. "_" .. var_138_1.id])
+		if iter_139_1 and not iter_139_1:isEnd() then
+			assert(not var_139_0[var_139_1.type .. "_" .. var_139_1.id])
 
-			var_138_0[var_138_1.type .. "_" .. var_138_1.id] = iter_138_1
+			var_139_0[var_139_1.type .. "_" .. var_139_1.id] = iter_139_1
 		end
 	end
 
-	for iter_138_2, iter_138_3 in ipairs(arg_138_1) do
-		if var_138_0[iter_138_3.type .. "_" .. iter_138_3.id] then
-			var_138_0[iter_138_3.type .. "_" .. iter_138_3.id].data1 = var_138_0[iter_138_3.type .. "_" .. iter_138_3.id].data1 + iter_138_3.count
+	for iter_139_2, iter_139_3 in ipairs(arg_139_1) do
+		if var_139_0[iter_139_3.type .. "_" .. iter_139_3.id] then
+			var_139_0[iter_139_3.type .. "_" .. iter_139_3.id].data1 = var_139_0[iter_139_3.type .. "_" .. iter_139_3.id].data1 + iter_139_3.count
 
-			self:updateActivity(var_138_0[iter_138_3.type .. "_" .. iter_138_3.id])
+			self:updateActivity(var_139_0[iter_139_3.type .. "_" .. iter_139_3.id])
 		end
 	end
 end
 
-function ActivityProxy:GetShopActivityByRes(arg_139_1)
-	local var_139_0 = getProxy(ShopsProxy)
+function ActivityProxy:GetShopActivityByRes(arg_140_1)
+	local var_140_0 = getProxy(ShopsProxy)
 
-	for iter_139_0, iter_139_1 in ipairs(self:getActivitiesByType(ActivityConst.ACTIVITY_TYPE_SHOP)) do
-		if underscore.any(var_139_0:getActivityShopById(iter_139_1.id):GetResList(), function(arg_140_0)
-			return arg_140_0.type == arg_139_1.type and arg_140_0.id == arg_139_1.id
+	for iter_140_0, iter_140_1 in ipairs(self:getActivitiesByType(ActivityConst.ACTIVITY_TYPE_SHOP)) do
+		if underscore.any(var_140_0:getActivityShopById(iter_140_1.id):GetResList(), function(arg_141_0)
+			return arg_141_0.type == arg_140_1.type and arg_141_0.id == arg_140_1.id
 		end) then
-			return iter_139_1
+			return iter_140_1
 		end
 	end
 
 	return nil
 end
 
-function ActivityProxy:GetPTActivityByRes(arg_141_1)
-	if arg_141_1.type == DROP_TYPE_VITEM then
-		local var_141_0 = arg_141_1:getConfig("link_id")
+function ActivityProxy:GetPTActivityByRes(arg_142_1)
+	if arg_142_1.type == DROP_TYPE_VITEM then
+		local var_142_0 = arg_142_1:getConfig("link_id")
 
-		return var_141_0 and self:getActivityById(var_141_0) or nil
+		return var_142_0 and self:getActivityById(var_142_0) or nil
 	else
-		for iter_141_0, iter_141_1 in ipairs(self:getActivitiesByTypes({
+		for iter_142_0, iter_142_1 in ipairs(self:getActivitiesByTypes({
 			ActivityConst.ACTIVITY_TYPE_PT_RANK,
 			ActivityConst.ACTIVITY_TYPE_PT_BUFF_MARK2
 		})) do
-			local var_141_1 = iter_141_1:GetPTDrop()
+			local var_142_1 = iter_142_1:GetPTDrop()
 
-			if var_141_1 and var_141_1.type == arg_141_1.type and var_141_1.id == arg_141_1.id then
-				return iter_141_1
+			if var_142_1 and var_142_1.type == arg_142_1.type and var_142_1.id == arg_142_1.id then
+				return iter_142_1
 			end
 		end
 	end

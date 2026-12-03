@@ -89,6 +89,10 @@ function GalleryGridView:openPicViewLayer(arg_14_1)
 		return
 	end
 
+	if GalleryConst.CheckLockTip(var_14_0.id) then
+		return
+	end
+
 	LoadContextCommand.LoadLayerOnTopContext(Context.New({
 		mediator = AppreciatePicViewMediator,
 		viewComponent = AppreciatePicViewLayer,
@@ -121,6 +125,7 @@ function GalleryGridView:updateCard(arg_16_1, arg_16_2)
 	setActive(var_16_2, true)
 	setText(var_16_2, string.format("%d", arg_16_1))
 	setActive(arg_16_2:Find("NewTag"), self:isPicNew(var_16_0))
+	GalleryConst.UpdateCardLockState(arg_16_2, var_16_0.id, "Lock")
 	onButton(self.owner, arg_16_2, function()
 		self:openPicViewLayer(arg_16_1)
 	end, SFX_PANEL)
@@ -160,6 +165,13 @@ function GalleryGridView:updateEmptyCard(arg_19_1)
 	self:updateCardImg(var_19_0, (arg_19_1:Find("Image")))
 	setActive(arg_19_1:Find("NumText"), false)
 	setActive(arg_19_1:Find("NewTag"), false)
+
+	local var_19_1 = arg_19_1:Find("Lock")
+
+	if not IsNil(var_19_1) then
+		setActive(var_19_1, false)
+	end
+
 	self:updateEmptyCardDownloadState(arg_19_1)
 end
 

@@ -7,6 +7,8 @@ WorldPortMediator.OnSubmitTask = "WorldPortMediator.OnSubmitTask"
 WorldPortMediator.OnReqPort = "WorldPortMediator.OnReqPort"
 WorldPortMediator.OnBuyGoods = "WorldPortMediator.OnBuyGoods"
 WorldPortMediator.OnBuyNShopGoods = "WorldPortMediator.OnBuyNShopGoods"
+WorldPortMediator.RefreshItemList = "WorldPortMediator:RefreshItemList"
+WorldPortMediator.OnBulkPurchaseGoods = "WorldPortMediator:OnBulkPurchaseGoods"
 
 function WorldPortMediator:register()
 	self:bind(WorldPortMediator.OnOpenBay, function()
@@ -41,14 +43,21 @@ function WorldPortMediator:register()
 	end)
 	self:bind(WorldPortMediator.OnBuyGoods, function(arg_7_0, arg_7_1)
 		self:sendNotification(GAME.WORLD_PORT_SHOPPING, {
-			goods = arg_7_1
+			goodsList = {
+				[arg_7_1.id] = {
+					buyCount = 1,
+					vo = arg_7_1
+				}
+			}
 		})
 	end)
-	self:bind(WorldPortMediator.OnBuyNShopGoods, function(arg_8_0, arg_8_1, arg_8_2)
+	self:bind(WorldPortMediator.OnBuyNShopGoods, function(arg_8_0, arg_8_1)
 		self:sendNotification(GAME.WORLD_PORT_NEW_SHOPPING, {
-			goods = arg_8_1,
-			count = arg_8_2
+			goodsList = arg_8_1
 		})
+	end)
+	self:bind(WorldPortMediator.RefreshItemList, function(arg_9_0)
+		self.viewComponent:updateShopGoodList()
 	end)
 	self.viewComponent:SetPlayer(getProxy(PlayerProxy):getRawData())
 
@@ -61,27 +70,27 @@ end
 
 function WorldPortMediator:initNotificationHandleDic()
 	self.handleDic = {
-		[PlayerProxy.UPDATED] = function(arg_10_0, arg_10_1)
-			arg_10_0.viewComponent:SetPlayer(getProxy(PlayerProxy):getRawData())
+		[PlayerProxy.UPDATED] = function(arg_11_0, arg_11_1)
+			arg_11_0.viewComponent:SetPlayer(getProxy(PlayerProxy):getRawData())
 		end,
-		[GAME.WORLD_PORT_SHOPPING_DONE] = function(arg_11_0, arg_11_1)
-			arg_11_0.viewComponent:emit(BaseUI.ON_ACHIEVE, arg_11_1:getBody().drops)
-			arg_11_0.viewComponent:UpdateCDTip()
-		end,
-		[GAME.WORLD_PORT_NEW_SHOPPING_DONE] = function(arg_12_0, arg_12_1)
+		[GAME.WORLD_PORT_SHOPPING_DONE] = function(arg_12_0, arg_12_1)
 			arg_12_0.viewComponent:emit(BaseUI.ON_ACHIEVE, arg_12_1:getBody().drops)
+			arg_12_0.viewComponent:UpdateCDTip()
+		end,
+		[GAME.WORLD_PORT_NEW_SHOPPING_DONE] = function(arg_13_0, arg_13_1)
+			arg_13_0.viewComponent:emit(BaseUI.ON_ACHIEVE, arg_13_1:getBody().drops)
 		end
 	}
 end
 
-function WorldPortMediator:CheckTaskNotify(arg_13_1)
-	for iter_13_0, iter_13_1 in pairs((arg_13_1:getTasks())) do
-		if iter_13_1:getState() == WorldTask.STATE_ONGOING and iter_13_1.config.complete_condition == WorldConst.TaskTypeArrivePort then
-			local var_13_0 = WBank:Fetch(WorldMapOp)
+function WorldPortMediator:CheckTaskNotify(arg_14_1)
+	for iter_14_0, iter_14_1 in pairs((arg_14_1:getTasks())) do
+		if iter_14_1:getState() == WorldTask.STATE_ONGOING and iter_14_1.config.complete_condition == WorldConst.TaskTypeArrivePort then
+			local var_14_0 = WBank:Fetch(WorldMapOp)
 
-			var_13_0.op = WorldConst.OpReqTask
+			var_14_0.op = WorldConst.OpReqTask
 
-			self:sendNotification(GAME.WORLD_MAP_OP, var_13_0)
+			self:sendNotification(GAME.WORLD_MAP_OP, var_14_0)
 		end
 	end
 end

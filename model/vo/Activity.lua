@@ -659,20 +659,36 @@ function Activity:readyToAchieve()
 			return false
 		end,
 		[ActivityConst.ACTIVITY_TYPE_TASK_POOL] = function(arg_57_0)
-			local var_57_0 = arg_57_0:getConfig("config_data")
-			local var_57_1 = getProxy(TaskProxy)
+			local var_57_0 = arg_57_0:getConfig("config_client") or {}
+			local var_57_1 = getProxy(ActivityProxy)
 
-			if arg_57_0.data1 >= #var_57_0 then
+			for iter_57_0, iter_57_1 in ipairs({
+				"pt_act",
+				"task_act"
+			}) do
+				if var_57_0[iter_57_1] and var_57_0[iter_57_1] ~= 0 then
+					local var_57_2 = var_57_1:getActivityById(var_57_0[iter_57_1])
+
+					if var_57_2 and var_57_2:readyToAchieve() then
+						return true
+					end
+				end
+			end
+
+			local var_57_3 = arg_57_0:getConfig("config_data")
+			local var_57_4 = getProxy(TaskProxy)
+
+			if arg_57_0.data1 >= #var_57_3 then
 				return false
 			end
 
-			local var_57_2 = pg.TimeMgr.GetInstance()
-			local var_57_3 = (var_57_2:DiffDay(arg_57_0:getStartTime(), var_57_2:GetServerTime()) + 1) * arg_57_0:getConfig("config_id")
+			local var_57_5 = pg.TimeMgr.GetInstance()
+			local var_57_6 = (var_57_5:DiffDay(arg_57_0:getStartTime(), var_57_5:GetServerTime()) + 1) * arg_57_0:getConfig("config_id")
 
-			var_57_3 = var_57_3 > #var_57_0 and #var_57_0 or var_57_3
+			var_57_6 = var_57_6 > #var_57_3 and #var_57_3 or var_57_6
 
-			return var_57_3 - arg_57_0.data1 > 0 and _.any(var_57_0, function(arg_58_0)
-				local var_58_0 = var_57_1:getTaskById(arg_58_0)
+			return var_57_6 - arg_57_0.data1 > 0 and _.any(var_57_3, function(arg_58_0)
+				local var_58_0 = var_57_4:getTaskById(arg_58_0)
 
 				return var_58_0 and var_58_0:isFinish()
 			end)

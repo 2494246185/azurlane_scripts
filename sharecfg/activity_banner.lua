@@ -56,10 +56,12 @@ pg.activity_banner.all = {
 	1068
 }
 pg.activity_banner.get_id_list_by_type = {
-	[2] = {
+	{
+		3
+	},
+	{
 		1,
 		2,
-		3,
 		4,
 		5,
 		6,
@@ -125,6 +127,7 @@ pg.base.activity_banner = {}
 
 ;(function()
 	pg.base.activity_banner[1] = {
+		platform = "",
 		type = 2,
 		id = 1,
 		pic = "temp1",
@@ -136,8 +139,8 @@ pg.base.activity_banner = {}
 			{
 				{
 					2026,
-					11,
-					24
+					12,
+					3
 				},
 				{
 					0,
@@ -148,8 +151,8 @@ pg.base.activity_banner = {}
 			{
 				{
 					2026,
-					11,
-					29
+					12,
+					9
 				},
 				{
 					23,
@@ -160,6 +163,8 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[2] = {
+		platform = "",
+		time = "stop",
 		type = 2,
 		id = 2,
 		pic = "temp2",
@@ -169,50 +174,19 @@ pg.base.activity_banner = {}
 				projectName = "new",
 				page = 1
 			}
-		},
-		time = {
-			{
-				{
-					2026,
-					11,
-					24
-				},
-				{
-					0,
-					0,
-					0
-				}
-			},
-			{
-				{
-					2026,
-					12,
-					10
-				},
-				{
-					12,
-					0,
-					0
-				}
-			}
 		}
 	}
 	pg.base.activity_banner[3] = {
-		type = 2,
+		param = "https://game.bilibili.com/blhx/2026ndfyyjqx?source=yybn",
+		type = 1,
 		id = 3,
 		pic = "temp3",
-		param = {
-			"scene charge",
-			{
-				wrap = 4
-			}
-		},
 		time = {
 			{
 				{
 					2026,
-					11,
-					24
+					12,
+					3
 				},
 				{
 					0,
@@ -224,17 +198,22 @@ pg.base.activity_banner = {}
 				{
 					2026,
 					12,
-					10
+					11
 				},
 				{
-					12,
+					19,
 					0,
 					0
 				}
 			}
+		},
+		platform = {
+			11
 		}
 	}
 	pg.base.activity_banner[4] = {
+		platform = "",
+		time = "stop",
 		type = 2,
 		id = 4,
 		pic = "temp4",
@@ -243,35 +222,10 @@ pg.base.activity_banner = {}
 			{
 				coreName = "VeritasAcademyCoreActivityUI"
 			}
-		},
-		time = {
-			{
-				{
-					2026,
-					11,
-					24
-				},
-				{
-					0,
-					0,
-					0
-				}
-			},
-			{
-				{
-					2026,
-					12,
-					10
-				},
-				{
-					12,
-					0,
-					0
-				}
-			}
 		}
 	}
 	pg.base.activity_banner[5] = {
+		platform = "",
 		type = 2,
 		id = 5,
 		pic = "temp5",
@@ -285,8 +239,8 @@ pg.base.activity_banner = {}
 			{
 				{
 					2026,
-					11,
-					24
+					12,
+					3
 				},
 				{
 					0,
@@ -309,18 +263,23 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[6] = {
+		platform = "",
 		type = 2,
 		id = 6,
 		pic = "temp6",
 		param = {
-			"scene court yard"
+			"scene equip",
+			{
+				designPage = 2,
+				warp = "WARP_TO_DESIGN"
+			}
 		},
 		time = {
 			{
 				{
 					2026,
-					11,
-					24
+					12,
+					3
 				},
 				{
 					0,
@@ -332,32 +291,30 @@ pg.base.activity_banner = {}
 				{
 					2026,
 					12,
-					9
+					10
 				},
 				{
-					23,
-					59,
-					59
+					12,
+					0,
+					0
 				}
 			}
 		}
 	}
 	pg.base.activity_banner[7] = {
+		platform = "",
 		type = 2,
 		id = 7,
 		pic = "temp7",
 		param = {
-			"scene shop",
-			{
-				warp = "shopstreet"
-			}
+			"scene dailylevel"
 		},
 		time = {
 			{
 				{
 					2026,
-					11,
-					24
+					12,
+					3
 				},
 				{
 					0,
@@ -380,6 +337,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[8] = {
+		platform = "",
 		type = 2,
 		id = 8,
 		pic = "temp8",
@@ -414,6 +372,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[9] = {
+		platform = "",
 		type = 2,
 		id = 9,
 		pic = "temp9",
@@ -421,15 +380,15 @@ pg.base.activity_banner = {}
 			"scene level",
 			{
 				open_remaster = true,
-				isEX = true
+				isSP = true
 			}
 		},
 		time = {
 			{
 				{
 					2026,
-					11,
-					19
+					12,
+					3
 				},
 				{
 					0,
@@ -440,8 +399,8 @@ pg.base.activity_banner = {}
 			{
 				{
 					2026,
-					11,
-					24
+					12,
+					10
 				},
 				{
 					12,
@@ -453,6 +412,7 @@ pg.base.activity_banner = {}
 	}
 	pg.base.activity_banner[90] = {
 		param = "",
+		platform = "",
 		time = "stop",
 		type = 9,
 		id = 90,
@@ -460,6 +420,7 @@ pg.base.activity_banner = {}
 	}
 	pg.base.activity_banner[91] = {
 		param = "",
+		platform = "",
 		time = "stop",
 		type = 9,
 		id = 91,
@@ -467,6 +428,7 @@ pg.base.activity_banner = {}
 	}
 	pg.base.activity_banner[95] = {
 		param = "",
+		platform = "",
 		time = "stop",
 		type = 11,
 		id = 95,
@@ -474,6 +436,7 @@ pg.base.activity_banner = {}
 	}
 	pg.base.activity_banner[99] = {
 		param = "",
+		platform = "",
 		time = "stop",
 		type = 12,
 		id = 99,
@@ -481,6 +444,7 @@ pg.base.activity_banner = {}
 	}
 	pg.base.activity_banner[100] = {
 		param = "饺子|广受欢迎的传统特色食物！<color=#6dd329>（提高经验加成5%，持续60分钟）</color>",
+		platform = "",
 		time = "stop",
 		type = 10,
 		id = 100,
@@ -488,6 +452,7 @@ pg.base.activity_banner = {}
 	}
 	pg.base.activity_banner[101] = {
 		param = "桂花糕|用相传从月宫里摘下来的桂花制成的糕点，香甜可口！<color=#6dd329>（提高经验加成5%，持续60分钟）</color>",
+		platform = "",
 		type = 10,
 		id = 101,
 		pic = "guihuagao",
@@ -520,6 +485,7 @@ pg.base.activity_banner = {}
 	}
 	pg.base.activity_banner[102] = {
 		param = "拐杖糖|据说最原始的拐杖糖是白色的呢。<color=#6dd329>（提高经验加成5%，持续60分钟）</color>",
+		platform = "",
 		time = "stop",
 		type = 10,
 		id = 102,
@@ -527,6 +493,7 @@ pg.base.activity_banner = {}
 	}
 	pg.base.activity_banner[200] = {
 		param = "",
+		platform = "",
 		time = "always",
 		type = 13,
 		id = 200,
@@ -534,6 +501,7 @@ pg.base.activity_banner = {}
 	}
 	pg.base.activity_banner[201] = {
 		param = "",
+		platform = "",
 		time = "stop",
 		type = 13,
 		id = 201,
@@ -541,12 +509,14 @@ pg.base.activity_banner = {}
 	}
 	pg.base.activity_banner[202] = {
 		param = "",
+		platform = "",
 		time = "stop",
 		type = 13,
 		id = 202,
 		pic = "winter"
 	}
 	pg.base.activity_banner[1001] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1001,
@@ -560,6 +530,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1002] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1002,
@@ -572,6 +543,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1003] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1003,
@@ -584,6 +556,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1004] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1004,
@@ -596,6 +569,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1011] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1011,
@@ -609,6 +583,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1012] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1012,
@@ -621,6 +596,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1013] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1013,
@@ -633,6 +609,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1014] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1014,
@@ -645,6 +622,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1021] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1021,
@@ -658,6 +636,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1022] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1022,
@@ -670,6 +649,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1023] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1023,
@@ -682,6 +662,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1024] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1024,
@@ -694,6 +675,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1031] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1031,
@@ -707,6 +689,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1032] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1032,
@@ -719,6 +702,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1033] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1033,
@@ -731,6 +715,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1034] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1034,
@@ -743,6 +728,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1041] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1041,
@@ -756,6 +742,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1042] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1042,
@@ -768,6 +755,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1043] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1043,
@@ -780,6 +768,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1044] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1044,
@@ -792,6 +781,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1051] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1051,
@@ -805,6 +795,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1052] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1052,
@@ -817,6 +808,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1053] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1053,
@@ -829,6 +821,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1054] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1054,
@@ -841,6 +834,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1061] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1061,
@@ -854,6 +848,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1062] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1062,
@@ -866,6 +861,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1063] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1063,
@@ -878,6 +874,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1064] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1064,
@@ -890,6 +887,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1065] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1065,
@@ -903,6 +901,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1066] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1066,
@@ -915,6 +914,7 @@ pg.base.activity_banner = {}
 		}
 	}
 	pg.base.activity_banner[1067] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1067,
@@ -922,11 +922,12 @@ pg.base.activity_banner = {}
 		param = {
 			"scene core activity",
 			{
-				coreName = "TianYuTianYuanCoreActivityReUI"
+				coreName = "ActivityRemasterCoreActivityAdaptUI"
 			}
 		}
 	}
 	pg.base.activity_banner[1068] = {
+		platform = "",
 		time = "stop",
 		type = 2,
 		id = 1068,

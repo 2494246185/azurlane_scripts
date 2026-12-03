@@ -1,5 +1,7 @@
 local RefluxProxy = class("RefluxProxy", import(".NetProxy"))
 
+RefluxProxy.LOCAL_KEY_STOP_REMIND = "RefluxProxy.LOCAL_KEY_STOP_REMIND"
+
 function RefluxProxy:register()
 	self:initData()
 	self:addListener()
@@ -25,6 +27,7 @@ function RefluxProxy:initData()
 	self.signCount = 0
 	self.signLastTimestamp = 0
 	self.autoActionForbidden = false
+	self.autoPopFlag = false
 end
 
 function RefluxProxy:setData(arg_5_1)
@@ -142,6 +145,42 @@ function RefluxProxy:GetRefluxBgs()
 	end
 
 	return var_16_5
+end
+
+function RefluxProxy:SetAutoPopFlag()
+	self.autoPopFlag = true
+end
+
+function RefluxProxy:NeedAutoOpen()
+	local var_19_0 = true
+
+	if PlayerPrefs.HasKey(RefluxProxy.LOCAL_KEY_STOP_REMIND) then
+		local var_19_1 = pg.TimeMgr.GetInstance()
+
+		if var_19_1:IsSameDay(PlayerPrefs.GetInt(RefluxProxy.LOCAL_KEY_STOP_REMIND), var_19_1:GetServerTime()) then
+			var_19_0 = false
+		end
+	elseif self.autoPopFlag then
+		var_19_0 = false
+	end
+
+	return var_19_0
+end
+
+function RefluxProxy:SetStopRemind(arg_20_1)
+	self:SetAutoPopFlag()
+
+	if arg_20_1 then
+		PlayerPrefs.SetInt(RefluxProxy.LOCAL_KEY_STOP_REMIND, pg.TimeMgr.GetInstance():GetServerTime())
+	else
+		PlayerPrefs.DeleteKey(RefluxProxy.LOCAL_KEY_STOP_REMIND)
+	end
+
+	PlayerPrefs.Save()
+end
+
+function RefluxProxy:GetStopRemind()
+	return PlayerPrefs.HasKey(RefluxProxy.LOCAL_KEY_STOP_REMIND)
 end
 
 return RefluxProxy
