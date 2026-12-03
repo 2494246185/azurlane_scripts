@@ -1,6 +1,22 @@
 {
-  "latest": "9.7.460",
+  "latest": "9.7.461",
   "versions": [
+    {
+      "version": "9.7.461",
+      "is_patch": false,
+      "updated_at": "2026-12-03T07:02:56.270420+00:00",
+      "file_count": 46748,
+      "total_size": 429124442,
+      "archive_size": 0,
+      "archive_format": null,
+      "archive_name": null,
+      "raw_version": "9.7.461",
+      "patch_sequence": 1,
+      "scripts64_md5": "485ac1d4f96ca31bb2030c844471b993",
+      "azhash": "$azhash$9$7$461$2c75e326a7338921",
+      "ref": "v9.7.461",
+      "storage": "github"
+    },
     {
       "version": "9.7.460",
       "is_patch": false,
@@ -338,5 +354,5 @@
       "storage": "github"
     }
   ],
-  "last_updated": "2026-12-03T02:56:40.725161+00:00"
+  "last_updated": "2026-12-03T07:02:56.270420+00:00"
 }
