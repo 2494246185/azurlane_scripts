@@ -448210,7 +448210,7 @@ end)()
 		target_num = 1,
 		fix_task = 0,
 		target_id = {
-			7431,
+			900031,
 		},
 		open_need = {},
 		award_display = {
@@ -450367,7 +450367,7 @@ end)()
 		target_num = 1,
 		fix_task = 0,
 		target_id = {
-			7431,
+			900031,
 		},
 		open_need = {},
 		award_display = {
