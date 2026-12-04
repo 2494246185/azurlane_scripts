@@ -157,7 +157,10 @@ function MainBaseActivityBtn:InitTipImage()
 end
 
 function MainBaseActivityBtn:UpdatePosition(arg_18_1)
-	self._tf.anchoredPosition = Vector2(self._tf.anchoredPosition.x, -150 - (arg_18_1 - 1) * (self._tf.sizeDelta.y + -20), 0)
+	local var_18_0 = math.max(arg_18_1 - 5, 0)
+
+	arg_18_1 = arg_18_1 - var_18_0
+	self._tf.anchoredPosition = Vector2(-6 - 200 * var_18_0, -150 - (arg_18_1 - 1) * (self._tf.sizeDelta.y + -20), 0)
 end
 
 function MainBaseActivityBtn:Clear()

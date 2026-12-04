@@ -223,7 +223,7 @@ function MainActivityBtnView:Flush()
 	local var_22_5, var_22_6 = self:FilterSpActivityBtns()
 
 	for iter_22_4, iter_22_5 in pairs(var_22_5) do
-		iter_22_5:Init(not var_22_3, var_22_2 >= 5)
+		iter_22_5:Init(not var_22_3, math.max(var_22_2 - 4, 0))
 	end
 
 	for iter_22_6, iter_22_7 in pairs(var_22_6) do

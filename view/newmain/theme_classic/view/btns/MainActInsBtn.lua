@@ -37,7 +37,7 @@ function MainActInsBtn:OnInit()
 	self._tf.localScale = self.isScale and Vector3(0.85, 0.85, 1) or Vector3(1, 1, 1)
 
 	setAnchoredPosition(self._tf, {
-		x = (self.isOverflow or nil) and (self.initX - 200 or self.initX),
+		x = self.initX - 200 * self.isOverflow,
 		y = self.isScale and -950 or -752.5
 	})
 end
