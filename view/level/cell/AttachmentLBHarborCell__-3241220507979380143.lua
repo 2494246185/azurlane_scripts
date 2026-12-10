@@ -12,9 +12,9 @@ function AttachmentLBHarborCell:Update()
 
 			tf(arg_3_0).anchoredPosition3D = Vector3(0, 30, 0)
 
-			self:GetLoader():GetPrefab("boxprefab/gangkou", "gangkou", true, function(arg_4_0)
+			self:GetLoader():RegisterInst(self.tf, self:GetLoader():GetPrefab("boxprefab/gangkou", "gangkou", true, function(arg_4_0)
 				tf(arg_4_0):SetParent(tf(arg_3_0):Find("icon"), false)
-			end)
+			end))
 
 			self.box = arg_3_0
 

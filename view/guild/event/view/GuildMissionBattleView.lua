@@ -84,6 +84,7 @@ function GuildMissionBattleView:load(arg_10_1, arg_10_2)
 
 	var_10_0:Init()
 	var_10_0:AddPreloadResource(var_10_0.GetMapResource(arg_10_1))
+	pg.UIMgr.GetInstance():LoadingOn()
 	var_10_0:StartPreload(function()
 		pg.UIMgr.GetInstance():LoadingOff()
 
@@ -99,7 +100,6 @@ function GuildMissionBattleView:load(arg_10_1, arg_10_2)
 			onNextTick(arg_10_2)
 		end
 	end, nil)
-	pg.UIMgr.GetInstance():LoadingOn()
 end
 
 function GuildMissionBattleView:LoadShip(arg_12_1, arg_12_2, arg_12_3, arg_12_4)

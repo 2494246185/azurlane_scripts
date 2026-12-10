@@ -191,8 +191,6 @@ function NavalAcademyStudent:clear()
 	self:clearLogic()
 
 	if self.model then
-		self.model:SetActionCallBack(nil)
-		self.model:SetLocalScale(Vector3.one)
 		self.model:Dispose()
 	end
 

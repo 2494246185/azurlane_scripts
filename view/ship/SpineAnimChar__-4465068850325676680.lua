@@ -207,6 +207,10 @@ function SpineAnimChar:Dispose()
 		self:SetActionCallBack(nil)
 	end
 
+	if self._model then
+		self:SetLocalScale(Vector3.one)
+	end
+
 	if self.requestChar then
 		self:GetLoader():CancelRequest(self.requestChar)
 
