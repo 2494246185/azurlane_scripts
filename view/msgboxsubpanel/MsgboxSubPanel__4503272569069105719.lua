@@ -1,0 +1,45 @@
+local MsgboxSubPanel = class("MsgboxSubPanel", BaseSubPanel)
+
+function MsgboxSubPanel:Load()
+	if self._state ~= MsgboxSubPanel.STATES.NONE then
+		return
+	end
+
+	self._state = MsgboxSubPanel.STATES.LOADING
+
+	self:setAutoLoaderRegister(true)
+	pg.UIMgr.GetInstance():LoadingOn()
+	self._loader:GetPrefab("ui/" .. self:getUIName(), "", false, function(arg_2_0)
+		self:Loaded(arg_2_0)
+		self:Init()
+	end)
+end
+
+function MsgboxSubPanel:SetWindowSize(arg_3_1)
+	setSizeDelta(self.viewParent._window, arg_3_1)
+end
+
+function MsgboxSubPanel:UpdateView(arg_4_1)
+	self:PreRefresh(arg_4_1)
+	self:OnRefresh(arg_4_1)
+	self:PostRefresh(arg_4_1)
+end
+
+function MsgboxSubPanel:PreRefresh(arg_5_1)
+	self.viewParent:commonSetting(arg_5_1)
+	self:Show()
+end
+
+function MsgboxSubPanel:PostRefresh(arg_6_1)
+	self.viewParent:Loaded(arg_6_1)
+end
+
+function MsgboxSubPanel:OnRefresh(arg_7_1)
+	return
+end
+
+function MsgboxSubPanel:closeView()
+	pg.MsgboxMgr.GetInstance():hide()
+end
+
+return MsgboxSubPanel
