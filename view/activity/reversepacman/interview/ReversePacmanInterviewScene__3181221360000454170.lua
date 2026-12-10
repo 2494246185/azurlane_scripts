@@ -124,29 +124,24 @@ end
 function ReversePacmanInterviewScene:RefreshPainting()
 	self.paintingDefaultAngle = self.uiPaintingTf.localEulerAngles
 
-	local var_17_1
-
-	if self.shipVO then
-		retPaintingPrefab(self.uiPaintingTf, self.shipVO:getPainting())
-
-		local var_17_0 = ShipGroup.getDefaultShipConfig(pg.ship_skin_template[pg.activity_chasing_character[self.selectedID].skin_id].ship_group).id
-
-		var_17_1 = {
-			id = var_17_0,
-			configId = var_17_0
-		}
-	end
-
-	var_17_1.skin_id = pg.activity_chasing_character[self.selectedID].skin_id
-
-	local var_17_2 = Ship.New(var_17_1)
-
-	setPaintingPrefabAsync(self.uiPaintingTf, var_17_2:getPainting(), "chuanwu", function()
-		self:RefreshPaintingColor()
-	end, {
-		skinID = var_17_2:getSkinId(),
-		rotateZ = self.paintingDefaultAngle.z
+	local var_17_0 = ShipGroup.getDefaultShipConfig(pg.ship_skin_template[pg.activity_chasing_character[self.selectedID].skin_id].ship_group).id
+	local var_17_1 = Ship.New({
+		id = var_17_0,
+		configId = var_17_0,
+		skin_id = pg.activity_chasing_character[self.selectedID].skin_id
 	})
+
+	self._loader:GetPaintingPrefab({
+		self.uiPaintingTf,
+		var_17_1:getPainting(),
+		"chuanwu",
+		[6] = {
+			skinID = var_17_1:getSkinId(),
+			rotateZ = self.paintingDefaultAngle.z
+		}
+	}, true, function()
+		self:RefreshPaintingColor()
+	end)
 end
 
 function ReversePacmanInterviewScene:RefreshPaintingColor()
@@ -270,9 +265,7 @@ function ReversePacmanInterviewScene:HideHireProcess(arg_32_1)
 end
 
 function ReversePacmanInterviewScene:willExit()
-	if self.shipVO then
-		retPaintingPrefab(self.uiPaintingTf, self.shipVO:getPainting())
-	end
+	self._loader:RemoveInst(self.uiPaintingTf)
 
 	for iter_33_0, iter_33_1 in ipairs(self.eventIDList) do
 		self:disconnect(iter_33_1)

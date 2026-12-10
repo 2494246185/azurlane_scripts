@@ -176,6 +176,10 @@ function AutoLoader:GetLoveLetterMedal(arg_19_1, arg_19_2, arg_19_3)
 		if arg_19_3 and arg_19_3.hideMark then
 			setActive(var_19_1:Find("front/mark"), false)
 		end
+
+		if arg_19_3 and arg_19_3.position then
+			var_19_1.localPosition = Vector3(arg_19_3.position.x or var_19_1.localPosition.x, arg_19_3.position.y or var_19_1.localPosition.y, arg_19_3.position.z or var_19_1.localPosition.z)
+		end
 	end)
 	self:RegisterInst(arg_19_1, var_19_0.prefab, var_19_0.sprite)
 

@@ -607,7 +607,8 @@ function NewShipLayer:didEnter()
 			return
 		end
 
-		SettingsOtherPanel.OnCommonSwitchByKey(DISPLAY_SHIP_GET_EFFECT, arg_47_0)
+		PlayerPrefs.SetInt(DISPLAY_SHIP_GET_EFFECT, arg_47_0 and 1 or 0)
+		PlayerPrefs.Save()
 
 		if arg_47_0 then
 			pg.TipsMgr.GetInstance():ShowTips(i18n("trun_on_display_ship_get_repeat"))

@@ -455,7 +455,7 @@ function SettingsProxy:GetStorySpeed()
 end
 
 function SettingsProxy:GetStoryAutoPlayFlag()
-	return PlayerPrefs.GetInt("story_autoplay_flag", 0)
+	return PlayerPrefs.GetInt("story_autoplay_flag", 0) > 0
 end
 
 function SettingsProxy:SetStoryAutoPlayFlag(arg_67_1)

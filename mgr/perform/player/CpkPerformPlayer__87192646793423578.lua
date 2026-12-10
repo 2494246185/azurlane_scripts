@@ -38,8 +38,8 @@ function CpkPerformPlayer:Play(arg_3_1, arg_3_2, arg_3_3)
 	local var_3_1 = arg_3_1.param[2] or 3
 
 	if checkABExist("educateanim/" .. var_3_0) then
-		LoadAnyAsync("educateanim/" .. var_3_0, "", nil, function(arg_4_0)
-			setParent(arg_4_0, self.root)
+		LoadAnyAsync("educateanim/" .. var_3_0, "", typeof(GameObject), function(arg_4_0)
+			setParent(arg_4_0, self.cpkParentTF)
 			setActive(self.bgTF, true)
 
 			self.player = arg_4_0.transform:Find("usm"):GetComponent(typeof(CriManaCpkUI))

@@ -144,10 +144,12 @@ function resumeLayer:display(arg_6_1)
 				self._loader:GetLoveLetterMedal(var_6_4, LoveLetterTrophy.New({
 					id = arg_6_1.displayTrophyList[iter_6_2]
 				}), {
-					hideMark = true
+					hideMark = true,
+					position = Vector3(0, -31, 0)
 				})
+				setActive(var_6_4:Find("icon"), false)
 			else
-				self._loader:GetImageSprite("medal/" .. pg.medal_template[arg_6_1.displayTrophyList[iter_6_2]].icon, var_6_4:Find("icon"), true)
+				self._loader:GetImageSprite("medal/" .. pg.medal_template[arg_6_1.displayTrophyList[iter_6_2]].icon, "", var_6_4:Find("icon"), true)
 			end
 		end
 	end

@@ -341,21 +341,21 @@ return {
 		end
 	},
 	{
-		banner = "meta_entrance_970710",
+		banner = "meta_entrance_970115",
 		event = ActivityMediator.EVENT_GO_SCENE,
 		data = {
 			SCENE.METACHARACTER,
 			{
-				autoOpenShipConfigID = 9707101
+				autoOpenShipConfigID = 9701151
 			}
 		},
 		isShow = function()
-			local var_30_0 = getProxy(MetaCharacterProxy):getMetaProgressVOByID(970710)
+			local var_30_0 = getProxy(MetaCharacterProxy):getMetaProgressVOByID(970115)
 
 			return var_30_0 and var_30_0:isInAct()
 		end,
 		isTip = function()
-			local var_31_0 = getProxy(MetaCharacterProxy):getMetaProgressVOByID(970710)
+			local var_31_0 = getProxy(MetaCharacterProxy):getMetaProgressVOByID(970115)
 
 			if var_31_0:isPassType() then
 				return false
@@ -372,7 +372,7 @@ return {
 			end
 
 			if var_31_1 == false then
-				var_31_1 = getProxy(MetaCharacterProxy):getRedTag(970710)
+				var_31_1 = getProxy(MetaCharacterProxy):getRedTag(970115)
 			end
 
 			return var_31_1

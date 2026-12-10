@@ -778,22 +778,24 @@ function NewBattleResultStatisticsPage:LoadCommanderTpls(arg_80_1, arg_80_2)
 					return
 				end
 
-				arg_81_0(arg_82_0)
+				onNextTick(function()
+					arg_81_0(arg_82_0)
+				end)
 			end)
 		end)
-		table.insert(var_80_0, function(arg_83_0, arg_83_1)
-			if not arg_83_1 then
-				arg_83_0()
+		table.insert(var_80_0, function(arg_84_0, arg_84_1)
+			if not arg_84_1 then
+				arg_84_0()
 
 				return
 			end
 
-			for iter_83_0 = #self.commaderTpls + 1, arg_80_1 do
-				setParent(arg_83_1, self.commmanderContainer, true)
-				table.insert(self.commaderTpls, arg_83_1.transform)
+			for iter_84_0 = #self.commaderTpls + 1, arg_80_1 do
+				setParent(arg_84_1, self.commmanderContainer, false)
+				table.insert(self.commaderTpls, arg_84_1.transform)
 			end
 
-			arg_83_0()
+			arg_84_0()
 		end)
 	end
 
@@ -840,24 +842,24 @@ function NewBattleResultStatisticsPage:OnDestroy()
 	end
 
 	if self.surfaceShipTpls then
-		for iter_85_0, iter_85_1 in ipairs(self.surfaceShipTpls) do
-			if LeanTween.isTweening(iter_85_1.gameObject) then
-				LeanTween.cancel(iter_85_1.gameObject)
+		for iter_86_0, iter_86_1 in ipairs(self.surfaceShipTpls) do
+			if LeanTween.isTweening(iter_86_1.gameObject) then
+				LeanTween.cancel(iter_86_1.gameObject)
 			end
 		end
 	end
 
 	if self.subShipTpls then
-		for iter_85_2, iter_85_3 in ipairs(self.subShipTpls) do
-			if LeanTween.isTweening(iter_85_3.gameObject) then
-				LeanTween.cancel(iter_85_3.gameObject)
+		for iter_86_2, iter_86_3 in ipairs(self.subShipTpls) do
+			if LeanTween.isTweening(iter_86_3.gameObject) then
+				LeanTween.cancel(iter_86_3.gameObject)
 			end
 		end
 	end
 
 	if self.numeberAnimations then
-		for iter_85_4, iter_85_5 in ipairs(self.numeberAnimations) do
-			iter_85_5:Dispose()
+		for iter_86_4, iter_86_5 in ipairs(self.numeberAnimations) do
+			iter_86_5:Dispose()
 		end
 	end
 
