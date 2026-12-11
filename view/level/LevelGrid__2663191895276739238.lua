@@ -269,6 +269,7 @@ function LevelGrid:clearAll()
 		table.clear(self.walls)
 		self:GetLoader():RemoveInst(self.cellRoot)
 		self:GetLoader():RemoveInst(self.quadRoot)
+		self:GetLoader():RemoveInst(self.UIFXList)
 		self:clearPlane()
 	end
 
@@ -364,7 +365,7 @@ function LevelGrid:initPlane()
 				return
 			end
 
-			self:GetLoader():GetPrefab("effect/" .. iter_24_1, iter_24_1, true, function(arg_26_0)
+			self:GetLoader():RegisterInst(self.UIFXList, self:GetLoader():GetPrefab("effect/" .. iter_24_1, iter_24_1, true, function(arg_26_0)
 				setParent(arg_26_0, self.UIFXList)
 
 				if iter_24_2.offset then
@@ -374,114 +375,115 @@ function LevelGrid:initPlane()
 				if iter_24_2.rotation then
 					tf(arg_26_0).localRotation = Quaternion.Euler(unpack(iter_24_2.rotation))
 				end
-			end)
+			end))
 		end
 	end
 
-	local var_24_3 = (nil):Find("display")
+	local var_24_4 = (nil):Find("display")
 
-	GetImageSpriteFromAtlasAsync("chapter/pic/" .. self.contextData.chapterVO.theme.assetSea, self.contextData.chapterVO.theme.assetSea, (var_24_3:Find("mask/sea")))
+	GetImageSpriteFromAtlasAsync("chapter/pic/" .. self.contextData.chapterVO.theme.assetSea, self.contextData.chapterVO.theme.assetSea, (var_24_4:Find("mask/sea")))
 
 	self.indexMin, self.indexMax = self.contextData.chapterVO.indexMin, self.contextData.chapterVO.indexMax
 
-	local var_24_4 = Vector2.Scale(Vector2(self.indexMin.y, ChapterConst.MaxRow * 0.5 - self.indexMax.x - 1), self.contextData.chapterVO.theme.cellSize + self.contextData.chapterVO.theme.cellSpace)
-	local var_24_5 = Vector2.Scale(Vector2(self.indexMax.y - self.indexMin.y + 1, self.indexMax.x - self.indexMin.x + 1), self.contextData.chapterVO.theme.cellSize + self.contextData.chapterVO.theme.cellSpace)
+	local var_24_5 = self.contextData.chapterVO.theme.cellSize + self.contextData.chapterVO.theme.cellSpace
+	local var_24_6 = Vector2.Scale(Vector2(self.indexMin.y, ChapterConst.MaxRow * 0.5 - self.indexMax.x - 1), self.contextData.chapterVO.theme.cellSize + self.contextData.chapterVO.theme.cellSpace)
+	local var_24_7 = Vector2.Scale(Vector2(self.indexMax.y - self.indexMin.y + 1, self.indexMax.x - self.indexMin.x + 1), self.contextData.chapterVO.theme.cellSize + self.contextData.chapterVO.theme.cellSpace)
 
-	var_24_3.anchoredPosition = var_24_4 + var_24_5 * 0.5
-	var_24_3.sizeDelta = var_24_5
-	self.restrictMap.anchoredPosition = var_24_4 + var_24_5 * 0.5
-	self.restrictMap.sizeDelta = var_24_5
+	var_24_4.anchoredPosition = var_24_6 + var_24_7 * 0.5
+	var_24_4.sizeDelta = var_24_7
+	self.restrictMap.anchoredPosition = var_24_6 + var_24_7 * 0.5
+	self.restrictMap.sizeDelta = var_24_7
 
-	local var_24_6 = Vector2(math.floor(var_24_3.sizeDelta.x / (self.contextData.chapterVO.theme.cellSize + self.contextData.chapterVO.theme.cellSpace).x), math.floor(var_24_3.sizeDelta.y / (self.contextData.chapterVO.theme.cellSize + self.contextData.chapterVO.theme.cellSpace).y))
-	local var_24_7 = var_24_3:Find("ABC")
-	local var_24_8 = var_24_7:GetChild(0)
-	local var_24_9 = var_24_7:GetComponent(typeof(GridLayoutGroup))
+	local var_24_8 = Vector2(math.floor(var_24_4.sizeDelta.x / var_24_5.x), math.floor(var_24_4.sizeDelta.y / var_24_5.y))
+	local var_24_9 = var_24_4:Find("ABC")
+	local var_24_10 = var_24_9:GetChild(0)
+	local var_24_11 = var_24_9:GetComponent(typeof(GridLayoutGroup))
 
-	var_24_9.cellSize = Vector2(self.contextData.chapterVO.theme.cellSize.x, self.contextData.chapterVO.theme.cellSize.y)
-	var_24_9.spacing = Vector2(self.contextData.chapterVO.theme.cellSpace.x, self.contextData.chapterVO.theme.cellSpace.y)
-	var_24_9.padding.left = self.contextData.chapterVO.theme.cellSpace.x
+	var_24_11.cellSize = Vector2(self.contextData.chapterVO.theme.cellSize.x, self.contextData.chapterVO.theme.cellSize.y)
+	var_24_11.spacing = Vector2(self.contextData.chapterVO.theme.cellSpace.x, self.contextData.chapterVO.theme.cellSpace.y)
+	var_24_11.padding.left = self.contextData.chapterVO.theme.cellSpace.x
 
-	for iter_24_3 = var_24_7.childCount - 1, var_24_6.x, -1 do
-		Destroy(var_24_7:GetChild(iter_24_3))
+	for iter_24_3 = var_24_9.childCount - 1, var_24_8.x, -1 do
+		Destroy(var_24_9:GetChild(iter_24_3))
 	end
 
-	for iter_24_4 = var_24_7.childCount, var_24_6.x - 1 do
-		Instantiate(var_24_8).transform:SetParent(var_24_7, false)
+	for iter_24_4 = var_24_9.childCount, var_24_8.x - 1 do
+		Instantiate(var_24_10).transform:SetParent(var_24_9, false)
 	end
 
-	for iter_24_5 = 0, var_24_6.x - 1 do
-		setText(var_24_7:GetChild(iter_24_5), string.char(string.byte("A") + iter_24_5))
+	for iter_24_5 = 0, var_24_8.x - 1 do
+		setText(var_24_9:GetChild(iter_24_5), string.char(string.byte("A") + iter_24_5))
 	end
 
-	local var_24_10 = var_24_3:Find("123")
-	local var_24_11 = var_24_10:GetChild(0)
-	local var_24_12 = var_24_10:GetComponent(typeof(GridLayoutGroup))
+	local var_24_12 = var_24_4:Find("123")
+	local var_24_13 = var_24_12:GetChild(0)
+	local var_24_14 = var_24_12:GetComponent(typeof(GridLayoutGroup))
 
-	var_24_12.cellSize = Vector2(self.contextData.chapterVO.theme.cellSize.x, self.contextData.chapterVO.theme.cellSize.y)
-	var_24_12.spacing = Vector2(self.contextData.chapterVO.theme.cellSpace.x, self.contextData.chapterVO.theme.cellSpace.y)
-	var_24_12.padding.top = self.contextData.chapterVO.theme.cellSpace.y
+	var_24_14.cellSize = Vector2(self.contextData.chapterVO.theme.cellSize.x, self.contextData.chapterVO.theme.cellSize.y)
+	var_24_14.spacing = Vector2(self.contextData.chapterVO.theme.cellSpace.x, self.contextData.chapterVO.theme.cellSpace.y)
+	var_24_14.padding.top = self.contextData.chapterVO.theme.cellSpace.y
 
-	for iter_24_6 = var_24_10.childCount - 1, var_24_6.y, -1 do
-		Destroy(var_24_10:GetChild(iter_24_6))
+	for iter_24_6 = var_24_12.childCount - 1, var_24_8.y, -1 do
+		Destroy(var_24_12:GetChild(iter_24_6))
 	end
 
-	for iter_24_7 = var_24_10.childCount, var_24_6.y - 1 do
-		Instantiate(var_24_11).transform:SetParent(var_24_10, false)
+	for iter_24_7 = var_24_12.childCount, var_24_8.y - 1 do
+		Instantiate(var_24_13).transform:SetParent(var_24_12, false)
 	end
 
-	for iter_24_8 = 0, var_24_6.y - 1 do
-		setText(var_24_10:GetChild(iter_24_8), 1 + iter_24_8)
+	for iter_24_8 = 0, var_24_8.y - 1 do
+		setText(var_24_12:GetChild(iter_24_8), 1 + iter_24_8)
 	end
 
-	local var_24_13 = var_24_3:Find("linev")
-	local var_24_14 = var_24_13:GetChild(0)
-	local var_24_15 = var_24_13:GetComponent(typeof(GridLayoutGroup))
+	local var_24_15 = var_24_4:Find("linev")
+	local var_24_16 = var_24_15:GetChild(0)
+	local var_24_17 = var_24_15:GetComponent(typeof(GridLayoutGroup))
 
-	var_24_15.cellSize = Vector2(ChapterConst.LineCross, var_24_3.sizeDelta.y)
-	var_24_15.spacing = Vector2((self.contextData.chapterVO.theme.cellSize + self.contextData.chapterVO.theme.cellSpace).x - ChapterConst.LineCross, 0)
-	var_24_15.padding.left = math.floor(var_24_15.spacing.x)
+	var_24_17.cellSize = Vector2(ChapterConst.LineCross, var_24_4.sizeDelta.y)
+	var_24_17.spacing = Vector2(var_24_5.x - ChapterConst.LineCross, 0)
+	var_24_17.padding.left = math.floor(var_24_17.spacing.x)
 
-	for iter_24_9 = var_24_13.childCount - 1, math.max(var_24_6.x - 1, 0), -1 do
+	for iter_24_9 = var_24_15.childCount - 1, math.max(var_24_8.x - 1, 0), -1 do
 		if iter_24_9 > 0 then
-			Destroy(var_24_13:GetChild(iter_24_9))
+			Destroy(var_24_15:GetChild(iter_24_9))
 		end
 	end
 
-	for iter_24_10 = var_24_13.childCount, var_24_6.x - 2 do
-		Instantiate(var_24_14).transform:SetParent(var_24_13, false)
+	for iter_24_10 = var_24_15.childCount, var_24_8.x - 2 do
+		Instantiate(var_24_16).transform:SetParent(var_24_15, false)
 	end
 
-	local var_24_16 = var_24_3:Find("lineh")
-	local var_24_17 = var_24_16:GetChild(0)
-	local var_24_18 = var_24_16:GetComponent(typeof(GridLayoutGroup))
+	local var_24_18 = var_24_4:Find("lineh")
+	local var_24_19 = var_24_18:GetChild(0)
+	local var_24_20 = var_24_18:GetComponent(typeof(GridLayoutGroup))
 
-	var_24_18.cellSize = Vector2(var_24_3.sizeDelta.x, ChapterConst.LineCross)
-	var_24_18.spacing = Vector2(0, (self.contextData.chapterVO.theme.cellSize + self.contextData.chapterVO.theme.cellSpace).y - ChapterConst.LineCross)
-	var_24_18.padding.top = math.floor(var_24_18.spacing.y)
+	var_24_20.cellSize = Vector2(var_24_4.sizeDelta.x, ChapterConst.LineCross)
+	var_24_20.spacing = Vector2(0, var_24_5.y - ChapterConst.LineCross)
+	var_24_20.padding.top = math.floor(var_24_20.spacing.y)
 
-	for iter_24_11 = var_24_16.childCount - 1, math.max(var_24_6.y - 1, 0), -1 do
+	for iter_24_11 = var_24_18.childCount - 1, math.max(var_24_8.y - 1, 0), -1 do
 		if iter_24_11 > 0 then
-			Destroy(var_24_16:GetChild(iter_24_11))
+			Destroy(var_24_18:GetChild(iter_24_11))
 		end
 	end
 
-	for iter_24_12 = var_24_16.childCount, var_24_6.y - 2 do
-		Instantiate(var_24_17).transform:SetParent(var_24_16, false)
+	for iter_24_12 = var_24_18.childCount, var_24_8.y - 2 do
+		Instantiate(var_24_19).transform:SetParent(var_24_18, false)
 	end
 
-	local var_24_19 = GetOrAddComponent(var_24_3:Find("mask"), "RawImage")
-	local var_24_20 = var_24_3:Find("seaBase/sea")
+	local var_24_21 = GetOrAddComponent(var_24_4:Find("mask"), "RawImage")
+	local var_24_22 = var_24_4:Find("seaBase/sea")
 
 	if self.contextData.chapterVO.theme.seaBase and self.contextData.chapterVO.theme.seaBase ~= "" then
-		setActive(var_24_20, true)
-		GetImageSpriteFromAtlasAsync("chapter/pic/" .. self.contextData.chapterVO.theme.seaBase, self.contextData.chapterVO.theme.seaBase, var_24_20)
+		setActive(var_24_22, true)
+		GetImageSpriteFromAtlasAsync("chapter/pic/" .. self.contextData.chapterVO.theme.seaBase, self.contextData.chapterVO.theme.seaBase, var_24_22)
 
-		var_24_19.enabled = true
-		var_24_19.uvRect = UnityEngine.Rect.New(0, 0, 1, -1)
+		var_24_21.enabled = true
+		var_24_21.uvRect = UnityEngine.Rect.New(0, 0, 1, -1)
 	else
-		setActive(var_24_20, false)
+		setActive(var_24_22, false)
 
-		var_24_19.enabled = false
+		var_24_21.enabled = false
 	end
 end
 

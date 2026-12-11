@@ -35,7 +35,7 @@ function GraphApiHelper.GetCurGraphApi()
 end
 
 function GraphApiHelper.IsUsingVulkan()
-	return string.find(string.lower((var_0_0.GetCurGraphApi())), "vulkan")
+	return string.find(string.lower((var_0_0.GetCurGraphApi())), "vulkan", 1, true) ~= nil
 end
 
 function GraphApiHelper.IsUsingOpenGL()

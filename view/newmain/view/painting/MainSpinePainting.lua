@@ -26,7 +26,7 @@ function MainSpinePainting:OnLoad(arg_3_1)
 		self.spinePainting = self.spinePainting or arg_4_0
 
 		self:AdJustOrderInLayer(arg_4_0)
-		self:InitSpecialTouch()
+		self:InitSpecialTouch(arg_4_0)
 
 		for iter_4_0, iter_4_1 in ipairs(self._initCallback) do
 			iter_4_1()
@@ -77,12 +77,12 @@ function MainSpinePainting:AdJustOrderInLayer(arg_6_1)
 	end
 end
 
-function MainSpinePainting:InitSpecialTouch()
+function MainSpinePainting:InitSpecialTouch(arg_7_1)
 	local var_7_0 = self.ship:getPainting()
 
 	self.specialClickDic = {}
 
-	local var_7_1 = findTF(self.spTF:GetChild(0), "hitArea")
+	local var_7_1 = findTF(arg_7_1:GetSpineTransform(), "hitArea")
 
 	if not var_7_1 then
 		return

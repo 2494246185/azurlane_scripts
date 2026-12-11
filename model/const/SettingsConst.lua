@@ -65,8 +65,7 @@ function SettingsConst:GetConfigSettingsActivate()
 
 	local var_7_0 = pg.settings_other_template[self]
 	local var_7_1 = SettingsConst.GetConfigSettingsNameKey(self)
-
-	return (defaultValue(defaultValue(defaultValue(nil, switch(self, {
+	local var_7_2 = defaultValue(defaultValue(defaultValue(nil, switch(self, {
 		[SettingsConst.SwitchGraphicApi] = function()
 			return GraphApiHelper.IsUsingVulkan()
 		end,
@@ -116,7 +115,13 @@ function SettingsConst:GetConfigSettingsActivate()
 		[SettingsConst.TypeGraphicApi] = function()
 			return nil
 		end
-	})), pg.settings_other_template[self].default))
+	})), pg.settings_other_template[self].default)
+
+	if type(var_7_2) == "number" then
+		return var_7_2 > 0
+	end
+
+	return var_7_2 == true
 end
 
 function SettingsConst:SetConfigSettingsActivate(arg_16_1)

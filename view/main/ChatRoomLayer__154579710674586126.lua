@@ -70,10 +70,10 @@ function ChatRoomLayer:initFriends()
 end
 
 function ChatRoomLayer:createFriendItem(arg_15_1)
-	local var_15_0 = {
-		tf = tf(arg_15_1)
-	}
+	local var_15_0 = {}
+	local var_15_1 = self._loader
 
+	var_15_0.tf = tf(arg_15_1)
 	var_15_0.nameTF = var_15_0.tf:Find("name"):GetComponent(typeof(Text))
 	var_15_0.iconTF = var_15_0.tf:Find("shipicon/icon"):GetComponent(typeof(Image))
 	var_15_0.circle = var_15_0.tf:Find("shipicon/frame")
@@ -83,7 +83,7 @@ function ChatRoomLayer:createFriendItem(arg_15_1)
 	var_15_0.onlineTF = var_15_0.tf:Find("lv_bg/online")
 	var_15_0.levelTF = var_15_0.tf:Find("lv_bg/Text"):GetComponent(typeof(Text))
 
-	local var_15_1 = self.friendVO
+	local var_15_2 = self.friendVO
 
 	function var_15_0:update(arg_16_1, arg_16_2)
 		self:clear()
@@ -103,14 +103,14 @@ function ChatRoomLayer:createFriendItem(arg_15_1)
 
 		local var_16_0 = AttireFrame.attireFrameRes(arg_16_1, arg_16_1.id == getProxy(PlayerProxy):getRawData().id, AttireConst.TYPE_ICON_FRAME, arg_16_1.propose)
 
-		self:GetLoader():RegisterInst(self.circle, self:GetLoader():GetPrefab("IconFrame/" .. var_16_0, "", true, function(arg_18_0)
+		var_15_1:RegisterInst(self.circle, var_15_1:GetPrefab("IconFrame/" .. var_16_0, "", true, function(arg_18_0)
 			arg_18_0.name = var_16_0
 			findTF(arg_18_0.transform, "icon"):GetComponent(typeof(Image)).raycastTarget = false
 
 			setParent(arg_18_0, self.circle, false)
 		end))
 
-		if var_15_1.id == arg_16_1.id and var_15_0.toggle.isOn == false then
+		if var_15_2.id == arg_16_1.id and var_15_0.toggle.isOn == false then
 			triggerToggle(var_15_0.tf, true)
 		end
 
@@ -121,7 +121,7 @@ function ChatRoomLayer:createFriendItem(arg_15_1)
 	end
 
 	function var_15_0:clear()
-		self:GetLoader():RemoveInst(self.circle)
+		var_15_1:RemoveInst(self.circle)
 	end
 
 	function var_15_0:dispose()

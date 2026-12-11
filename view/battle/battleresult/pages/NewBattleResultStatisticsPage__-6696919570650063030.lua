@@ -769,33 +769,13 @@ end
 function NewBattleResultStatisticsPage:LoadCommanderTpls(arg_80_1, arg_80_2)
 	local var_80_0 = {}
 
-	if arg_80_1 > #self.commaderTpls then
+	for iter_80_0 = 1, arg_80_1 do
 		table.insert(var_80_0, function(arg_81_0)
-			LoadAnyAsync("BattleResultItems/Commander", "", nil, function(arg_82_0)
-				if self.exited then
-					arg_81_0()
-
-					return
-				end
-
-				onNextTick(function()
-					arg_81_0(arg_82_0)
-				end)
+			self._loader:GetPrefab("BattleResultItems/Commander", "", true, function(arg_82_0)
+				setParent(arg_82_0, self.commmanderContainer, false)
+				table.insert(self.commaderTpls, arg_82_0.transform)
+				arg_81_0()
 			end)
-		end)
-		table.insert(var_80_0, function(arg_84_0, arg_84_1)
-			if not arg_84_1 then
-				arg_84_0()
-
-				return
-			end
-
-			for iter_84_0 = #self.commaderTpls + 1, arg_80_1 do
-				setParent(arg_84_1, self.commmanderContainer, false)
-				table.insert(self.commaderTpls, arg_84_1.transform)
-			end
-
-			arg_84_0()
 		end)
 	end
 
@@ -842,24 +822,24 @@ function NewBattleResultStatisticsPage:OnDestroy()
 	end
 
 	if self.surfaceShipTpls then
-		for iter_86_0, iter_86_1 in ipairs(self.surfaceShipTpls) do
-			if LeanTween.isTweening(iter_86_1.gameObject) then
-				LeanTween.cancel(iter_86_1.gameObject)
+		for iter_84_0, iter_84_1 in ipairs(self.surfaceShipTpls) do
+			if LeanTween.isTweening(iter_84_1.gameObject) then
+				LeanTween.cancel(iter_84_1.gameObject)
 			end
 		end
 	end
 
 	if self.subShipTpls then
-		for iter_86_2, iter_86_3 in ipairs(self.subShipTpls) do
-			if LeanTween.isTweening(iter_86_3.gameObject) then
-				LeanTween.cancel(iter_86_3.gameObject)
+		for iter_84_2, iter_84_3 in ipairs(self.subShipTpls) do
+			if LeanTween.isTweening(iter_84_3.gameObject) then
+				LeanTween.cancel(iter_84_3.gameObject)
 			end
 		end
 	end
 
 	if self.numeberAnimations then
-		for iter_86_4, iter_86_5 in ipairs(self.numeberAnimations) do
-			iter_86_5:Dispose()
+		for iter_84_4, iter_84_5 in ipairs(self.numeberAnimations) do
+			iter_84_5:Dispose()
 		end
 	end
 
