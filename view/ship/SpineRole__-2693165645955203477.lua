@@ -228,6 +228,10 @@ function SpineRole:CreateOrbitUI(arg_11_1, arg_11_2, arg_11_3, arg_11_4, arg_11_
 
 	SetActive(var_11_7, false)
 	onNextTick(function()
+		if self.state == SpineRole.STATE_DISPOSE then
+			return
+		end
+
 		SetActive(var_11_7, self._visible)
 	end)
 	self:sortAttachmentGO()

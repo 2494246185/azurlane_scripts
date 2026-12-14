@@ -1947,10 +1947,12 @@ function SCENE:CheckPreloadData(arg_297_1)
 		}, {
 			__index = self.context.viewComponent
 		}):getResource()
-		local var_305_1, var_305_2 = pcall(function()
+		local var_305_1, var_305_2 = xpcall(function()
 			SplitPackConst.DownloadByLuaArr(var_305_0, arg_305_0, {
 				showMask = true
 			})
+		end, function(...)
+			return debug.traceback(...)
 		end)
 
 		if not var_305_1 then

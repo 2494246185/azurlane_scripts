@@ -3323,6 +3323,10 @@ function LevelScene:doPlayStrikeAnim(arg_279_1, arg_279_2, arg_279_3)
 		var_279_4()
 	end)
 
+	self.strikeChars = self.strikeChars or {}
+
+	table.insert(self.strikeChars, var_279_1)
+
 	if not self.strikeAnims[arg_279_2] then
 		if self.requestDic["strike_" .. arg_279_2] then
 			self._loader:CancelRequest(self.requestDic["strike_" .. arg_279_2])
@@ -3339,9 +3343,19 @@ function LevelScene:doPlayStrikeAnim(arg_279_1, arg_279_2, arg_279_3)
 end
 
 function LevelScene:destroyStrikeAnim()
+	if self.strikeChars then
+		for iter_290_0, iter_290_1 in ipairs(self.strikeChars) do
+			if iter_290_1 and not iter_290_1:isDispose() then
+				iter_290_1:Dispose()
+			end
+		end
+
+		self.strikeChars = nil
+	end
+
 	if self.strikeAnims then
-		for iter_290_0, iter_290_1 in pairs(self.strikeAnims) do
-			iter_290_1:GetComponent("DftAniEvent"):SetEndEvent(nil)
+		for iter_290_2, iter_290_3 in pairs(self.strikeAnims) do
+			iter_290_3:GetComponent("DftAniEvent"):SetEndEvent(nil)
 		end
 
 		self.strikeAnims = nil
@@ -3432,6 +3446,10 @@ function LevelScene:doPlayEnemyAnim(arg_291_1, arg_291_2, arg_291_3)
 		arg_299_0:SetLocalScale(Vector3.one)
 		var_291_3()
 	end)
+
+	self.strikeChars = self.strikeChars or {}
+
+	table.insert(self.strikeChars, var_291_0)
 
 	if not self.strikeAnims[arg_291_2] then
 		if self.requestDic["strike_" .. arg_291_2] then

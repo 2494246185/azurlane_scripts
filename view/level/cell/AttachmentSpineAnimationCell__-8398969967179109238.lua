@@ -52,6 +52,8 @@ function AttachmentSpineAnimationCell:Set(arg_3_1)
 		arg_4_0:SetLocalScale(self.SDScale)
 		self:PlayAction(self.AnimIndex)
 	end)
+
+	self:GetLoader():RegisterInst(self.tf, nil)
 end
 
 function AttachmentSpineAnimationCell:SetRoutine(arg_5_1)
@@ -115,6 +117,14 @@ end
 function AttachmentSpineAnimationCell:Clear()
 	self:ClearTimer()
 
+	if self.requestDic.SD then
+		self:GetLoader():CancelRequest(self.requestDic.SD)
+
+		self.requestDic.SD = nil
+	end
+
+	self.spineChar = nil
+	self.model = nil
 	self.name = nil
 
 	AttachmentSpineAnimationCell.super.Clear(self)

@@ -28,9 +28,11 @@ function DialogueStoryPlayer:Ctor(arg_1_1)
 	self.contentBgAlpha = 1
 	self.live2dChars = {}
 	self.spinePainings = {}
+	self.paintingMovedFrom = {}
 end
 
 function DialogueStoryPlayer:OnStart(arg_2_1)
+	self.paintingMovedFrom = {}
 	self.nextTr = self.dialogueWin:Find("next_container")
 	self.conentTr = self.dialogueWin:Find("content")
 	self.conentTxt = self.dialogueWin:Find("content"):GetComponent(typeof(Text))
@@ -828,7 +830,8 @@ function DialogueStoryPlayer:UpdateMeshPainting(arg_63_1, arg_63_2, arg_63_3, ar
 
 	if var_63_0 then
 		if arg_63_4 or findTF(arg_63_2, "fitter").childCount <= 0 then
-			(function()
+			self:ClearMovedPainting(arg_63_2)
+			;(function()
 				if arg_63_1:IsShowNPainting() and checkABExist("painting/" .. var_63_0 .. "_n") then
 					var_63_0 = var_63_0 .. "_n"
 				end
@@ -1169,9 +1172,16 @@ function DialogueStoryPlayer:StartMovePrevPaintingToSide(arg_97_1, arg_97_2, arg
 	end
 
 	if arg_97_1.side ~= arg_97_2.side then
-		if var_97_1:Find("fitter").childCount > 0 then
+		if var_97_3 ~= var_97_1 and var_97_1:Find("fitter").childCount > 0 then
+			if var_97_3:Find("fitter").childCount > 0 then
+				self:ClearMeshPainting(var_97_3)
+			end
+
 			removeAllChildren(var_97_3:Find("fitter"))
 			setParent(var_97_1:Find("fitter"):GetChild(0), var_97_3:Find("fitter"))
+
+			self.paintingMovedFrom[var_97_3] = self.paintingMovedFrom[var_97_1] or var_97_1
+			self.paintingMovedFrom[var_97_1] = nil
 
 			local var_97_4 = arg_97_2:GetPaintingDir()
 
@@ -1181,6 +1191,7 @@ function DialogueStoryPlayer:StartMovePrevPaintingToSide(arg_97_1, arg_97_2, arg
 		local var_97_5 = arg_97_2:GetPainting()
 
 		if var_97_5 then
+			self:ClearMovedPainting(var_97_3)
 			self:GetLoader():GetPaintingPrefab({
 				var_97_3,
 				var_97_5,
@@ -1358,94 +1369,107 @@ end
 
 function DialogueStoryPlayer:ClearMeshPainting(arg_109_1)
 	self:ResetMeshPainting(arg_109_1)
-	self:GetLoader():RemoveInst(arg_109_1)
+
+	self.paintingMovedFrom[arg_109_1] = nil
+
+	self:GetLoader():RemoveInst(self.paintingMovedFrom[arg_109_1] or arg_109_1)
 end
 
-function DialogueStoryPlayer:ResetMeshPainting(arg_110_1)
-	if arg_110_1:Find("fitter").childCount == 0 then
+function DialogueStoryPlayer:ClearMovedPainting(arg_110_1)
+	if not self.paintingMovedFrom[arg_110_1] then
 		return
 	end
 
-	local var_110_0 = arg_110_1:Find("fitter"):GetChild(0)
+	self.paintingMovedFrom[arg_110_1] = nil
 
-	if var_110_0 then
-		local var_110_1 = findTF(var_110_0, "shadow")
+	self:GetLoader():RemoveInst(self.paintingMovedFrom[arg_110_1])
+end
 
-		if var_110_1 then
-			setActive(var_110_1, false)
+function DialogueStoryPlayer:ResetMeshPainting(arg_111_1)
+	if arg_111_1:Find("fitter").childCount == 0 then
+		return
+	end
+
+	local var_111_0 = arg_111_1:Find("fitter"):GetChild(0)
+
+	if var_111_0 then
+		local var_111_1 = findTF(var_111_0, "shadow")
+
+		if var_111_1 then
+			setActive(var_111_1, false)
 		end
 
-		for iter_110_0, iter_110_1 in ipairs((arg_110_1:GetComponentsInChildren(typeof(Image)):ToTable())) do
-			if iter_110_1.material ~= iter_110_1.defaultGraphicMaterial then
-				iter_110_1.material = iter_110_1.defaultGraphicMaterial
+		for iter_111_0, iter_111_1 in ipairs((arg_111_1:GetComponentsInChildren(typeof(Image)):ToTable())) do
+			if iter_111_1.material ~= iter_111_1.defaultGraphicMaterial then
+				iter_111_1.material = iter_111_1.defaultGraphicMaterial
 
-				iter_110_1.material:SetColor("_Color", Color.white)
+				iter_111_1.material:SetColor("_Color", Color.white)
 			else
-				iter_110_1.material = nil
+				iter_111_1.material = nil
 			end
 		end
 
-		setGray(var_110_0, false, true)
+		setGray(var_111_0, false, true)
 
-		local var_110_2 = var_110_0:Find("temp_mask")
+		local var_111_2 = var_111_0:Find("temp_mask")
 
-		if var_110_2 then
-			Destroy(var_110_2.gameObject)
+		if var_111_2 then
+			Destroy(var_111_2.gameObject)
 		end
 	end
 end
 
-local function var_0_13(arg_111_0, arg_111_1)
-	local var_111_0 = false
-
-	if arg_111_0.live2dChars[arg_111_1] and arg_111_0.live2dChars[arg_111_1]._go then
-		arg_111_0.live2dChars[arg_111_1]._go:GetComponent(typeof(CubismRenderController)).SortingOrder = 0
-
-		arg_111_0.live2dChars[arg_111_1]:Dispose()
-
-		arg_111_0.live2dChars[arg_111_1] = nil
-		var_111_0 = true
-	end
-
-	if var_111_0 and table.getCount(arg_111_0.live2dChars) <= 0 then
-		RemoveComponent(arg_111_0.front, "GraphicRaycaster")
-		RemoveComponent(arg_111_0.front, "Canvas")
-	end
-end
-
-local function var_0_14(arg_112_0, arg_112_1)
+local function var_0_13(arg_112_0, arg_112_1)
 	local var_112_0 = false
 
-	if arg_112_0.spinePainings[arg_112_1] then
-		arg_112_0.spinePainings[arg_112_1]:Dispose()
+	if arg_112_0.live2dChars[arg_112_1] and arg_112_0.live2dChars[arg_112_1]._go then
+		arg_112_0.live2dChars[arg_112_1]._go:GetComponent(typeof(CubismRenderController)).SortingOrder = 0
 
-		arg_112_0.spinePainings[arg_112_1] = nil
+		arg_112_0.live2dChars[arg_112_1]:Dispose()
+
+		arg_112_0.live2dChars[arg_112_1] = nil
 		var_112_0 = true
 	end
 
-	if var_112_0 and table.getCount(arg_112_0.spinePainings) <= 0 then
+	if var_112_0 and table.getCount(arg_112_0.live2dChars) <= 0 then
 		RemoveComponent(arg_112_0.front, "GraphicRaycaster")
 		RemoveComponent(arg_112_0.front, "Canvas")
 	end
 end
 
-function DialogueStoryPlayer:RecyclePainting(arg_113_1)
-	if type(arg_113_1) == "table" then
-		self:RecyclePaintingList((_.map(arg_113_1, function(arg_114_0)
-			return self[arg_114_0]
-		end)))
-	else
-		self:ClearMeshPainting(arg_113_1)
-		var_0_13(self, arg_113_1)
-		var_0_14(self, arg_113_1)
+local function var_0_14(arg_113_0, arg_113_1)
+	local var_113_0 = false
+
+	if arg_113_0.spinePainings[arg_113_1] then
+		arg_113_0.spinePainings[arg_113_1]:Dispose()
+
+		arg_113_0.spinePainings[arg_113_1] = nil
+		var_113_0 = true
+	end
+
+	if var_113_0 and table.getCount(arg_113_0.spinePainings) <= 0 then
+		RemoveComponent(arg_113_0.front, "GraphicRaycaster")
+		RemoveComponent(arg_113_0.front, "Canvas")
 	end
 end
 
-function DialogueStoryPlayer:RecyclePaintingList(arg_115_1)
-	for iter_115_0, iter_115_1 in ipairs(arg_115_1) do
-		self:ClearMeshPainting(iter_115_1)
-		var_0_13(self, iter_115_1)
-		var_0_14(self, iter_115_1)
+function DialogueStoryPlayer:RecyclePainting(arg_114_1)
+	if type(arg_114_1) == "table" then
+		self:RecyclePaintingList((_.map(arg_114_1, function(arg_115_0)
+			return self[arg_115_0]
+		end)))
+	else
+		self:ClearMeshPainting(arg_114_1)
+		var_0_13(self, arg_114_1)
+		var_0_14(self, arg_114_1)
+	end
+end
+
+function DialogueStoryPlayer:RecyclePaintingList(arg_116_1)
+	for iter_116_0, iter_116_1 in ipairs(arg_116_1) do
+		self:ClearMeshPainting(iter_116_1)
+		var_0_13(self, iter_116_1)
+		var_0_14(self, iter_116_1)
 	end
 end
 
@@ -1473,55 +1497,55 @@ function DialogueStoryPlayer:OnClear()
 	end
 end
 
-function DialogueStoryPlayer:FadeOutPainting(arg_119_1, arg_119_2, arg_119_3)
-	local var_119_0 = arg_119_1:GetFadeOutPaintingTime()
+function DialogueStoryPlayer:FadeOutPainting(arg_120_1, arg_120_2, arg_120_3)
+	local var_120_0 = arg_120_1:GetFadeOutPaintingTime()
 
-	if var_119_0 <= 0 then
-		arg_119_3()
+	if var_120_0 <= 0 then
+		arg_120_3()
 
 		return
 	end
 
-	local var_119_1 = arg_119_1:ShouldAddHeadMaskWhenFade()
+	local var_120_1 = arg_120_1:ShouldAddHeadMaskWhenFade()
 
-	if var_119_1 then
-		self:AddHeadMask(arg_119_2)
+	if var_120_1 then
+		self:AddHeadMask(arg_120_2)
 	end
 
-	self:TweenValueForcanvasGroup(arg_119_2:GetComponent(typeof(CanvasGroup)), 1, 0, var_119_0, 0, function()
-		if var_119_1 then
-			self:ClearHeadMask(arg_119_2)
+	self:TweenValueForcanvasGroup(arg_120_2:GetComponent(typeof(CanvasGroup)), 1, 0, var_120_0, 0, function()
+		if var_120_1 then
+			self:ClearHeadMask(arg_120_2)
 		end
 
-		arg_119_3()
+		arg_120_3()
 	end)
 end
 
-function DialogueStoryPlayer:OnWillExit(arg_121_1, arg_121_2, arg_121_3)
-	if not arg_121_2 or not arg_121_2:IsDialogueMode() then
-		arg_121_3()
+function DialogueStoryPlayer:OnWillExit(arg_122_1, arg_122_2, arg_122_3)
+	if not arg_122_2 or not arg_122_2:IsDialogueMode() then
+		arg_122_3()
 
 		return
 	end
 
-	local var_121_0 = self:GetRecycleActorList(arg_121_2, arg_121_1)
-	local var_121_1
+	local var_122_0 = self:GetRecycleActorList(arg_122_2, arg_122_1)
+	local var_122_1
 
-	if arg_121_2:ShouldMoveToSide() then
-		var_121_1 = self:GetSideTF(arg_121_1:GetSide())
+	if arg_122_2:ShouldMoveToSide() then
+		var_122_1 = self:GetSideTF(arg_122_1:GetSide())
 	end
 
-	local var_121_2 = {}
+	local var_122_2 = {}
 
-	for iter_121_0, iter_121_1 in pairs(var_121_0) do
-		if (not var_121_1 or iter_121_1 ~= var_121_1) and iter_121_1:Find("fitter").childCount > 0 then
-			table.insert(var_121_2, function(arg_122_0)
-				self:FadeOutPainting(arg_121_1, iter_121_1, arg_122_0)
+	for iter_122_0, iter_122_1 in pairs(var_122_0) do
+		if (not var_122_1 or iter_122_1 ~= var_122_1) and iter_122_1:Find("fitter").childCount > 0 then
+			table.insert(var_122_2, function(arg_123_0)
+				self:FadeOutPainting(arg_122_1, iter_122_1, arg_123_0)
 			end)
 		end
 	end
 
-	parallelAsync(var_121_2, arg_121_3)
+	parallelAsync(var_122_2, arg_122_3)
 end
 
 function DialogueStoryPlayer:OnEnd()
@@ -1542,12 +1566,12 @@ function DialogueStoryPlayer:OnEnd()
 		"actorRgiht"
 	})
 
-	for iter_123_0, iter_123_1 in ipairs({
+	for iter_124_0, iter_124_1 in ipairs({
 		"actorLeft",
 		"actorMiddle",
 		"actorRgiht"
 	}) do
-		self[iter_123_1]:GetComponent(typeof(CanvasGroup)).alpha = 1
+		self[iter_124_1]:GetComponent(typeof(CanvasGroup)).alpha = 1
 	end
 end
 

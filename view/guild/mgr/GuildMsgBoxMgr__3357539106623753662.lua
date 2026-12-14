@@ -1,91 +1,111 @@
 pg = pg or {}
 pg.GuildMsgBoxMgr = singletonClass("GuildMsgBoxMgr")
 
+local var_0_0 = pg.GuildMsgBoxMgr
+
+pg.GuildMsgBoxMgr.UI_PATH = "ui/GuildMsgBoxUI"
+
 function pg.GuildMsgBoxMgr.Init(arg_1_0, arg_1_1)
 	pg.UIMgr.GetInstance():LoadingOn()
-	LoadAnyAsync("ui/GuildMsgBoxUI", "", typeof(GameObject), function(arg_2_0)
-		pg.DelegateInfo.New(arg_1_0)
+	seriesAsync({
+		function(arg_2_0)
+			SplitPackConst.DownloadByLuaArr({
+				var_0_0.UI_PATH
+			}, arg_2_0)
+		end,
+		function()
+			LoadAnyAsync("ui/GuildMsgBoxUI", "", typeof(GameObject), function(arg_4_0)
+				if IsNil(arg_4_0) then
+					warning("GuildMsgBoxMgr: load " .. var_0_0.UI_PATH .. " failed")
+					pg.UIMgr.GetInstance():LoadingOff()
 
-		arg_1_0._go = arg_2_0
+					return
+				end
 
-		arg_1_0._go:SetActive(false)
+				pg.DelegateInfo.New(arg_1_0)
 
-		arg_1_0._tf = arg_1_0._go.transform
-		arg_1_0.UIOverlay = GameObject.Find("Overlay/UIOverlay")
+				arg_1_0._go = arg_4_0
 
-		arg_1_0._go.transform:SetParent(arg_1_0.UIOverlay.transform, false)
+				arg_1_0._go:SetActive(false)
 
-		arg_1_0.confirmBtn = findTF(arg_1_0._go, "frame/confirm_btn")
-		arg_1_0.cancelBtn = findTF(arg_1_0._go, "frame/cancel_btn")
+				arg_1_0._tf = arg_1_0._go.transform
+				arg_1_0.UIOverlay = GameObject.Find("Overlay/UIOverlay")
 
-		setText(arg_1_0.cancelBtn:Find("Text"), i18n("text_iknow"))
-		setText(arg_1_0.confirmBtn:Find("Text"), i18n("text_forward"))
+				arg_1_0._go.transform:SetParent(arg_1_0.UIOverlay.transform, false)
 
-		arg_1_0.contextTxt = findTF(arg_1_0._go, "frame/content/Text"):GetComponent(typeof(Text))
+				arg_1_0.confirmBtn = findTF(arg_1_0._go, "frame/confirm_btn")
+				arg_1_0.cancelBtn = findTF(arg_1_0._go, "frame/cancel_btn")
 
-		pg.UIMgr.GetInstance():LoadingOff()
+				setText(arg_1_0.cancelBtn:Find("Text"), i18n("text_iknow"))
+				setText(arg_1_0.confirmBtn:Find("Text"), i18n("text_forward"))
 
-		arg_1_0.isInited = true
+				arg_1_0.contextTxt = findTF(arg_1_0._go, "frame/content/Text"):GetComponent(typeof(Text))
 
-		if arg_1_1 then
-			arg_1_1()
+				pg.UIMgr.GetInstance():LoadingOff()
+
+				arg_1_0.isInited = true
+
+				if arg_1_1 then
+					arg_1_1()
+				end
+			end)
 		end
-	end)
+	})
 end
 
-function pg.GuildMsgBoxMgr:Notification(arg_3_1)
-	assert(arg_3_1.condition)
+function pg.GuildMsgBoxMgr:Notification(arg_5_1)
+	assert(arg_5_1.condition)
 
-	if arg_3_1.condition() then
+	if arg_5_1.condition() then
 		if not self.isInited then
 			self:Init(function()
-				self:RefreshView(arg_3_1)
+				self:RefreshView(arg_5_1)
 			end)
 		else
-			self:RefreshView(arg_3_1)
+			self:RefreshView(arg_5_1)
 		end
-	elseif arg_3_1.OnNo then
-		arg_3_1.OnNo()
+	elseif arg_5_1.OnNo then
+		arg_5_1.OnNo()
 	end
 end
 
-function pg.GuildMsgBoxMgr:RefreshView(arg_5_1)
-	self.settings = arg_5_1
+function pg.GuildMsgBoxMgr:RefreshView(arg_7_1)
+	self.settings = arg_7_1
 
 	setActive(self._tf, true)
 
-	self.contextTxt.text = arg_5_1.content or ""
+	self.contextTxt.text = arg_7_1.content or ""
 
 	onButton(self, self.confirmBtn, function()
-		if arg_5_1.OnYes then
-			arg_5_1.OnYes()
+		if arg_7_1.OnYes then
+			arg_7_1.OnYes()
 		end
 
 		self:Close()
 	end, SFX_PANEL)
 	onButton(self, self.cancelBtn, function()
-		if arg_5_1.OnNo then
-			arg_5_1.OnNo()
+		if arg_7_1.OnNo then
+			arg_7_1.OnNo()
 		end
 
 		self:Hide()
 	end, SFX_PANEL)
 	onButton(self, self._tf, function()
-		if arg_5_1.OnNo then
-			arg_5_1.OnNo()
+		if arg_7_1.OnNo then
+			arg_7_1.OnNo()
 		end
 
 		self:Hide()
 	end, SFX_PANEL)
 	onButton(self, findTF(self._go, "frame/close"), function()
-		if arg_5_1.OnNo then
-			arg_5_1.OnNo()
+		if arg_7_1.OnNo then
+			arg_7_1.OnNo()
 		end
 
 		self:Hide()
 	end, SFX_PANEL)
 	pg.UIMgr.GetInstance():BlurPanel(self._tf, {
-		blurCamList = arg_5_1.blurCamList
+		blurCamList = arg_7_1.blurCamList
 	})
 	self._tf:SetAsLastSibling()
 end
@@ -117,18 +137,18 @@ function pg.GuildMsgBoxMgr:Destroy()
 	end
 end
 
-function pg.GuildMsgBoxMgr:NotificationForGuildEvent(arg_13_1)
-	local var_13_0 = getProxy(GuildProxy):getRawData()
+function pg.GuildMsgBoxMgr:NotificationForGuildEvent(arg_15_1)
+	local var_15_0 = getProxy(GuildProxy):getRawData()
 
-	if var_13_0 then
-		local var_13_1 = var_13_0:GetActiveWeeklyTask()
+	if var_15_0 then
+		local var_15_1 = var_15_0:GetActiveWeeklyTask()
 
-		if var_13_1 and arg_13_1.id == var_13_1:GetPresonTaskId() then
+		if var_15_1 and arg_15_1.id == var_15_1:GetPresonTaskId() then
 			self:Notification({
 				condition = function()
-					return var_13_1:SamePrivateTaskType(GuildTask.PRIVATE_TASK_TYPE_EVENT) and var_13_1:PrivateBeFinished()
+					return var_15_1:SamePrivateTaskType(GuildTask.PRIVATE_TASK_TYPE_EVENT) and var_15_1:PrivateBeFinished()
 				end,
-				content = i18n("guild_mission_complate", var_13_1:GetPrivateTaskName()),
+				content = i18n("guild_mission_complate", var_15_1:GetPrivateTaskName()),
 				OnYes = function()
 					pg.m02:sendNotification(GuildMainMediator.SWITCH_TO_OFFICE)
 				end
@@ -142,28 +162,28 @@ function pg.GuildMsgBoxMgr:OnBeginBattle()
 		return
 	end
 
-	local var_16_0 = getProxy(GuildProxy):getRawData()
+	local var_18_0 = getProxy(GuildProxy):getRawData()
 
-	if var_16_0 then
-		local var_16_1 = var_16_0:GetActiveWeeklyTask()
+	if var_18_0 then
+		local var_18_1 = var_18_0:GetActiveWeeklyTask()
 
-		self.taskFinished = var_16_1 and var_16_1:PrivateBeFinished() and var_16_1:SamePrivateTaskType(GuildTask.PRIVATE_TASK_TYPE_BATTLE)
+		self.taskFinished = var_18_1 and var_18_1:PrivateBeFinished() and var_18_1:SamePrivateTaskType(GuildTask.PRIVATE_TASK_TYPE_BATTLE)
 
 		print("taskFinished : ", self.taskFinished)
 	end
 end
 
-function pg.GuildMsgBoxMgr:OnFinishBattle(arg_17_1)
+function pg.GuildMsgBoxMgr:OnFinishBattle(arg_19_1)
 	if not getProxy(GuildProxy) then
 		return
 	end
 
-	local var_17_0 = getProxy(GuildProxy):getRawData()
+	local var_19_0 = getProxy(GuildProxy):getRawData()
 
-	if var_17_0 and arg_17_1 and arg_17_1.system >= SYSTEM_SCENARIO and arg_17_1.system <= SYSTEM_WORLD then
-		local var_17_1 = var_17_0:GetActiveWeeklyTask()
+	if var_19_0 and arg_19_1 and arg_19_1.system >= SYSTEM_SCENARIO and arg_19_1.system <= SYSTEM_WORLD then
+		local var_19_1 = var_19_0:GetActiveWeeklyTask()
 
-		if not self.taskFinished and var_17_1 and var_17_1:PrivateBeFinished() and var_17_1:SamePrivateTaskType(GuildTask.PRIVATE_TASK_TYPE_BATTLE) then
+		if not self.taskFinished and var_19_1 and var_19_1:PrivateBeFinished() and var_19_1:SamePrivateTaskType(GuildTask.PRIVATE_TASK_TYPE_BATTLE) then
 			self.shouldShowBattleTip = true
 		end
 	end
@@ -171,46 +191,46 @@ function pg.GuildMsgBoxMgr:OnFinishBattle(arg_17_1)
 	self.taskFinished = nil
 end
 
-function pg.GuildMsgBoxMgr:NotificationForBattle(arg_18_1)
+function pg.GuildMsgBoxMgr:NotificationForBattle(arg_20_1)
 	if self.shouldShowBattleTip then
-		local var_18_0 = getProxy(GuildProxy):getRawData()
-		local var_18_1 = var_18_0 and var_18_0:GetActiveWeeklyTask()
+		local var_20_0 = getProxy(GuildProxy):getRawData()
+		local var_20_1 = var_20_0 and var_20_0:GetActiveWeeklyTask()
 
-		if var_18_1 then
-			local var_18_2 = false
+		if var_20_1 then
+			local var_20_2 = false
 
 			seriesAsync({
-				function(arg_19_0)
-					self:SubmitTask(function(arg_20_0, arg_20_1, arg_20_2)
-						var_18_2 = arg_20_0
+				function(arg_21_0)
+					self:SubmitTask(function(arg_22_0, arg_22_1, arg_22_2)
+						var_20_2 = arg_22_0
 
-						arg_19_0()
+						arg_21_0()
 					end)
 				end,
-				function(arg_21_0)
-					local var_21_0 = var_18_2 and "\n" .. i18n("guild_task_autoaccept_2", var_18_1:GetPrivateTaskName()) or ""
-					local var_21_1 = getProxy(ChapterProxy):getActiveChapter()
+				function(arg_23_0)
+					local var_23_0 = var_20_2 and "\n" .. i18n("guild_task_autoaccept_2", var_20_1:GetPrivateTaskName()) or ""
+					local var_23_1 = getProxy(ChapterProxy):getActiveChapter()
 
 					self:Notification({
 						condition = function()
 							return true
 						end,
-						content = i18n("guild_mission_complate", var_18_1:GetPrivateTaskName()) .. var_21_0,
+						content = i18n("guild_mission_complate", var_20_1:GetPrivateTaskName()) .. var_23_0,
 						OnYes = function()
 							pg.m02:sendNotification(GAME.GO_SCENE, SCENE.GUILD, {
 								page = "office"
 							})
 						end,
-						blurCamList = (var_21_1 and var_21_1:CheckChapterWin() or nil) and nil,
-						OnHide = arg_18_1
+						blurCamList = (var_23_1 and var_23_1:CheckChapterWin() or nil) and nil,
+						OnHide = arg_20_1
 					})
 				end
 			})
-		elseif arg_18_1 then
-			arg_18_1()
+		elseif arg_20_1 then
+			arg_20_1()
 		end
-	elseif arg_18_1 then
-		arg_18_1()
+	elseif arg_20_1 then
+		arg_20_1()
 	end
 
 	self.shouldShowBattleTip = nil
@@ -218,28 +238,28 @@ end
 
 function pg.GuildMsgBoxMgr:NotificationForDailyBattle()
 	if self.shouldShowBattleTip then
-		local var_24_0 = getProxy(GuildProxy):getRawData()
-		local var_24_1 = var_24_0 and var_24_0:GetActiveWeeklyTask()
+		local var_26_0 = getProxy(GuildProxy):getRawData()
+		local var_26_1 = var_26_0 and var_26_0:GetActiveWeeklyTask()
 
-		if var_24_1 then
-			local var_24_2 = false
+		if var_26_1 then
+			local var_26_2 = false
 
 			seriesAsync({
-				function(arg_25_0)
-					self:SubmitTask(function(arg_26_0, arg_26_1, arg_26_2)
-						var_24_2 = arg_26_0
+				function(arg_27_0)
+					self:SubmitTask(function(arg_28_0, arg_28_1, arg_28_2)
+						var_26_2 = arg_28_0
 
-						arg_25_0()
+						arg_27_0()
 					end)
 				end,
 				function()
-					local var_27_0 = var_24_2 and "\n" .. i18n("guild_task_autoaccept_2", var_24_1:GetPrivateTaskName()) or ""
+					local var_29_0 = var_26_2 and "\n" .. i18n("guild_task_autoaccept_2", var_26_1:GetPrivateTaskName()) or ""
 
 					self:Notification({
 						condition = function()
 							return true
 						end,
-						content = i18n("guild_mission_complate", var_24_1:GetPrivateTaskName()) .. var_27_0,
+						content = i18n("guild_mission_complate", var_26_1:GetPrivateTaskName()) .. var_29_0,
 						OnYes = function()
 							pg.m02:sendNotification(GAME.GO_SCENE, SCENE.GUILD, {
 								page = "office"
@@ -254,44 +274,44 @@ function pg.GuildMsgBoxMgr:NotificationForDailyBattle()
 	self.shouldShowBattleTip = nil
 end
 
-function pg.GuildMsgBoxMgr:NotificationForWorld(arg_30_1)
+function pg.GuildMsgBoxMgr:NotificationForWorld(arg_32_1)
 	if self.shouldShowBattleTip then
-		local var_30_0 = getProxy(GuildProxy):getRawData()
-		local var_30_1 = var_30_0 and var_30_0:GetActiveWeeklyTask()
+		local var_32_0 = getProxy(GuildProxy):getRawData()
+		local var_32_1 = var_32_0 and var_32_0:GetActiveWeeklyTask()
 
-		if var_30_1 then
-			local var_30_2 = false
+		if var_32_1 then
+			local var_32_2 = false
 
 			seriesAsync({
-				function(arg_31_0)
-					self:SubmitTask(function(arg_32_0, arg_32_1, arg_32_2)
-						var_30_2 = arg_32_0
+				function(arg_33_0)
+					self:SubmitTask(function(arg_34_0, arg_34_1, arg_34_2)
+						var_32_2 = arg_34_0
 
-						arg_31_0()
+						arg_33_0()
 					end)
 				end,
 				function()
-					local var_33_0 = var_30_2 and "\n" .. i18n("guild_task_autoaccept_2", var_30_1:GetPrivateTaskName()) or ""
+					local var_35_0 = var_32_2 and "\n" .. i18n("guild_task_autoaccept_2", var_32_1:GetPrivateTaskName()) or ""
 
 					self:Notification({
 						condition = function()
 							return true
 						end,
-						content = i18n("guild_mission_complate", var_30_1:GetPrivateTaskName()) .. var_33_0,
+						content = i18n("guild_mission_complate", var_32_1:GetPrivateTaskName()) .. var_35_0,
 						OnYes = function()
 							pg.m02:sendNotification(GAME.GO_SCENE, SCENE.GUILD, {
 								page = "office"
 							})
 						end,
-						OnHide = arg_30_1
+						OnHide = arg_32_1
 					})
 				end
 			})
-		elseif arg_30_1 then
-			arg_30_1()
+		elseif arg_32_1 then
+			arg_32_1()
 		end
-	elseif arg_30_1 then
-		arg_30_1()
+	elseif arg_32_1 then
+		arg_32_1()
 	end
 
 	self.shouldShowBattleTip = nil
@@ -301,76 +321,76 @@ function pg.GuildMsgBoxMgr:GetShouldShowBattleTip()
 	return self.shouldShowBattleTip
 end
 
-function pg.GuildMsgBoxMgr.CancelShouldShowBattleTip(arg_37_0)
-	arg_37_0.shouldShowBattleTip = nil
+function pg.GuildMsgBoxMgr.CancelShouldShowBattleTip(arg_39_0)
+	arg_39_0.shouldShowBattleTip = nil
 end
 
-function pg.GuildMsgBoxMgr.SubmitTask(arg_38_0, arg_38_1)
-	arg_38_1 = arg_38_1 or function()
+function pg.GuildMsgBoxMgr.SubmitTask(arg_40_0, arg_40_1)
+	arg_40_1 = arg_40_1 or function()
 		return
 	end
 
-	local var_38_0 = getProxy(GuildProxy):getRawData()
+	local var_40_0 = getProxy(GuildProxy):getRawData()
 
-	if not var_38_0 then
-		arg_38_1()
-
-		return
-	end
-
-	local var_38_1 = var_38_0 and var_38_0:GetActiveWeeklyTask()
-
-	if not var_38_1 then
-		arg_38_1()
+	if not var_40_0 then
+		arg_40_1()
 
 		return
 	end
 
-	if var_38_1 and var_38_1:isFinished() then
-		arg_38_1()
+	local var_40_1 = var_40_0 and var_40_0:GetActiveWeeklyTask()
+
+	if not var_40_1 then
+		arg_40_1()
 
 		return
 	end
 
-	local var_38_2 = var_38_1:GetPresonTaskId()
-	local var_38_3 = getProxy(TaskProxy)
-	local var_38_4 = var_38_3:getTaskById(var_38_2) or var_38_3:getFinishTaskById(var_38_2)
-
-	if var_38_4 and not var_38_4:isFinish() then
-		arg_38_1()
+	if var_40_1 and var_40_1:isFinished() then
+		arg_40_1()
 
 		return
 	end
 
-	if not var_38_0:hasWeeklyTaskFlag() then
-		arg_38_1(false, false, var_38_2)
+	local var_40_2 = var_40_1:GetPresonTaskId()
+	local var_40_3 = getProxy(TaskProxy)
+	local var_40_4 = var_40_3:getTaskById(var_40_2) or var_40_3:getFinishTaskById(var_40_2)
+
+	if var_40_4 and not var_40_4:isFinish() then
+		arg_40_1()
 
 		return
 	end
 
-	local var_38_5 = false
-	local var_38_6 = {}
+	if not var_40_0:hasWeeklyTaskFlag() then
+		arg_40_1(false, false, var_40_2)
 
-	if var_38_4 and var_38_4:isFinish() and not var_38_4:isReceive() then
-		table.insert(var_38_6, function(arg_40_0)
-			pg.m02:sendNotification(GAME.SUBMIT_TASK, var_38_2, function(arg_41_0)
-				var_38_5 = arg_41_0
+		return
+	end
 
-				arg_40_0()
+	local var_40_5 = false
+	local var_40_6 = {}
+
+	if var_40_4 and var_40_4:isFinish() and not var_40_4:isReceive() then
+		table.insert(var_40_6, function(arg_42_0)
+			pg.m02:sendNotification(GAME.SUBMIT_TASK, var_40_2, function(arg_43_0)
+				var_40_5 = arg_43_0
+
+				arg_42_0()
 			end)
 		end)
 	end
 
-	table.insert(var_38_6, function(arg_42_0)
-		local var_42_0 = var_38_3:getTaskById(var_38_2) or var_38_3:getFinishTaskById(var_38_2)
+	table.insert(var_40_6, function(arg_44_0)
+		local var_44_0 = var_40_3:getTaskById(var_40_2) or var_40_3:getFinishTaskById(var_40_2)
 
-		if var_38_1 and not var_38_1:isFinished() and (not var_42_0 or var_42_0 and var_42_0:isFinish() and var_42_0:isReceive()) then
-			pg.m02:sendNotification(GAME.TRIGGER_TASK, var_38_2, arg_42_0)
+		if var_40_1 and not var_40_1:isFinished() and (not var_44_0 or var_44_0 and var_44_0:isFinish() and var_44_0:isReceive()) then
+			pg.m02:sendNotification(GAME.TRIGGER_TASK, var_40_2, arg_44_0)
 		else
-			arg_42_0()
+			arg_44_0()
 		end
 	end)
-	seriesAsync(var_38_6, function()
-		arg_38_1(var_38_3:getTaskById(var_38_2) ~= nil, var_38_5, var_38_2)
+	seriesAsync(var_40_6, function()
+		arg_40_1(var_40_3:getTaskById(var_40_2) ~= nil, var_40_5, var_40_2)
 	end)
 end
