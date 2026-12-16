@@ -16,10 +16,12 @@ return {
 		{
 			type = "BattleBuffCastSkill",
 			trigger = {
-				"onRemove"
+				"onUpdate"
 			},
 			arg_list = {
+				quota = 1,
 				skill_id = 153229,
+				time = 1.5,
 				target = "TargetSelf"
 			}
 		}

@@ -270505,7 +270505,7 @@ end)()
 		scene = {
 			"LEVEL",
 			{
-				mapIdx = 1850001,
+				mapIdx = 2080001,
 				displayMode = 2,
 			},
 		},

@@ -651,6 +651,7 @@ function IslandShipDressHelperNew:LoadDressObjectItem(arg_29_1, arg_29_2, arg_29
 
 				local var_33_3 = GetOrAddComponent(var_30_2, typeof(DressFlow))
 
+				var_33_3.target = self.roleTF
 				var_33_3.delayTime = pg.island_set.island_dress_follow_param.key_value_varchar[1]
 				var_33_3.lerpSpeed = pg.island_set.island_dress_follow_param.key_value_varchar[2]
 				var_33_3.recordInterval = pg.island_set.island_dress_follow_param.key_value_varchar[3]
