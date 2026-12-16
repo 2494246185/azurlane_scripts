@@ -1396,12 +1396,15 @@ function LatestSkinShopLayer:ClearMeshPainting(arg_81_1)
 		end
 	end
 
-	if arg_81_1 then
+	if arg_81_1 and self._paintingManager then
 		self._paintingManager:SetPaintingFadeOut(function()
 			var_81_0()
 		end)
 	else
-		self._paintingManager:SetPaintingAlpha(0)
+		if self._paintingManager then
+			self._paintingManager:SetPaintingAlpha(0)
+		end
+
 		var_81_0()
 	end
 end
@@ -2719,6 +2722,8 @@ function LatestSkinShopLayer:willExit()
 
 	if self._paintingManager then
 		self._paintingManager:Dispose()
+
+		self._paintingManager = nil
 	end
 
 	if self.interactionPreview then

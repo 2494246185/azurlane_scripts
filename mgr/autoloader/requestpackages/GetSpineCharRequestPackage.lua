@@ -33,18 +33,19 @@ function GetSpineCharRequestPackage:OnLoaded()
 end
 
 function GetSpineCharRequestPackage:OnReturn()
-	local var_4_0 = go(self.target)
-	local var_4_1 = var_4_0:GetComponent("SkeletonGraphic")
+	local var_4_0 = self.data or self.target
 
-	var_4_0.transform.localPosition = Vector3.New(0, 0, 0)
-	var_4_0.transform.localScale = Vector3.New(0.5, 0.5, 1)
-	var_4_0.transform.localRotation = Quaternion.identity
+	if self.data and not IsNil(self.target) then
+		local var_4_1 = go(self.target)
 
-	PoolUtil.Destroy(var_4_0)
+		var_4_1.transform.localPosition = Vector3.New(0, 0, 0)
+		var_4_1.transform.localScale = Vector3.New(0.5, 0.5, 1)
+		var_4_1.transform.localRotation = Quaternion.identity
 
-	local var_4_2, var_4_3 = HXSet.autoHxShiftPath("char/" .. self.name, self.name)
+		PoolUtil.Destroy(var_4_1)
+	end
 
-	pg.PoolMgr.GetInstance():ReturnPoolAsset(var_4_2, "", self.data)
+	pg.PoolMgr.GetInstance():ReturnPoolAsset(HXSet.autoHxShiftPath("char/" .. self.name, self.name), "", var_4_0)
 end
 
 return GetSpineCharRequestPackage

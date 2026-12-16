@@ -18,7 +18,7 @@ function CgSkinShopLayer:getResource()
 		end
 	end
 
-	return ResPathSupport.UniqueLuaArr(ResPathSupport.MergeLuaArr(CgSkinShopLayer.super.getResource(self), {}, var_1_0))
+	return (ResPathSupport.UniqueLuaArr(ResPathSupport.MergeLuaArr(CgSkinShopLayer.super.getResource(self), {}, var_1_0)))
 end
 
 function CgSkinShopLayer:getUIName()

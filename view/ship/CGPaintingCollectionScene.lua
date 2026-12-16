@@ -6,7 +6,16 @@ function CGPaintingCollectionScene:getUIName()
 end
 
 function CGPaintingCollectionScene:getResource()
-	return table.insertto({}, CGPaintingCollectionScene.super.getResource(self))
+	local var_2_0 = {}
+
+	for iter_2_0, iter_2_1 in ipairs((CgSkin.GetCgConfigList())) do
+		table.insert(var_2_0, "cgpaintingicon/" .. iter_2_1.prefab)
+		table.insert(var_2_0, "cgpaintingvitaeicon/" .. iter_2_1.prefab)
+	end
+
+	table.insertto(var_2_0, CGPaintingCollectionScene.super.getResource(self))
+
+	return var_2_0
 end
 
 function CGPaintingCollectionScene:init()

@@ -40,19 +40,30 @@ function MapWeatherCellView:Update(arg_3_1)
 	end
 end
 
-function MapWeatherCellView:OnLoadedPrefab(arg_5_1, arg_5_2)
-	if arg_5_2 == ChapterConst.FlagWeatherFog then
-		local var_5_0 = tf(arg_5_1).childCount
-		local var_5_1 = math.random(1, var_5_0)
-
-		for iter_5_0 = 1, var_5_0 do
-			setActive(tf(arg_5_1):GetChild(iter_5_0 - 1), iter_5_0 == var_5_1)
+function MapWeatherCellView:Clear()
+	for iter_5_0, iter_5_1 in pairs(self.weatherPrefabs) do
+		if isa(iter_5_1, RequestPackage) then
+			self:GetLoader():CancelRequest(iter_5_1)
 		end
-	elseif arg_5_2 == ChapterConst.FlagWeatherFogVisible then
-		local var_5_2 = WorldConst.Pos2FogRes(self.line.row, self.line.column)
+	end
 
-		eachChild(tf(arg_5_1), function(arg_6_0, arg_6_1)
-			setActive(arg_6_0, arg_6_0.name == var_5_2)
+	table.clear(self.weatherPrefabs)
+	MapWeatherCellView.super.Clear(self)
+end
+
+function MapWeatherCellView:OnLoadedPrefab(arg_6_1, arg_6_2)
+	if arg_6_2 == ChapterConst.FlagWeatherFog then
+		local var_6_0 = tf(arg_6_1).childCount
+		local var_6_1 = math.random(1, var_6_0)
+
+		for iter_6_0 = 1, var_6_0 do
+			setActive(tf(arg_6_1):GetChild(iter_6_0 - 1), iter_6_0 == var_6_1)
+		end
+	elseif arg_6_2 == ChapterConst.FlagWeatherFogVisible then
+		local var_6_2 = WorldConst.Pos2FogRes(self.line.row, self.line.column)
+
+		eachChild(tf(arg_6_1), function(arg_7_0, arg_7_1)
+			setActive(arg_7_0, arg_7_0.name == var_6_2)
 		end)
 	end
 end

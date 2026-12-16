@@ -9,9 +9,13 @@ function NewCgSkinLayer:GetLoader()
 end
 
 function NewCgSkinLayer:getResource()
-	return table.insertto({
-		CgSkin.GetCgPrint(self.contextData.cg_list)
-	}, NewCgSkinLayer.super.getResource(self))
+	local var_3_0 = {
+		"ui/getrole"
+	}
+
+	table.insertto(var_3_0, CgSkin.GetCgPrint(self.contextData.cg_list))
+
+	return table.insertto(var_3_0, NewCgSkinLayer.super.getResource(self))
 end
 
 function NewCgSkinLayer:preload(arg_4_1)

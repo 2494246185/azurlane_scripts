@@ -31,14 +31,13 @@ function CgShopInfo:GetResource()
 	local var_7_0 = {}
 	local var_7_1 = tonumber(self:getCgConfig("tag"))
 
-	if var_7_1 == 1 then
-		table.insert(var_7_0, "painting/" .. self:getCgConfig("painting"))
-	elseif var_7_1 == 2 then
+	if var_7_1 == 2 then
 		table.insert(var_7_0, "spinepainting/" .. self:getCgConfig("painting"))
 	elseif var_7_1 == 3 then
 		table.insert(var_7_0, "live2d/" .. self:getCgConfig("painting"))
 	end
 
+	table.insert(var_7_0, "painting/" .. self:getCgConfig("painting"))
 	table.insert(var_7_0, "cgpaintingshopicon/" .. self:getCgConfig("prefab"))
 
 	return var_7_0

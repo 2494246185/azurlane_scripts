@@ -173,8 +173,8 @@ function ys.Battle.BattleDataFunction.GetBuffBulletRes(arg_9_0, arg_9_1, arg_9_2
 	return var_9_0
 end
 
-function ys.Battle.BattleDataFunction.getWeaponResource(arg_12_0, arg_12_1)
-	for iter_12_0, iter_12_1 in ipairs((var_0_0.Battle.BattleResourceManager.GetWeaponResource(arg_12_0))) do
+function ys.Battle.BattleDataFunction.getWeaponResource(arg_12_0, arg_12_1, arg_12_2)
+	for iter_12_0, iter_12_1 in ipairs((var_0_0.Battle.BattleResourceManager.GetWeaponResource(arg_12_0, nil, arg_12_2))) do
 		arg_12_1[#arg_12_1 + 1] = iter_12_1
 	end
 end
@@ -238,18 +238,18 @@ function ys.Battle.BattleDataFunction.GetResFromBuff(arg_13_0, arg_13_1, arg_13_
 		end
 
 		if iter_13_5.arg_list.bullet_id then
-			for iter_13_16, iter_13_17 in ipairs((var_0_0.Battle.BattleResourceManager.GetBulletResource(iter_13_5.arg_list.bullet_id))) do
+			for iter_13_16, iter_13_17 in ipairs((var_0_0.Battle.BattleResourceManager.GetBulletResource(iter_13_5.arg_list.bullet_id, nil, arg_13_2))) do
 				var_13_0[#var_13_0 + 1] = iter_13_17
 			end
 		end
 
 		if iter_13_5.arg_list.weapon_id then
-			var_0_3.getWeaponResource(iter_13_5.arg_list.weapon_id, var_13_0)
+			var_0_3.getWeaponResource(iter_13_5.arg_list.weapon_id, var_13_0, arg_13_2)
 		end
 
 		if iter_13_5.arg_list.aircraft_id_list then
 			for iter_13_18, iter_13_19 in ipairs(iter_13_5.arg_list.aircraft_id_list) do
-				var_0_3.getWeaponResource(iter_13_19, var_13_0)
+				var_0_3.getWeaponResource(iter_13_19, var_13_0, arg_13_2)
 			end
 		end
 
@@ -338,7 +338,7 @@ function ys.Battle.BattleDataFunction.GetResFromSkill(arg_15_0, arg_15_1, arg_15
 				end
 
 				for iter_16_4, iter_16_5 in ipairs(iter_16_1.arg_list.weapon_id_list) do
-					var_0_3.getWeaponResource(iter_16_5, var_15_0)
+					var_0_3.getWeaponResource(iter_16_5, var_15_0, arg_15_2)
 				end
 
 				for iter_16_6, iter_16_7 in ipairs(iter_16_1.arg_list.buff_list) do
@@ -349,7 +349,7 @@ function ys.Battle.BattleDataFunction.GetResFromSkill(arg_15_0, arg_15_1, arg_15
 			end
 
 			if iter_16_1.arg_list.weapon_id ~= nil then
-				var_0_3.getWeaponResource(iter_16_1.arg_list.weapon_id, var_15_0)
+				var_0_3.getWeaponResource(iter_16_1.arg_list.weapon_id, var_15_0, arg_15_2)
 			end
 
 			if iter_16_1.arg_list.buff_id then

@@ -20,10 +20,16 @@ function PlayerVitaeCgShipCard:Flush()
 
 	self.ship = var_2_0
 
-	LoadSpriteAsync("cgpaintingvitaeicon/" .. self.ship:getPrefab(), "", function(arg_4_0)
-		if not IsNil(self.paintingTr) then
-			self.paintingTr:GetComponent("Image").sprite = arg_4_0
-		end
+	local var_2_2 = "cgpaintingvitaeicon/" .. string.lower(self.ship:getPrefab())
+
+	SplitPackConst.DownloadByLuaArr({
+		var_2_2
+	}, function()
+		LoadSpriteAsync(var_2_2, "", function(arg_5_0)
+			if not IsNil(self.paintingTr) then
+				self.paintingTr:GetComponent("Image").sprite = arg_5_0
+			end
+		end)
 	end)
 end
 
