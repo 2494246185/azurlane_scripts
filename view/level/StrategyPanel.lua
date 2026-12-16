@@ -24,7 +24,12 @@ function StrategyPanel:set(arg_2_1)
 
 	GetImageSpriteFromAtlasAsync("strategyicon/" .. pg.strategy_data_template[arg_2_1.id].icon, "", self.icon)
 
-	if var_2_0.type == 1 then
+	if var_2_0.type == ChapterConst.StgTypeForm then
+		setText(self.count, "")
+		setActive(self.tips, true)
+		setActive(self.txSwitch, true)
+		setActive(self.txUse, false)
+	elseif var_2_0.type == ChapterConst.StgTypeSpecialForm then
 		setText(self.count, "")
 		setActive(self.tips, true)
 		setActive(self.txSwitch, true)

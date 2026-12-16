@@ -1,6 +1,7 @@
 local MainIconView = class("MainIconView", import("...base.MainBaseView"))
 local var_0_1 = 1
 local var_0_2 = 2
+local var_0_3 = 3
 
 function MainIconView:Ctor(arg_1_1)
 	MainIconView.super.Ctor(self, arg_1_1, nil)
@@ -9,13 +10,16 @@ function MainIconView:Ctor(arg_1_1)
 	self._go = arg_1_1.gameObject
 	self.iconList = {
 		[var_0_1] = MainSpineIcon.New(arg_1_1),
-		[var_0_2] = MainEducateCharIcon.New(arg_1_1)
+		[var_0_2] = MainEducateCharIcon.New(arg_1_1),
+		[var_0_3] = MainCGCharIcon.New(arg_1_1)
 	}
 end
 
 function MainIconView:GetIconType(arg_2_1)
 	if isa(arg_2_1, VirtualEducateCharShip) then
 		return var_0_2
+	elseif isa(arg_2_1, VirtualCgCharShip) then
+		return var_0_3
 	else
 		return var_0_1
 	end

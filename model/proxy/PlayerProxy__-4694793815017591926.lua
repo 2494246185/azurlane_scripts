@@ -133,10 +133,20 @@ function PlayerProxy:updatePlayer(arg_14_1)
 		})
 	end
 
+	local var_14_0 = self.data and self.data.level
+
 	self.data = arg_14_1:clone()
 
 	self.data:display("updated")
 	self:sendNotification(PlayerProxy.UPDATED, arg_14_1:clone())
+
+	if var_14_0 and var_14_0 ~= arg_14_1.level then
+		local var_14_1 = getProxy(ActivityProxy)
+
+		if var_14_1 then
+			var_14_1:OnPlayerLevelChanged(var_14_0, arg_14_1.level)
+		end
+	end
 end
 
 function PlayerProxy:UpdatePlayerRes(arg_15_1)

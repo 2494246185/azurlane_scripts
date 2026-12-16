@@ -64,7 +64,7 @@ function ShipDetailCard:flush()
 
 		local var_4_1 = self.shipVO:isActivityNpc()
 
-		setActive(self.npc, var_4_1)
+		UpdateNpcTag(self.npc, self.shipVO)
 
 		if self.lock then
 			self.lock.gameObject:SetActive(self.shipVO:GetLockState() == Ship.LOCK_STATE_LOCK)

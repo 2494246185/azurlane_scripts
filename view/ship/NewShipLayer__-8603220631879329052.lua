@@ -842,7 +842,7 @@ function NewShipLayer:starsAnimation()
 
 				self.inAnimating = false
 
-				setActive(self.npc, self._shipVO:isActivityNpc())
+				UpdateNpcTag(self.npc, self._shipVO, nil, "npc_tag_big")
 				setActive(self._shade, false)
 			end, go(self.metaRepeatTF), self.metaRepeatTF.rect.width, 0, 1):setOnUpdate(System.Action_float(function(arg_75_0)
 				setAnchoredPosition(self.metaRepeatTF, {
@@ -856,7 +856,7 @@ function NewShipLayer:starsAnimation()
 		else
 			self.inAnimating = false
 
-			setActive(self.npc, self._shipVO:isActivityNpc())
+			UpdateNpcTag(self.npc, self._shipVO, nil, "npc_tag_big")
 			setActive(self._shade, false)
 		end
 	end)

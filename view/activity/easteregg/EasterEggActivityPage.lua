@@ -57,6 +57,7 @@ function EasterEggActivityPage:RefreshBtnState()
 	setActive(self.uiComplateImage, #var_7_0.data2_list >= #var_7_1.pickup_picturepuzzle)
 	setGray(self.uiRewardIcon, not var_7_3)
 	setButtonEnabled(self.uiRewardBtn, var_7_3)
+	setActive(self.uiBtnTipGo, var_7_0.data1 == 0 and var_7_3)
 	setText(self.uiCntText, string.format("<color=#ce659f>%s</color>/%s", #var_7_0.data2_list, self:GetMaxBtnCnt()))
 end
 

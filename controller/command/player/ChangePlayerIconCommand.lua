@@ -85,6 +85,8 @@ function ChangePlayerIconCommand:UpdayePlayerCharas(arg_5_1)
 
 	self.icon = var_5_0.configId
 	self.skinId = var_5_0:getSkinId()
+
+	getProxy(SettingsProxy):SetNpcFlagShipRecord(self.characters)
 end
 
 return ChangePlayerIconCommand

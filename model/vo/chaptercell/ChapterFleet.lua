@@ -71,6 +71,8 @@ function ChapterFleet:Ctor(arg_1_1, arg_1_2)
 	self.skills = {}
 
 	self:updateCommanderSkills()
+	self:cleanupInvalidSpecialForm()
+	self:initSpecialForm()
 end
 
 function ChapterFleet:setup(arg_6_1)
@@ -731,22 +733,172 @@ function ChapterFleet:getFormationStg()
 	return PlayerPrefs.GetInt("team_formation_" .. self.id, 1)
 end
 
-function ChapterFleet:canUseStrategy(arg_82_1)
-	if pg.strategy_data_template[arg_82_1.id].type == ChapterConst.StgTypeForm then
-		if self:getFormationStg() == pg.strategy_data_template[arg_82_1.id].id then
+function ChapterFleet:ownsSpecialFormTrigger(arg_82_1)
+	if not ChapterConst.SpecialFormations[arg_82_1] or #ChapterConst.SpecialFormations[arg_82_1] == 0 then
+		return false
+	end
+
+	for iter_82_0, iter_82_1 in pairs(self.ships or {}) do
+		if table.contains(ChapterConst.SpecialFormations[arg_82_1], iter_82_1:getGroupId()) then
+			return true
+		end
+	end
+
+	return false
+end
+
+function ChapterFleet:canActivateSpecialForm(arg_83_1)
+	if not ChapterConst.SpecialFormations[arg_83_1] or #ChapterConst.SpecialFormations[arg_83_1] == 0 then
+		return false
+	end
+
+	for iter_83_0, iter_83_1 in pairs(self.ships or {}) do
+		if (iter_83_1.hpRant or 0) > 0 and table.contains(ChapterConst.SpecialFormations[arg_83_1], iter_83_1:getGroupId()) then
+			return true
+		end
+	end
+
+	return false
+end
+
+function ChapterFleet:getStoredSpecialFormStg()
+	return PlayerPrefs.GetInt("team_special_form_" .. self.id, 0)
+end
+
+function ChapterFleet:setStoredSpecialFormStg(arg_85_1)
+	PlayerPrefs.SetInt("team_special_form_" .. self.id, arg_85_1 or 0)
+end
+
+function ChapterFleet:getSpecialFormFrozen()
+	return PlayerPrefs.GetInt("team_special_form_frozen_" .. self.id, 0) ~= 0
+end
+
+function ChapterFleet:setSpecialFormFrozen(arg_87_1)
+	PlayerPrefs.SetInt("team_special_form_frozen_" .. self.id, arg_87_1 and 1 or 0)
+end
+
+function ChapterFleet:getOwnedSpecialForms()
+	local var_88_0 = {}
+
+	for iter_88_0, iter_88_1 in pairs(ChapterConst.SpecialFormations) do
+		if self:ownsSpecialFormTrigger(iter_88_0) then
+			table.insert(var_88_0, iter_88_0)
+		end
+	end
+
+	table.sort(var_88_0)
+
+	return var_88_0
+end
+
+function ChapterFleet:getUsableSpecialForms()
+	local var_89_0 = {}
+
+	for iter_89_0, iter_89_1 in pairs(ChapterConst.SpecialFormations) do
+		if self:canActivateSpecialForm(iter_89_0) then
+			table.insert(var_89_0, iter_89_0)
+		end
+	end
+
+	table.sort(var_89_0)
+
+	return var_89_0
+end
+
+function ChapterFleet:getNextSpecialFormStg()
+	local var_90_0 = self:getUsableSpecialForms()
+
+	if #var_90_0 == 0 then
+		return 0
+	end
+
+	local var_90_1 = self:getStoredSpecialFormStg()
+
+	if var_90_1 == 0 then
+		return var_90_0[1]
+	end
+
+	local var_90_2 = table.indexof(var_90_0, var_90_1)
+
+	if not var_90_2 then
+		return var_90_0[1]
+	end
+
+	return var_90_0[var_90_2 % #var_90_0 + 1]
+end
+
+function ChapterFleet:getSpecialFormClickTarget(arg_91_1, arg_91_2)
+	if arg_91_2 then
+		return self:getNextSpecialFormStg()
+	end
+
+	if self:canActivateSpecialForm(arg_91_1) then
+		return arg_91_1
+	end
+
+	return self:getUsableSpecialForms()[1] or 0
+end
+
+function ChapterFleet:getActiveFormationStg()
+	local var_92_0 = self:getStoredSpecialFormStg()
+
+	if var_92_0 ~= 0 and not self:getSpecialFormFrozen() and self:canActivateSpecialForm(var_92_0) then
+		return var_92_0
+	end
+
+	return self:getFormationStg()
+end
+
+function ChapterFleet:isSpecialFormEnabled(arg_93_1)
+	if arg_93_1 then
+		return self:getStoredSpecialFormStg() == arg_93_1
+	end
+
+	return self:getStoredSpecialFormStg() ~= 0
+end
+
+function ChapterFleet:cleanupInvalidSpecialForm()
+	if self:getStoredSpecialFormStg() == 0 and self:getSpecialFormFrozen() then
+		self:setSpecialFormFrozen(false)
+	end
+end
+
+function ChapterFleet:initSpecialForm()
+	local var_95_0 = self:getStoredSpecialFormStg()
+
+	if var_95_0 ~= 0 and self:ownsSpecialFormTrigger(var_95_0) then
+		if self:canActivateSpecialForm(var_95_0) then
+			if self:getSpecialFormFrozen() then
+				self:setSpecialFormFrozen(false)
+			end
+		elseif not self:getSpecialFormFrozen() then
+			self:setSpecialFormFrozen(true)
+		end
+	end
+end
+
+function ChapterFleet:canUseStrategy(arg_96_1)
+	if pg.strategy_data_template[arg_96_1.id].type == ChapterConst.StgTypeForm then
+		if self:getFormationStg() == pg.strategy_data_template[arg_96_1.id].id and not self:isSpecialFormEnabled() then
 			pg.TipsMgr.GetInstance():ShowTips(i18n("level_scene_formation_active_already"))
 
 			return false
 		end
-	elseif pg.strategy_data_template[arg_82_1.id].type == ChapterConst.StgTypeConsume or pg.strategy_data_template[arg_82_1.id].type == ChapterConst.StgTypeBindSupportConsume then
-		if arg_82_1.count <= 0 then
+	elseif pg.strategy_data_template[arg_96_1.id].type == ChapterConst.StgTypeSpecialForm then
+		if #self:getUsableSpecialForms() == 0 then
+			pg.TipsMgr.GetInstance():ShowTips(i18n("chapter_tip_change_special_ban"))
+
+			return false
+		end
+	elseif pg.strategy_data_template[arg_96_1.id].type == ChapterConst.StgTypeConsume or pg.strategy_data_template[arg_96_1.id].type == ChapterConst.StgTypeBindSupportConsume then
+		if arg_96_1.count <= 0 then
 			pg.TipsMgr.GetInstance():ShowTips(i18n("level_scene_not_enough"))
 
 			return false
 		end
 
-		if pg.strategy_data_template[arg_82_1.id].id == ChapterConst.StrategyRepair and _.all(self:getShips(true), function(arg_83_0)
-			return arg_83_0.hpRant == 0 or arg_83_0.hpRant == 10000
+		if pg.strategy_data_template[arg_96_1.id].id == ChapterConst.StrategyRepair and _.all(self:getShips(true), function(arg_97_0)
+			return arg_97_0.hpRant == 0 or arg_97_0.hpRant == 10000
 		end) then
 			pg.TipsMgr.GetInstance():ShowTips(i18n("level_scene_full_hp"))
 
@@ -757,7 +909,7 @@ function ChapterFleet:canUseStrategy(arg_82_1)
 	return true
 end
 
-function ChapterFleet:getNextStgUser(arg_84_1)
+function ChapterFleet:getNextStgUser(arg_98_1)
 	return self.id
 end
 
@@ -772,74 +924,74 @@ function ChapterFleet:getFleetType()
 end
 
 function ChapterFleet:canClearTorpedo()
-	return _.any(self:getShipsByTeam(TeamType.Vanguard, true), function(arg_88_0)
-		return ShipType.IsTypeQuZhu(arg_88_0:getShipType())
+	return _.any(self:getShipsByTeam(TeamType.Vanguard, true), function(arg_102_0)
+		return ShipType.IsTypeQuZhu(arg_102_0:getShipType())
 	end)
 end
 
-function ChapterFleet:getHuntingRange(arg_89_1)
+function ChapterFleet:getHuntingRange(arg_103_1)
 	if self:getFleetType() ~= FleetType.Submarine then
 		assert(false)
 
 		return {}
 	end
 
-	local var_89_0 = arg_89_1 or self.startPos
-	local var_89_1 = self:getShipsByTeam(TeamType.Submarine, true)[1]
+	local var_103_0 = arg_103_1 or self.startPos
+	local var_103_1 = self:getShipsByTeam(TeamType.Submarine, true)[1]
 
-	return (_.map(var_89_1:getHuntingRange(var_89_1:getHuntingLv() + (self:triggerSkill(FleetSkill.TypeHuntingLv) or 0)), function(arg_90_0)
+	return (_.map(var_103_1:getHuntingRange(var_103_1:getHuntingLv() + (self:triggerSkill(FleetSkill.TypeHuntingLv) or 0)), function(arg_104_0)
 		return {
-			row = var_89_0.row + arg_90_0[1],
-			column = var_89_0.column + arg_90_0[2]
+			row = var_103_0.row + arg_104_0[1],
+			column = var_103_0.column + arg_104_0[2]
 		}
 	end))
 end
 
-function ChapterFleet:inHuntingRange(arg_91_1, arg_91_2)
-	return _.any(self:getHuntingRange(), function(arg_92_0)
-		return arg_92_0.row == arg_91_1 and arg_92_0.column == arg_91_2
+function ChapterFleet:inHuntingRange(arg_105_1, arg_105_2)
+	return _.any(self:getHuntingRange(), function(arg_106_0)
+		return arg_106_0.row == arg_105_1 and arg_106_0.column == arg_105_2
 	end)
 end
 
 function ChapterFleet:getSummonCost()
-	return _.reduce(self:getShips(false), 0, function(arg_94_0, arg_94_1)
-		return arg_94_0 + arg_94_1:getEndBattleExpend()
+	return _.reduce(self:getShips(false), 0, function(arg_108_0, arg_108_1)
+		return arg_108_0 + arg_108_1:getEndBattleExpend()
 	end)
 end
 
 function ChapterFleet:getMapAura()
-	local var_95_0 = {}
+	local var_109_0 = {}
 
-	for iter_95_0, iter_95_1 in pairs(self.ships) do
-		for iter_95_2, iter_95_3 in ipairs((iter_95_1:getMapAuras())) do
-			table.insert(var_95_0, iter_95_3)
+	for iter_109_0, iter_109_1 in pairs(self.ships) do
+		for iter_109_2, iter_109_3 in ipairs((iter_109_1:getMapAuras())) do
+			table.insert(var_109_0, iter_109_3)
 		end
 	end
 
-	return var_95_0
+	return var_109_0
 end
 
 function ChapterFleet:getMapAid()
-	local var_96_0 = {}
+	local var_110_0 = {}
 
-	for iter_96_0, iter_96_1 in pairs(self.ships) do
-		for iter_96_2, iter_96_3 in ipairs((iter_96_1:getMapAids())) do
-			local var_96_1 = var_96_0[iter_96_1] or {}
+	for iter_110_0, iter_110_1 in pairs(self.ships) do
+		for iter_110_2, iter_110_3 in ipairs((iter_110_1:getMapAids())) do
+			local var_110_1 = var_110_0[iter_110_1] or {}
 
-			table.insert(var_96_1, iter_96_3)
+			table.insert(var_110_1, iter_110_3)
 
-			var_96_0[iter_96_1] = var_96_1
+			var_110_0[iter_110_1] = var_110_1
 		end
 	end
 
-	return var_96_0
+	return var_110_0
 end
 
 function ChapterFleet:updateCommanderSkills()
-	for iter_97_0, iter_97_1 in pairs((self:getCommanders())) do
-		_.each(iter_97_1:getSkills(), function(arg_98_0)
-			_.each(arg_98_0:getTacticSkill(), function(arg_99_0)
-				table.insert(self.skills, FleetSkill.New(FleetSkill.SystemCommanderNeko, arg_99_0))
+	for iter_111_0, iter_111_1 in pairs((self:getCommanders())) do
+		_.each(iter_111_1:getSkills(), function(arg_112_0)
+			_.each(arg_112_0:getTacticSkill(), function(arg_113_0)
+				table.insert(self.skills, FleetSkill.New(FleetSkill.SystemCommanderNeko, arg_113_0))
 			end)
 		end)
 	end
@@ -849,62 +1001,62 @@ function ChapterFleet:getSkills()
 	return self.skills
 end
 
-function ChapterFleet:getSkill(arg_101_1)
-	return _.detect(self:getSkills(), function(arg_102_0)
-		return arg_102_0.id == arg_101_1
+function ChapterFleet:getSkill(arg_115_1)
+	return _.detect(self:getSkills(), function(arg_116_0)
+		return arg_116_0.id == arg_115_1
 	end)
 end
 
-function ChapterFleet:findSkills(arg_103_1)
-	return _.filter(self:getSkills(), function(arg_104_0)
-		return arg_104_0:GetType() == arg_103_1
+function ChapterFleet:findSkills(arg_117_1)
+	return _.filter(self:getSkills(), function(arg_118_0)
+		return arg_118_0:GetType() == arg_117_1
 	end)
 end
 
-function ChapterFleet:triggerSkill(arg_105_1)
-	return self.chapter:triggerSkill(self, arg_105_1)
+function ChapterFleet:triggerSkill(arg_119_1)
+	return self.chapter:triggerSkill(self, arg_119_1)
 end
 
-function ChapterFleet:findCommanderBySkillId(arg_106_1)
-	for iter_106_0, iter_106_1 in pairs((self:getCommanders())) do
-		if _.any(iter_106_1:getSkills(), function(arg_107_0)
-			return _.any(arg_107_0:getTacticSkill(), function(arg_108_0)
-				return arg_108_0 == arg_106_1
+function ChapterFleet:findCommanderBySkillId(arg_120_1)
+	for iter_120_0, iter_120_1 in pairs((self:getCommanders())) do
+		if _.any(iter_120_1:getSkills(), function(arg_121_0)
+			return _.any(arg_121_0:getTacticSkill(), function(arg_122_0)
+				return arg_122_0 == arg_120_1
 			end)
 		end) then
-			return iter_106_1
+			return iter_120_1
 		end
 	end
 end
 
 function ChapterFleet:getFleetAirDominanceValue()
-	local var_109_0 = 0
+	local var_123_0 = 0
 
-	for iter_109_0, iter_109_1 in ipairs(self:getShips(false)) do
-		var_109_0 = var_109_0 + calcAirDominanceValue(iter_109_1, self:getCommanders())
+	for iter_123_0, iter_123_1 in ipairs(self:getShips(false)) do
+		var_123_0 = var_123_0 + calcAirDominanceValue(iter_123_1, self:getCommanders())
 	end
 
-	return var_109_0
+	return var_123_0
 end
 
-function ChapterFleet:StaticTransformChapterFleet2Fleet(arg_110_1)
-	local var_110_0 = _.pluck(self:getShipsByTeam(TeamType.Vanguard, arg_110_1), "id")
+function ChapterFleet:StaticTransformChapterFleet2Fleet(arg_124_1)
+	local var_124_0 = _.pluck(self:getShipsByTeam(TeamType.Vanguard, arg_124_1), "id")
 
-	table.insertto(var_110_0, _.pluck(self:getShipsByTeam(TeamType.Main, arg_110_1), "id"))
+	table.insertto(var_124_0, _.pluck(self:getShipsByTeam(TeamType.Main, arg_124_1), "id"))
 
-	local var_110_1 = {}
+	local var_124_1 = {}
 
-	for iter_110_0, iter_110_1 in pairs(self.commanders) do
-		table.insert(var_110_1, {
-			pos = iter_110_0,
-			id = iter_110_1 and iter_110_1.id
+	for iter_124_0, iter_124_1 in pairs(self.commanders) do
+		table.insert(var_124_1, {
+			pos = iter_124_0,
+			id = iter_124_1 and iter_124_1.id
 		})
 	end
 
 	return TypedFleet.New({
 		fleetType = FleetType.Normal,
-		ship_list = var_110_0,
-		commanders = var_110_1
+		ship_list = var_124_0,
+		commanders = var_124_1
 	})
 end
 

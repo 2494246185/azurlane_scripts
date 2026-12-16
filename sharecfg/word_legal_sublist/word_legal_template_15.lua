@@ -4,6 +4,39 @@ pg.word_legal_template_15 = {}
 local var_0_0 = pg.word_legal_template_15
 
 function temp()
+	var_0_0.霞 = {
+		飞 = {
+			this = true
+		},
+		this = {
+			this = true
+		}
+	}
+end
+
+temp()
+
+function temp()
+	var_0_0.峦 = {
+		this = {
+			this = true
+		}
+	}
+end
+
+temp()
+
+function temp()
+	var_0_0.虒 = {
+		this = {
+			this = true
+		}
+	}
+end
+
+temp()
+
+function temp()
 	var_0_0.滨 = {
 		江 = {
 			this = true
@@ -415,47 +448,6 @@ function temp()
 					this = true
 				}
 			}
-		}
-	}
-end
-
-temp()
-
-function temp()
-	var_0_0.群 = {
-		白 = {
-			之 = {
-				心 = {
-					this = true
-				}
-			}
-		}
-	}
-end
-
-temp()
-
-function temp()
-	var_0_0.翡 = {
-		绿 = {
-			之 = {
-				心 = {
-					this = true
-				}
-			}
-		}
-	}
-end
-
-temp()
-
-function temp()
-	var_0_0["2"] = {
-		["2"] = {
-			this = true
-		},
-		B = {
-			this = true
 		}
 	}
 end

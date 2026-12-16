@@ -330,6 +330,7 @@ function BattleUIMediator:AddUIEvent()
 	self._dataProxy:RegisterEventListener(self, var_0_1.ADD_UI_FX, self.OnAddUIFX)
 	self._dataProxy:RegisterEventListener(self, var_0_1.EDIT_CUSTOM_WARNING_LABEL, self.onEditCustomWarning)
 	self._dataProxy:RegisterEventListener(self, var_0_1.GRIDMAN_SKILL_FLOAT, self.onGridmanSkillFloat)
+	self._dataProxy:RegisterEventListener(self, var_0_1.SKILL_FLOAT_SPECIAL, self.onSkillFloatSpecial)
 	self._dataProxy:RegisterEventListener(self, var_0_6.CARD_PUZZLE_INIT, self.OnCardPuzzleInit)
 end
 
@@ -364,6 +365,7 @@ function BattleUIMediator:RemoveUIEvent()
 	self._dataProxy:UnregisterEventListener(self, var_0_1.ADD_UI_FX)
 	self._dataProxy:UnregisterEventListener(self, var_0_1.EDIT_CUSTOM_WARNING_LABEL)
 	self._dataProxy:UnregisterEventListener(self, var_0_1.GRIDMAN_SKILL_FLOAT)
+	self._dataProxy:UnregisterEventListener(self, var_0_1.SKILL_FLOAT_SPECIAL)
 	self._dataProxy:UnregisterEventListener(self, var_0_6.CARD_PUZZLE_INIT)
 	self._dataProxy:UnregisterEventListener(self, var_0_6.UPDATE_FLEET_SHIP)
 	self._dataProxy:UnregisterEventListener(self, var_0_6.COMMON_BUTTON_ENABLE)
@@ -818,40 +820,52 @@ function BattleUIMediator:onGridmanSkillFloat(arg_87_1)
 	end
 end
 
-function BattleUIMediator:registerUnitEvent(arg_88_1)
-	arg_88_1:RegisterEventListener(self, var_0_2.SKILL_FLOAT, self.onSkillFloat)
-	arg_88_1:RegisterEventListener(self, var_0_2.CUT_INT, self.onShowPainting)
+function BattleUIMediator:onSkillFloatSpecial(arg_88_1)
+	if not self._skillFloatSpecial then
+		local var_88_0 = var_0_0.Battle.BattleResourceManager.GetInstance():InstSkillFloatSpecialUI("CombatSkillFloatSpecial")
+
+		self._skillFloatSpecial = var_0_0.Battle.BattleSkillFloatSpecialView.New(var_88_0)
+
+		setParent(var_88_0, self._ui.uiCanvas, false)
+	end
+
+	self._skillFloatSpecial:DoSkillFloat(arg_88_1.Data.prefabName, arg_88_1.Data.IFF)
 end
 
-function BattleUIMediator:registerNPCUnitEvent(arg_89_1)
-	arg_89_1:RegisterEventListener(self, var_0_2.UPDATE_HP, self.onEnemyHpUpdate)
+function BattleUIMediator:registerUnitEvent(arg_89_1)
+	arg_89_1:RegisterEventListener(self, var_0_2.SKILL_FLOAT, self.onSkillFloat)
+	arg_89_1:RegisterEventListener(self, var_0_2.CUT_INT, self.onShowPainting)
+end
 
-	if table.contains(ShipType.SubShipType, arg_89_1:GetTemplate().type) then
-		arg_89_1:RegisterEventListener(self, var_0_2.SUBMARINE_DETECTED, self.onSubmarineDetected)
+function BattleUIMediator:registerNPCUnitEvent(arg_90_1)
+	arg_90_1:RegisterEventListener(self, var_0_2.UPDATE_HP, self.onEnemyHpUpdate)
+
+	if table.contains(ShipType.SubShipType, arg_90_1:GetTemplate().type) then
+		arg_90_1:RegisterEventListener(self, var_0_2.SUBMARINE_DETECTED, self.onSubmarineDetected)
 	end
 end
 
-function BattleUIMediator:registerPlayerMainUnitEvent(arg_90_1)
-	arg_90_1:RegisterEventListener(self, var_0_2.UPDATE_HP, self.onPlayerMainUnitHpUpdate)
+function BattleUIMediator:registerPlayerMainUnitEvent(arg_91_1)
+	arg_91_1:RegisterEventListener(self, var_0_2.UPDATE_HP, self.onPlayerMainUnitHpUpdate)
 end
 
-function BattleUIMediator:unregisterUnitEvent(arg_91_1)
-	arg_91_1:UnregisterEventListener(self, var_0_2.SKILL_FLOAT)
-	arg_91_1:UnregisterEventListener(self, var_0_2.CUT_INT)
-end
-
-function BattleUIMediator:unregisterNPCUnitEvent(arg_92_1)
+function BattleUIMediator:unregisterUnitEvent(arg_92_1)
 	arg_92_1:UnregisterEventListener(self, var_0_2.SKILL_FLOAT)
 	arg_92_1:UnregisterEventListener(self, var_0_2.CUT_INT)
-	arg_92_1:UnregisterEventListener(self, var_0_2.UPDATE_HP)
+end
 
-	if table.contains(ShipType.SubShipType, arg_92_1:GetTemplate().type) then
-		arg_92_1:UnregisterEventListener(self, var_0_2.SUBMARINE_DETECTED)
+function BattleUIMediator:unregisterNPCUnitEvent(arg_93_1)
+	arg_93_1:UnregisterEventListener(self, var_0_2.SKILL_FLOAT)
+	arg_93_1:UnregisterEventListener(self, var_0_2.CUT_INT)
+	arg_93_1:UnregisterEventListener(self, var_0_2.UPDATE_HP)
+
+	if table.contains(ShipType.SubShipType, arg_93_1:GetTemplate().type) then
+		arg_93_1:UnregisterEventListener(self, var_0_2.SUBMARINE_DETECTED)
 	end
 end
 
-function BattleUIMediator:unregisterPlayerMainUnitEvent(arg_93_1)
-	arg_93_1:UnregisterEventListener(self, var_0_2.UPDATE_HP)
+function BattleUIMediator:unregisterPlayerMainUnitEvent(arg_94_1)
+	arg_94_1:UnregisterEventListener(self, var_0_2.UPDATE_HP)
 end
 
 function BattleUIMediator:Dispose()
@@ -926,6 +940,12 @@ function BattleUIMediator:Dispose()
 		self._gridmanSkillFloat:Dispose()
 	end
 
+	if self._skillFloatSpecial then
+		self._skillFloatSpecial:Dispose()
+
+		self._skillFloatSpecial = nil
+	end
+
 	if go(self._ui._tf:Find("CardPuzzleConsole")).activeSelf then
 		self:DisposeCardPuzzleComponent()
 	end
@@ -933,7 +953,7 @@ function BattleUIMediator:Dispose()
 	BattleUIMediator.super.Dispose(self)
 end
 
-function BattleUIMediator:OnCardPuzzleInit(arg_95_1)
+function BattleUIMediator:OnCardPuzzleInit(arg_96_1)
 	self._cardPuzzleComponent = self._dataProxy:GetFleetByIFF(var_0_5.FRIENDLY_CODE):GetCardPuzzleComponent()
 
 	self:ShowCardPuzzleComponent()
@@ -1046,22 +1066,22 @@ function BattleUIMediator:onUpdateFleetBuff()
 	return
 end
 
-function BattleUIMediator:onUpdateFleetShip(arg_110_1)
-	self._cardPuzzleFleetHead:UpdateShipIcon(arg_110_1.Data.teamType)
+function BattleUIMediator:onUpdateFleetShip(arg_111_1)
+	self._cardPuzzleFleetHead:UpdateShipIcon(arg_111_1.Data.teamType)
 end
 
-function BattleUIMediator:onBlockCommonButton(arg_111_1)
-	self:EnableComponent(arg_111_1.Data.flag)
+function BattleUIMediator:onBlockCommonButton(arg_112_1)
+	self:EnableComponent(arg_112_1.Data.flag)
 end
 
-function BattleUIMediator:onLongPressBulletTime(arg_112_1)
-	self._state:ScaleTimer(arg_112_1.Data.timeScale)
+function BattleUIMediator:onLongPressBulletTime(arg_113_1)
+	self._state:ScaleTimer(arg_113_1.Data.timeScale)
 end
 
-function BattleUIMediator:onShowCardDetail(arg_113_1)
-	if arg_113_1.Data.card then
+function BattleUIMediator:onShowCardDetail(arg_114_1)
+	if arg_114_1.Data.card then
 		self._cardPuzzleCardDetail:Active(true)
-		self._cardPuzzleCardDetail:SetReferenceCard(arg_113_1.Data.card)
+		self._cardPuzzleCardDetail:SetReferenceCard(arg_114_1.Data.card)
 	else
 		self._cardPuzzleCardDetail:Active(false)
 	end

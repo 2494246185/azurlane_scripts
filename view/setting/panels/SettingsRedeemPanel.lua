@@ -31,11 +31,11 @@ function SettingsRedeemPanel:OnInit()
 
 			if pg.gift_group[var_5_1] then
 				if not ((type(var_5_3.active_time) == "string" or type(var_5_3.active_time[1][1]) == "table") and pg.TimeMgr.GetInstance():inTime(var_5_3.active_time) or pg.TimeMgr.GetInstance():passTime(var_5_3.active_time)) then
-					if (type(var_5_3.active_time) ~= "string" or nil) and (type(var_5_3.active_time[1][1]) ~= "table" and pg.TimeMgr.GetInstance():passTime(var_5_3.active_time) or pg.TimeMgr.GetInstance():passTime(var_5_3.active_time[2])) then
-						pg.TipsMgr.GetInstance():ShowTips(i18n("exchange_code_after_time"))
-					else
-						pg.TipsMgr.GetInstance():ShowTips(i18n("exchange_code_before_time"))
-					end
+					assert(type(var_5_3.active_time[1][1]) == "table", "必须配置开始和结束时间")
+
+					local var_5_5 = pg.TimeMgr.GetInstance()
+
+					pg.TipsMgr.GetInstance():ShowTips(i18n("exchange_code_outside_valid_period", var_5_5:STimeDescS(var_5_5:parseTimeFromConfig(var_5_3.active_time[1])), (var_5_5:STimeDescS(var_5_5:parseTimeFromConfig(var_5_3.active_time[2])))))
 
 					return
 				end

@@ -137,6 +137,7 @@ ChapterConst.StgTypeBindChapter = 5
 ChapterConst.StgTypeBindFleetPassive = 6
 ChapterConst.StgTypeBindSupportConsume = 7
 ChapterConst.StgTypeStatus = 10
+ChapterConst.StgTypeSpecialForm = 11
 ChapterConst.StrategyAmmoRich = 10001
 ChapterConst.StrategyAmmoPoor = 10002
 ChapterConst.StrategyHuntingRange = -1
@@ -382,8 +383,14 @@ local function var_0_1(arg_11_0, arg_11_1)
 	ChapterConst.Buff2Stg[arg_11_1.buff_id] = arg_11_0
 end
 
+ChapterConst.SpecialFormations = {}
+
 for iter_0_0, iter_0_1 in ipairs(pg.strategy_data_template.all) do
 	var_0_1(iter_0_1, pg.strategy_data_template[iter_0_1])
+
+	if pg.strategy_data_template[iter_0_1].type == ChapterConst.StgTypeSpecialForm then
+		ChapterConst.SpecialFormations[iter_0_1] = pg.strategy_data_template[iter_0_1].arg or {}
+	end
 end
 
 ChapterConst.HpGreen = 3000

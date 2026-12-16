@@ -237,7 +237,26 @@ function ChapterOpRoutine:doStrategy()
 		end
 
 		PlayerPrefs.SetInt("team_formation_" .. var_20_2.fleet.id, var_20_3.id)
+
+		if var_20_2.fleet:getStoredSpecialFormStg() ~= 0 then
+			var_20_2.fleet:setStoredSpecialFormStg(0)
+		end
+
+		if var_20_2.fleet:getSpecialFormFrozen() then
+			var_20_2.fleet:setSpecialFormFrozen(false)
+		end
+
 		pg.TipsMgr.GetInstance():ShowTips(i18n("chapter_tip_change", var_20_3.name))
+	elseif var_20_3.type == ChapterConst.StgTypeSpecialForm then
+		local var_20_4 = var_20_2:getFleetById(var_20_1.id) or var_20_2.fleet
+
+		if var_20_4:canActivateSpecialForm(var_20_3.id) then
+			var_20_4:setStoredSpecialFormStg(var_20_3.id)
+			var_20_4:setSpecialFormFrozen(false)
+			pg.TipsMgr.GetInstance():ShowTips(i18n("chapter_tip_change_special_on", var_20_3.name))
+		else
+			pg.TipsMgr.GetInstance():ShowTips(i18n("chapter_tip_change_special_ban"))
+		end
 	elseif var_20_3.type == ChapterConst.StgTypeConsume then
 		var_20_2.fleet:consumeOneStrategy(var_20_3.id)
 

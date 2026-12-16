@@ -50,7 +50,9 @@ function ActivityShop:getSortGoods()
 	local var_5_0 = {}
 
 	for iter_5_0, iter_5_1 in pairs(self.goods) do
-		table.insert(var_5_0, iter_5_1)
+		if iter_5_1:ShouldShow() then
+			table.insert(var_5_0, iter_5_1)
+		end
 	end
 
 	self:SortGoods(var_5_0)
@@ -97,7 +99,9 @@ function ActivityShop:GetSplitCommodities()
 			local var_12_1 = {}
 
 			for iter_12_2, iter_12_3 in ipairs(iter_12_1[2]) do
-				table.insert(var_12_1, self.goods[iter_12_3])
+				if self.goods[iter_12_3] and self.goods[iter_12_3]:ShouldShow() then
+					table.insert(var_12_1, self.goods[iter_12_3])
+				end
 			end
 
 			self:SortGoods(var_12_1)
@@ -112,25 +116,41 @@ function ActivityShop:bindConfigTable()
 	return pg.activity_shop_template
 end
 
-function ActivityShop:getGoodsById(arg_14_1)
-	return self.goods[arg_14_1]
+function ActivityShop:HasNpcLimit(arg_14_1)
+	for iter_14_0, iter_14_1 in pairs(self.goods) do
+		local var_14_0 = iter_14_1:getConfig("limit_args")
+
+		if type(var_14_0) == "table" then
+			for iter_14_2, iter_14_3 in ipairs(var_14_0) do
+				if iter_14_3[1] == ShopArgs.LIMIT_ARGS_NPC and (not arg_14_1 or iter_14_3[2] == arg_14_1) then
+					return true
+				end
+			end
+		end
+	end
+
+	return false
+end
+
+function ActivityShop:getGoodsById(arg_15_1)
+	return self.goods[arg_15_1]
 end
 
 function ActivityShop:isEnd()
-	local var_15_0 = getProxy(ActivityProxy):getActivityById(self.activityId)
+	local var_16_0 = getProxy(ActivityProxy):getActivityById(self.activityId)
 
-	return not var_15_0 or var_15_0:isEnd()
+	return not var_16_0 or var_16_0:isEnd()
 end
 
 function ActivityShop:getOpenTime()
 	if pg.activity_template[self.activityId].time == "stop" then
-		local var_16_0 = getProxy(ActivityRemasterProxy):GetActivaingReamsterData()
+		local var_17_0 = getProxy(ActivityRemasterProxy):GetActivaingReamsterData()
 
-		if not var_16_0 then
+		if not var_17_0 then
 			return ""
 		end
 
-		return var_16_0:GetActivityTimeDesc(self.activityId, true)
+		return var_17_0:GetActivityTimeDesc(self.activityId, true)
 	else
 		return string.format("%d.%d.%d~%d.%d.%d %d:%d:%d", pg.activity_template[self.activityId].time[2][1][1], pg.activity_template[self.activityId].time[2][1][2], pg.activity_template[self.activityId].time[2][1][3], pg.activity_template[self.activityId].time[3][1][1], pg.activity_template[self.activityId].time[3][1][2], pg.activity_template[self.activityId].time[3][1][3], pg.activity_template[self.activityId].time[3][2][1], pg.activity_template[self.activityId].time[3][2][2], pg.activity_template[self.activityId].time[3][2][3])
 	end
@@ -145,20 +165,20 @@ function ActivityShop:getStartTime()
 end
 
 function ActivityShop:getBgPath()
-	local var_18_0 = pg.activity_template[self.activityId].config_client[2] or {
+	local var_19_0 = pg.activity_template[self.activityId].config_client[2] or {
 		255,
 		255,
 		255,
 		255
 	}
-	local var_18_1 = pg.activity_template[self.activityId].config_client.outline or {
+	local var_19_1 = pg.activity_template[self.activityId].config_client.outline or {
 		0,
 		0,
 		0,
 		1
 	}
 
-	return pg.activity_template[self.activityId].config_client[1], Color.New(var_18_0[1], var_18_0[2], var_18_0[3], var_18_0[4]), Color.New(var_18_1[1], var_18_1[2], var_18_1[3], var_18_1[4])
+	return pg.activity_template[self.activityId].config_client[1], Color.New(var_19_0[1], var_19_0[2], var_19_0[3], var_19_0[4]), Color.New(var_19_1[1], var_19_1[2], var_19_1[3], var_19_1[4])
 end
 
 function ActivityShop:getToggleImage()
@@ -166,22 +186,22 @@ function ActivityShop:getToggleImage()
 end
 
 function ActivityShop:GetResList()
-	local var_20_0 = {}
+	local var_21_0 = {}
 
-	for iter_20_0, iter_20_1 in pairs(self.goods) do
-		local var_20_1 = iter_20_1:GetConsume()
+	for iter_21_0, iter_21_1 in pairs(self.goods) do
+		local var_21_1 = iter_21_1:GetConsume()
 
-		var_20_1.count = var_20_1:getOwnedCount()
-		var_20_0[var_20_1.type .. "_" .. var_20_1.id] = var_20_0[var_20_1.type .. "_" .. var_20_1.id] or var_20_1
+		var_21_1.count = var_21_1:getOwnedCount()
+		var_21_0[var_21_1.type .. "_" .. var_21_1.id] = var_21_0[var_21_1.type .. "_" .. var_21_1.id] or var_21_1
 	end
 
-	local var_20_2 = {}
+	local var_21_2 = {}
 
-	for iter_20_2, iter_20_3 in pairs(var_20_0) do
-		table.insert(var_20_2, iter_20_3)
+	for iter_21_2, iter_21_3 in pairs(var_21_0) do
+		table.insert(var_21_2, iter_21_3)
 	end
 
-	return var_20_2
+	return var_21_2
 end
 
 function ActivityShop:GetEnterVoice()

@@ -172,6 +172,7 @@ function LatestSkinShopLayer:init()
 	self.dynamicIcon = self.adapt:Find("right/functionsAndTags/dynamic/icon")
 	self.showBgToggle = self.adapt:Find("right/functionsAndTags/showBg")
 	self.dynamicResToggle = self.adapt:Find("right/functionsAndTags/dynamic/l2d_res_state")
+	self.npcFlag = self.adapt:Find("top/title/npc")
 	self.tagList = UIItemList.New(self.adapt:Find("right/functionsAndTags/tags"), self.adapt:Find("right/functionsAndTags/tags/tag"))
 	self.giftPackBtn = self.adapt:Find("right/giftPackBtn")
 	self.price = self.adapt:Find("right/price")
@@ -467,6 +468,10 @@ function LatestSkinShopLayer:GetGiftPackCommodities()
 end
 
 function LatestSkinShopLayer:SetSkinScroll()
+	if not self.scrollrect then
+		return
+	end
+
 	self.scrollrect.isNewLoadingMethod = true
 
 	function self.scrollrect.onInitItem(arg_32_0)
@@ -481,6 +486,10 @@ function LatestSkinShopLayer:SetSkinScroll()
 end
 
 function LatestSkinShopLayer:Refresh(arg_34_1)
+	if not self.commodities or #self.commodities == 0 then
+		return
+	end
+
 	self:ClearCards()
 
 	self.cards = {}
@@ -923,6 +932,7 @@ function LatestSkinShopLayer:UpdateMainView(arg_54_1)
 	self:FlushPrice(arg_54_1)
 	self:FlushObtainBtn(arg_54_1)
 	self:FlushGifgPackBtn(arg_54_1)
+	setActive(self.npcFlag, self.shipSkin:AvailableForNpc())
 
 	self.showingCommodity = arg_54_1
 end
@@ -2646,6 +2656,8 @@ end
 
 function LatestSkinShopLayer:CheckDownloadSkinList(arg_168_1)
 	local var_168_0 = {}
+
+	self.commodities = self.commodities or {}
 
 	for iter_168_0, iter_168_1 in ipairs(self.commodities) do
 		PaintingGroupConst.AddPaintingNameBySkinID(var_168_0, iter_168_1:getSkinId())

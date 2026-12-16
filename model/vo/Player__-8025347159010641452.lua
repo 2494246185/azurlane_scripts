@@ -156,6 +156,20 @@ function Player:Ctor(arg_8_1)
 		self.vipCards[var_8_5.id] = var_8_5
 	end
 
+	self.cgCharacter = 0
+
+	if arg_8_1.illus and arg_8_1.illus[1] and arg_8_1.illus[1].id then
+		self.cgCharacter = arg_8_1.illus[1].id
+	end
+
+	self.cgList = {}
+
+	if arg_8_1.illus and arg_8_1.illus[1] and arg_8_1.illus[1].illus_list then
+		for iter_8_14, iter_8_15 in ipairs(arg_8_1.illus[1].illus_list) do
+			table.insert(self.cgList, iter_8_15)
+		end
+	end
+
 	self:updateResources(arg_8_1.resource_list)
 
 	self.maxRank = arg_8_1.max_rank or 0
@@ -167,18 +181,18 @@ function Player:Ctor(arg_8_1)
 	self.randomShipMode = arg_8_1.random_ship_mode or 0
 	self.buildShipNotification = {}
 
-	for iter_8_14, iter_8_15 in ipairs(arg_8_1.taking_ship_list or {}) do
+	for iter_8_16, iter_8_17 in ipairs(arg_8_1.taking_ship_list or {}) do
 		table.insert(self.buildShipNotification, {
-			uid = iter_8_15.uid,
-			new = iter_8_15.isnew == 1
+			uid = iter_8_17.uid,
+			new = iter_8_17.isnew == 1
 		})
 	end
 
 	self.proposeShipId = arg_8_1.marry_ship
 	self.unlockCryptolaliaList = {}
 
-	for iter_8_16, iter_8_17 in ipairs(arg_8_1.soundstory or {}) do
-		table.insert(self.unlockCryptolaliaList, iter_8_17)
+	for iter_8_18, iter_8_19 in ipairs(arg_8_1.soundstory or {}) do
+		table.insert(self.unlockCryptolaliaList, iter_8_19)
 	end
 
 	self.displayInfo = arg_8_1.display or {}
@@ -669,113 +683,93 @@ function Player:GetFlagShip()
 	return var_79_0:IsOpenRandomFlagShip() and self:GetRandomFlagShip(var_79_1) or self:GetNativeFlagShip(var_79_1)
 end
 
-local function var_0_5(arg_80_0)
+function Player:CollectionFlagShipList(arg_80_1, arg_80_2)
 	local var_80_0 = {}
 	local var_80_1 = {}
-	local var_80_2 = getProxy(SettingsProxy):GetFlagShipDisplayMode()
-	local var_80_3 = getProxy(PlayerProxy):getRawData():ExistEducateChar()
 
-	if var_80_2 == FlAG_SHIP_DISPLAY_ONLY_EDUCATECHAR and not var_80_3 then
-		var_80_2 = FlAG_SHIP_DISPLAY_ALL
-
-		getProxy(SettingsProxy):SetFlagShipDisplayMode(FlAG_SHIP_DISPLAY_ALL)
-	end
-
-	if var_80_2 ~= FlAG_SHIP_DISPLAY_ONLY_EDUCATECHAR then
-		local var_80_4 = getProxy(BayProxy)
-
-		for iter_80_0, iter_80_1 in ipairs(arg_80_0) do
-			var_80_0[iter_80_0] = false
-
-			local var_80_5 = var_80_4:GetShipPhantom(iter_80_1)
-
-			if var_80_5 then
-				var_80_0[iter_80_0] = var_80_5
-			end
-
-			table.insert(var_80_1, iter_80_0)
-		end
-	end
-
-	if var_80_3 and var_80_2 ~= FlAG_SHIP_DISPLAY_ONLY_SHIP then
-		table.insert(var_80_1, PlayerVitaeShipsPage.EDUCATE_CHAR_SLOT_ID)
-
-		var_80_0[PlayerVitaeShipsPage.EDUCATE_CHAR_SLOT_ID] = VirtualEducateCharShip.New((getProxy(PlayerProxy):getRawData():GetEducateCharacter()))
-	end
+	self:updateCharSettings()
+	self:collectChar(var_80_1, self:GetShipPhantomMarks(), var_80_0)
+	self:collectEduChar(var_80_1, self:GetShipPhantomMarks(), var_80_0)
+	self:collectCgChar(var_80_1, self:GetShipPhantomMarks(), var_80_0)
 
 	return var_80_0, var_80_1
 end
 
 function Player:GetNativeFlagShip(arg_81_1)
-	local var_81_0, var_81_1 = var_0_5(self:GetShipPhantomMarks())
-	local var_81_2 = getProxy(SettingsProxy)
+	local var_81_0, var_81_1 = self:CollectionFlagShipList(self:GetShipPhantomMarks())
 
-	if getProxy(PlayerProxy):getFlag("random_skin") then
-		local var_81_3 = math.random(#var_81_1)
-
-		arg_81_1 = var_81_1[var_81_3]
-
-		var_81_2:setCurrentSecretaryIndex(var_81_3)
-		getProxy(PlayerProxy):setFlag("random_skin", false)
-	end
-
-	local var_81_4 = var_81_0[arg_81_1]
-
-	if not var_81_0[arg_81_1] then
-		local var_81_5 = PlayerVitaeShipsPage.GetSlotIndexList()
-		local var_81_6 = table.indexof(var_81_5, arg_81_1)
-
-		if var_81_6 and var_81_6 > 0 then
-			for iter_81_0 = var_81_6 + 1, #var_81_5 do
-				arg_81_1 = var_81_5[iter_81_0]
-				var_81_4 = var_81_0[var_81_5[iter_81_0]]
-
-				if var_81_0[var_81_5[iter_81_0]] then
-					var_81_2:setCurrentSecretaryIndex(iter_81_0)
-
-					break
-				end
-			end
-		end
-	end
-
-	if not var_81_4 then
-		arg_81_1 = 1
-
-		var_81_2:setCurrentSecretaryIndex(1)
-
-		var_81_4 = var_81_0[arg_81_1]
-	end
-
-	return var_81_4
+	return self:fillterRawShip(var_81_0, var_81_1, arg_81_1)
 end
 
-function Player:GetRandomFlagShip(arg_82_1)
-	local var_82_0 = getProxy(SettingsProxy)
-	local var_82_1, var_82_2 = var_0_5(var_82_0:GetRandomFlagShipList())
+function Player:updateCharSettings()
+	if getProxy(SettingsProxy):GetFlagShipDisplayMode() == FlAG_SHIP_DISPLAY_ONLY_EDUCATECHAR and not getProxy(PlayerProxy):getRawData():ExistEducateChar() then
+		getProxy(SettingsProxy):SetFlagShipDisplayMode(FlAG_SHIP_DISPLAY_ALL)
+	end
+
+	if getProxy(SettingsProxy):GetFlagCgShipDisplayMode() == FlAG_SHIP_DISPLAY_ONLY_CG and not getProxy(PlayerProxy):getRawData():ExistCgChar() then
+		getProxy(SettingsProxy):SetFlagCgShipDisplayMode(FlAG_SHIP_DISPLAY_ALL_CG)
+	end
+end
+
+function Player:collectChar(arg_83_1, arg_83_2, arg_83_3)
+	if getProxy(SettingsProxy):GetFlagShipDisplayMode() ~= FlAG_SHIP_DISPLAY_ONLY_EDUCATECHAR and getProxy(SettingsProxy):GetFlagCgShipDisplayMode() ~= FlAG_SHIP_DISPLAY_ONLY_CG then
+		local var_83_0 = getProxy(BayProxy)
+
+		for iter_83_0, iter_83_1 in ipairs(arg_83_2) do
+			arg_83_3[iter_83_0] = false
+
+			local var_83_1 = var_83_0:GetShipPhantom(iter_83_1)
+
+			if var_83_1 then
+				arg_83_3[iter_83_0] = var_83_1
+			end
+
+			table.insert(arg_83_1, iter_83_0)
+		end
+	end
+end
+
+function Player:collectEduChar(arg_84_1, arg_84_2, arg_84_3)
+	if getProxy(PlayerProxy):getRawData():ExistEducateChar() and getProxy(SettingsProxy):GetFlagShipDisplayMode() ~= FlAG_SHIP_DISPLAY_NO_EDUCATECHAR then
+		table.insert(arg_84_1, PlayerVitaeShipsPage.EDUCATE_CHAR_SLOT_ID)
+
+		arg_84_3[PlayerVitaeShipsPage.EDUCATE_CHAR_SLOT_ID] = VirtualEducateCharShip.New((getProxy(PlayerProxy):getRawData():GetEducateCharacter()))
+	end
+end
+
+function Player:collectCgChar(arg_85_1, arg_85_2, arg_85_3)
+	if getProxy(PlayerProxy):getRawData():ExistCgChar() and getProxy(SettingsProxy):GetFlagCgShipDisplayMode() ~= FlAG_SHIP_DISPLAY_NO_CG then
+		table.insert(arg_85_1, PlayerVitaeShipsPage.CG_CHAR_SLOT_ID)
+
+		arg_85_3[PlayerVitaeShipsPage.CG_CHAR_SLOT_ID] = VirtualCgCharShip.New((getProxy(PlayerProxy):getRawData():GetCgCharacter()))
+	end
+end
+
+function Player:fillterRawShip(arg_86_1, arg_86_2, arg_86_3)
+	local var_86_0 = getProxy(SettingsProxy)
 
 	if getProxy(PlayerProxy):getFlag("random_skin") then
-		local var_82_3 = math.random(#var_82_2)
+		local var_86_1 = math.random(#arg_86_2)
 
-		arg_82_1 = var_82_2[var_82_3]
+		arg_86_3 = arg_86_2[var_86_1]
 
-		var_82_0:setCurrentSecretaryIndex(var_82_3)
+		var_86_0:setCurrentSecretaryIndex(var_86_1)
 		getProxy(PlayerProxy):setFlag("random_skin", false)
 	end
 
-	local var_82_4 = var_82_1[arg_82_1]
+	local var_86_2 = arg_86_1[arg_86_3]
 
-	if not var_82_1[arg_82_1] then
-		local var_82_5 = PlayerVitaeShipsPage.GetSlotIndexList()
-		local var_82_6 = table.indexof(var_82_5, arg_82_1)
+	if not arg_86_1[arg_86_3] then
+		local var_86_3 = PlayerVitaeShipsPage.GetSlotIndexList()
+		local var_86_4 = table.indexof(var_86_3, arg_86_3)
 
-		if var_82_6 and var_82_6 > 0 then
-			for iter_82_0 = var_82_6 + 1, #var_82_5 do
-				arg_82_1 = var_82_5[iter_82_0]
-				var_82_4 = var_82_1[var_82_5[iter_82_0]]
+		if var_86_4 and var_86_4 > 0 then
+			for iter_86_0 = var_86_4 + 1 > #var_86_3 and 1 or var_86_4 + 1, #var_86_3 do
+				arg_86_3 = var_86_3[iter_86_0]
+				var_86_2 = arg_86_1[var_86_3[iter_86_0]]
 
-				if var_82_1[var_82_5[iter_82_0]] then
-					var_82_0:setCurrentSecretaryIndex(iter_82_0)
+				if arg_86_1[var_86_3[iter_86_0]] then
+					var_86_0:setCurrentSecretaryIndex(iter_86_0)
 
 					break
 				end
@@ -783,36 +777,138 @@ function Player:GetRandomFlagShip(arg_82_1)
 		end
 	end
 
-	if not var_82_4 then
-		local var_82_7 = {}
+	if not var_86_2 then
+		arg_86_3 = 1
 
-		for iter_82_1, iter_82_2 in pairs(var_82_1) do
-			if iter_82_2 then
-				table.insert(var_82_7, iter_82_1)
-			end
+		var_86_0:setCurrentSecretaryIndex(1)
+
+		var_86_2 = arg_86_1[arg_86_3]
+	end
+
+	return var_86_2
+end
+
+function Player:GetSecretaryShip(arg_87_1)
+	local var_87_1
+	local var_87_0
+	local var_87_2
+
+	if not arg_87_1 or not arg_87_1 then
+		arg_87_1 = 1
+		var_87_0 = {}
+		var_87_1 = {}
+		var_87_2 = getProxy(BayProxy)
+	end
+
+	for iter_87_0, iter_87_1 in ipairs((self:GetShipPhantomMarks())) do
+		var_87_0[iter_87_0] = false
+
+		local var_87_3 = var_87_2:GetShipPhantom(iter_87_1)
+
+		if var_87_3 then
+			var_87_0[iter_87_0] = var_87_3
 		end
 
-		if #var_82_7 > 0 then
-			arg_82_1 = var_82_7[math.random(1, #var_82_7)]
-			var_82_4 = var_82_1[arg_82_1]
+		table.insert(var_87_1, iter_87_0)
+	end
 
-			local var_82_8 = table.indexof(var_82_2, arg_82_1)
+	if var_87_0[arg_87_1] then
+		return var_87_0[arg_87_1]
+	end
 
-			if var_82_8 then
-				var_82_0:setCurrentSecretaryIndex(var_82_8)
+	local var_87_4
+
+	for iter_87_2, iter_87_3 in ipairs(var_87_0) do
+		if iter_87_3 then
+			var_87_4 = iter_87_3
+
+			break
+		end
+	end
+
+	return var_87_4
+end
+
+function Player:GetSecAndEduFlagShip(arg_88_1)
+	local var_88_0 = {}
+	local var_88_1 = {}
+
+	self:collectChar(var_88_1, self:GetShipPhantomMarks(), var_88_0)
+	self:collectEduChar(var_88_1, self:GetShipPhantomMarks(), var_88_0)
+
+	return self:fillterRawShip(var_88_0, var_88_1, arg_88_1)
+end
+
+function Player:GetRandomFlagShip(arg_89_1)
+	local var_89_0 = getProxy(SettingsProxy)
+	local var_89_1, var_89_2 = self:CollectionFlagShipList(var_89_0:GetRandomFlagShipList())
+
+	if getProxy(PlayerProxy):getFlag("random_skin") then
+		local var_89_3 = math.random(#var_89_2)
+
+		arg_89_1 = var_89_2[var_89_3]
+
+		var_89_0:setCurrentSecretaryIndex(var_89_3)
+		getProxy(PlayerProxy):setFlag("random_skin", false)
+	end
+
+	local var_89_4 = var_89_1[arg_89_1]
+
+	if not var_89_1[arg_89_1] then
+		local var_89_5 = PlayerVitaeShipsPage.GetSlotIndexList()
+		local var_89_6 = table.indexof(var_89_5, arg_89_1)
+
+		if var_89_6 and var_89_6 > 0 then
+			for iter_89_0 = var_89_6 + 1, #var_89_5 do
+				arg_89_1 = var_89_5[iter_89_0]
+				var_89_4 = var_89_1[var_89_5[iter_89_0]]
+
+				if var_89_1[var_89_5[iter_89_0]] then
+					var_89_0:setCurrentSecretaryIndex(iter_89_0)
+
+					break
+				end
 			end
 		end
 	end
 
-	if not var_82_4 then
-		arg_82_1 = 1
+	if not var_89_4 then
+		local var_89_7 = {}
 
-		var_82_0:setCurrentSecretaryIndex(1)
+		for iter_89_1, iter_89_2 in pairs(var_89_1) do
+			if iter_89_2 then
+				table.insert(var_89_7, iter_89_1)
+			end
+		end
 
-		var_82_4 = var_82_1[arg_82_1]
+		if #var_89_7 > 0 then
+			arg_89_1 = var_89_7[math.random(1, #var_89_7)]
+			var_89_4 = var_89_1[arg_89_1]
+
+			local var_89_8 = table.indexof(var_89_2, arg_89_1)
+
+			if var_89_8 then
+				var_89_0:setCurrentSecretaryIndex(var_89_8)
+			end
+		end
 	end
 
-	return var_82_4
+	if not var_89_4 then
+		arg_89_1 = 1
+
+		var_89_0:setCurrentSecretaryIndex(1)
+
+		var_89_4 = var_89_1[arg_89_1]
+	end
+
+	return var_89_4
+end
+
+function Player:GetDisplayShipList()
+	local var_90_0 = getProxy(SettingsProxy)
+	local var_90_2, var_90_3 = self:CollectionFlagShipList(var_90_0:IsOpenRandomFlagShip() and var_90_0:GetRandomFlagShipList() or self:GetShipPhantomMarks())
+
+	return var_90_2
 end
 
 function Player:GetNextFlagShip()
@@ -849,12 +945,12 @@ function Player:GetRandomFlagShipMode()
 	return self.randomShipMode
 end
 
-function Player:UpdateRandomFlagShipMode(arg_90_1)
-	self.randomShipMode = arg_90_1
+function Player:UpdateRandomFlagShipMode(arg_98_1)
+	self.randomShipMode = arg_98_1
 end
 
-function Player:SetProposeShipId(arg_91_1)
-	self.proposeShipId = arg_91_1
+function Player:SetProposeShipId(arg_99_1)
+	self.proposeShipId = arg_99_1
 end
 
 function Player:GetProposeShipId()
@@ -862,37 +958,37 @@ function Player:GetProposeShipId()
 end
 
 function Player:GetCryptolaliaList()
-	local var_93_0 = {}
-	local var_93_1 = {}
+	local var_101_0 = {}
+	local var_101_1 = {}
 
-	for iter_93_0, iter_93_1 in ipairs(self.unlockCryptolaliaList) do
-		var_93_1[iter_93_1] = true
+	for iter_101_0, iter_101_1 in ipairs(self.unlockCryptolaliaList) do
+		var_101_1[iter_101_1] = true
 	end
 
-	for iter_93_2, iter_93_3 in ipairs(pg.soundstory_template.all) do
-		local var_93_2 = Cryptolalia.New({
-			id = iter_93_3
+	for iter_101_2, iter_101_3 in ipairs(pg.soundstory_template.all) do
+		local var_101_2 = Cryptolalia.New({
+			id = iter_101_3
 		})
 
-		if var_93_1[iter_93_3] then
-			var_93_2:Unlock()
+		if var_101_1[iter_101_3] then
+			var_101_2:Unlock()
 		end
 
-		table.insert(var_93_0, var_93_2)
+		table.insert(var_101_0, var_101_2)
 	end
 
-	return var_93_0
+	return var_101_0
 end
 
-function Player:UnlockCryptolalia(arg_94_1)
+function Player:UnlockCryptolalia(arg_102_1)
 	if not table.contains(self.unlockCryptolaliaList) then
-		table.insert(self.unlockCryptolaliaList, arg_94_1)
+		table.insert(self.unlockCryptolaliaList, arg_102_1)
 	end
 end
 
-function Player:ExistCryptolalia(arg_95_1)
-	for iter_95_0, iter_95_1 in ipairs((self:GetCryptolaliaList())) do
-		if (iter_95_1:InTime() or not iter_95_1:IsLock()) and iter_95_1:IsSameGroup(arg_95_1) then
+function Player:ExistCryptolalia(arg_103_1)
+	for iter_103_0, iter_103_1 in ipairs((self:GetCryptolaliaList())) do
+		if (iter_103_1:InTime() or not iter_103_1:IsLock()) and iter_103_1:IsSameGroup(arg_103_1) then
 			return true
 		end
 	end
@@ -900,31 +996,47 @@ function Player:ExistCryptolalia(arg_95_1)
 	return false
 end
 
+function Player:ExistCgId(arg_104_1)
+	return table.contains(self.cgList, arg_104_1)
+end
+
 function Player:ExistEducateChar()
 	return self.educateCharacter > 0
+end
+
+function Player:ExistCgChar()
+	return self.cgCharacter > 0
 end
 
 function Player:GetEducateCharacter()
 	return self.educateCharacter
 end
 
-function Player:SetEducateCharacter(arg_98_1)
-	self.educateCharacter = arg_98_1
+function Player:GetCgCharacter()
+	return self.cgCharacter
 end
 
-function Player:CanGetResource(arg_99_1)
-	local var_99_0 = id2res(arg_99_1)
-	local var_99_1
+function Player:SetEducateCharacter(arg_109_1)
+	self.educateCharacter = arg_109_1
+end
 
-	if arg_99_1 == 1 then
-		var_99_1 = self:getLevelMaxGold()
-	elseif arg_99_1 == 2 then
-		var_99_1 = self:getLevelMaxOil()
+function Player:SetCgCharacter(arg_110_1)
+	self.cgCharacter = arg_110_1
+end
+
+function Player:CanGetResource(arg_111_1)
+	local var_111_0 = id2res(arg_111_1)
+	local var_111_1
+
+	if arg_111_1 == 1 then
+		var_111_1 = self:getLevelMaxGold()
+	elseif arg_111_1 == 2 then
+		var_111_1 = self:getLevelMaxOil()
 	else
 		assert(false)
 	end
 
-	if var_99_1 <= self[var_99_0] then
+	if var_111_1 <= self[var_111_0] then
 		return false
 	end
 
@@ -932,10 +1044,10 @@ function Player:CanGetResource(arg_99_1)
 end
 
 function Player:GetExtendStoreCost()
-	local var_100_0 = {}
+	local var_112_0 = {}
 
 	if pg.mail_storeroom[self.mailStoreLevel].upgrade_gem > 0 then
-		var_100_0.diamond = Drop.New({
+		var_112_0.diamond = Drop.New({
 			type = DROP_TYPE_RESOURCE,
 			id = PlayerConst.ResDiamond,
 			count = pg.mail_storeroom[self.mailStoreLevel].upgrade_gem
@@ -943,57 +1055,50 @@ function Player:GetExtendStoreCost()
 	end
 
 	if pg.mail_storeroom[self.mailStoreLevel].upgrade_gold > 0 then
-		var_100_0.gold = Drop.New({
+		var_112_0.gold = Drop.New({
 			type = DROP_TYPE_RESOURCE,
 			id = PlayerConst.ResGold,
 			count = pg.mail_storeroom[self.mailStoreLevel].upgrade_gold
 		})
 	end
 
-	return var_100_0.diamond, var_100_0.gold
+	return var_112_0.diamond, var_112_0.gold
 end
 
 function Player:IsStoreLevelMax()
 	return not pg.mail_storeroom[self.mailStoreLevel + 1]
 end
 
-function Player:updateMedalList(arg_102_1)
-	for iter_102_0, iter_102_1 in ipairs(arg_102_1) do
-		self.activityMedalGroupList[pg.activity_medal_template[iter_102_1.key].group] = self.activityMedalGroupList[pg.activity_medal_template[iter_102_1.key].group] or ActivityMedalGroup.New(pg.activity_medal_template[iter_102_1.key].group)
+function Player:updateMedalList(arg_114_1)
+	for iter_114_0, iter_114_1 in ipairs(arg_114_1) do
+		self.activityMedalGroupList[pg.activity_medal_template[iter_114_1.key].group] = self.activityMedalGroupList[pg.activity_medal_template[iter_114_1.key].group] or ActivityMedalGroup.New(pg.activity_medal_template[iter_114_1.key].group)
 
-		self.activityMedalGroupList[pg.activity_medal_template[iter_102_1.key].group]:UpdateMedal(iter_102_1.key, iter_102_1.value)
+		self.activityMedalGroupList[pg.activity_medal_template[iter_114_1.key].group]:UpdateMedal(iter_114_1.key, iter_114_1.value)
 	end
 end
 
-function Player:getActivityMedalExist(arg_103_1)
-	return self.activityMedalGroupList[pg.activity_medal_template[arg_103_1].group] and self.activityMedalGroupList[pg.activity_medal_template[arg_103_1].group]:OwnMedel(arg_103_1)
+function Player:getActivityMedalExist(arg_115_1)
+	return self.activityMedalGroupList[pg.activity_medal_template[arg_115_1].group] and self.activityMedalGroupList[pg.activity_medal_template[arg_115_1].group]:OwnMedel(arg_115_1)
 end
 
 function Player:getActivityMedalGroup()
 	return self.activityMedalGroupList
 end
 
-function Player:GetGuideIndex(arg_105_1)
-	if arg_105_1 then
+function Player:GetGuideIndex(arg_117_1)
+	if arg_117_1 then
 		return self.newGuideIndex
 	else
 		return self.guideIndex
 	end
 end
 
-function Player:UpdateGuideIndex(arg_106_1, arg_106_2)
-	if arg_106_1 then
-		self.newGuideIndex = arg_106_2
+function Player:UpdateGuideIndex(arg_118_1, arg_118_2)
+	if arg_118_1 then
+		self.newGuideIndex = arg_118_2
 	else
-		self.guideIndex = arg_106_2
+		self.guideIndex = arg_118_2
 	end
-end
-
-function Player:GetDisplayShipList()
-	local var_107_0 = getProxy(SettingsProxy)
-	local var_107_2, var_107_3 = var_0_5(var_107_0:IsOpenRandomFlagShip() and var_107_0:GetRandomFlagShipList() or self:GetShipPhantomMarks())
-
-	return var_107_2
 end
 
 return Player

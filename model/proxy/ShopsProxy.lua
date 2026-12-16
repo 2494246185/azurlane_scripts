@@ -248,20 +248,31 @@ function ShopsProxy:UpdateActivityGoods(arg_26_1, arg_26_2, arg_26_3)
 	})
 end
 
-function ShopsProxy:setFirstChargeList(arg_27_1)
-	self.firstChargeList = arg_27_1
+function ShopsProxy:RefreshNpcActivityShops(arg_27_1)
+	for iter_27_0, iter_27_1 in pairs(self.activityShops) do
+		if iter_27_1:HasNpcLimit(arg_27_1) then
+			self:sendNotification(ShopsProxy.ACTIVITY_SHOP_UPDATED, {
+				activityId = iter_27_1.activityId,
+				shop = iter_27_1:clone()
+			})
+		end
+	end
+end
 
-	self:sendNotification(ShopsProxy.FIRST_CHARGE_IDS_UPDATED, Clone(arg_27_1))
+function ShopsProxy:setFirstChargeList(arg_28_1)
+	self.firstChargeList = arg_28_1
+
+	self:sendNotification(ShopsProxy.FIRST_CHARGE_IDS_UPDATED, Clone(arg_28_1))
 end
 
 function ShopsProxy:getFirstChargeList()
 	return Clone(self.firstChargeList)
 end
 
-function ShopsProxy:setChargedList(arg_29_1)
-	self.chargeList = arg_29_1
+function ShopsProxy:setChargedList(arg_30_1)
+	self.chargeList = arg_30_1
 
-	self:sendNotification(ShopsProxy.CHARGED_LIST_UPDATED, Clone(arg_29_1))
+	self:sendNotification(ShopsProxy.CHARGED_LIST_UPDATED, Clone(arg_30_1))
 end
 
 function ShopsProxy:getChargedList()
@@ -271,28 +282,28 @@ end
 local var_0_1 = 3
 local var_0_2 = 10
 
-function ShopsProxy:chargeFailed(arg_31_1, arg_31_2)
-	if not self.timers[arg_31_1] then
+function ShopsProxy:chargeFailed(arg_32_1, arg_32_2)
+	if not self.timers[arg_32_1] then
 		pg.UIMgr.GetInstance():LoadingOn()
 
-		self.timers[arg_31_1] = Timer.New(function()
-			if self.timers[arg_31_1].loop == 1 then
+		self.timers[arg_32_1] = Timer.New(function()
+			if self.timers[arg_32_1].loop == 1 then
 				pg.UIMgr.GetInstance():LoadingOff()
 			end
 
-			PaySuccess(arg_31_1, arg_31_2)
+			PaySuccess(arg_32_1, arg_32_2)
 		end, var_0_1, var_0_2)
 
-		self.timers[arg_31_1]:Start()
+		self.timers[arg_32_1]:Start()
 	end
 end
 
-function ShopsProxy:removeChargeTimer(arg_33_1)
-	if self.timers[arg_33_1] then
+function ShopsProxy:removeChargeTimer(arg_34_1)
+	if self.timers[arg_34_1] then
 		pg.UIMgr.GetInstance():LoadingOff()
-		self.timers[arg_33_1]:Stop()
+		self.timers[arg_34_1]:Stop()
 
-		self.timers[arg_33_1] = nil
+		self.timers[arg_34_1] = nil
 	end
 end
 
@@ -319,11 +330,11 @@ function ShopsProxy:removeWaitTimer()
 	end
 end
 
-function ShopsProxy:setGuildShop(arg_37_1)
-	assert(isa(arg_37_1, GuildShop), "shop should instance of GuildShop")
+function ShopsProxy:setGuildShop(arg_38_1)
+	assert(isa(arg_38_1, GuildShop), "shop should instance of GuildShop")
 	assert(self.guildShop == nil, "shop already exist")
 
-	self.guildShop = arg_37_1
+	self.guildShop = arg_38_1
 
 	self:sendNotification(ShopsProxy.GUILD_SHOP_ADDED, self.guildShop)
 end
@@ -332,102 +343,102 @@ function ShopsProxy:getGuildShop()
 	return self.guildShop
 end
 
-function ShopsProxy:updateGuildShop(arg_39_1, arg_39_2)
-	assert(isa(arg_39_1, GuildShop), "shop should instance of GuildShop")
+function ShopsProxy:updateGuildShop(arg_40_1, arg_40_2)
+	assert(isa(arg_40_1, GuildShop), "shop should instance of GuildShop")
 	assert(self.guildShop, "should exist shop")
 
-	self.guildShop = arg_39_1
+	self.guildShop = arg_40_1
 
 	self:sendNotification(ShopsProxy.GUILD_SHOP_UPDATED, {
 		shop = self.guildShop,
-		reset = arg_39_2
+		reset = arg_40_2
 	})
 end
 
-function ShopsProxy:AddShamShop(arg_40_1)
-	self.shamShop = arg_40_1
+function ShopsProxy:AddShamShop(arg_41_1)
+	self.shamShop = arg_41_1
 
-	self:sendNotification(ShopsProxy.SHAM_SHOP_UPDATED, arg_40_1)
+	self:sendNotification(ShopsProxy.SHAM_SHOP_UPDATED, arg_41_1)
 end
 
-function ShopsProxy:updateShamShop(arg_41_1)
-	self.shamShop = arg_41_1
+function ShopsProxy:updateShamShop(arg_42_1)
+	self.shamShop = arg_42_1
 end
 
 function ShopsProxy:getShamShop()
 	return self.shamShop
 end
 
-function ShopsProxy:AddFragmentShop(arg_43_1)
-	self.fragmentShop = arg_43_1
+function ShopsProxy:AddFragmentShop(arg_44_1)
+	self.fragmentShop = arg_44_1
 
-	self:sendNotification(ShopsProxy.FRAGMENT_SHOP_UPDATED, arg_43_1)
+	self:sendNotification(ShopsProxy.FRAGMENT_SHOP_UPDATED, arg_44_1)
 end
 
-function ShopsProxy:updateFragmentShop(arg_44_1)
-	self.fragmentShop = arg_44_1
+function ShopsProxy:updateFragmentShop(arg_45_1)
+	self.fragmentShop = arg_45_1
 end
 
 function ShopsProxy:getFragmentShop()
 	return self.fragmentShop
 end
 
-function ShopsProxy:AddMetaShop(arg_46_1)
-	self.metaShop = arg_46_1
+function ShopsProxy:AddMetaShop(arg_47_1)
+	self.metaShop = arg_47_1
 end
 
 function ShopsProxy:GetMetaShop()
 	return self.metaShop
 end
 
-function ShopsProxy:UpdateMetaShopGoods(arg_48_1, arg_48_2)
-	self:GetMetaShop():getGoodsById(arg_48_1):addBuyCount(arg_48_2)
+function ShopsProxy:UpdateMetaShopGoods(arg_49_1, arg_49_2)
+	self:GetMetaShop():getGoodsById(arg_49_1):addBuyCount(arg_49_2)
 	self:sendNotification(ShopsProxy.META_SHOP_GOODS_UPDATED, {
-		goodsId = arg_48_1
+		goodsId = arg_49_1
 	})
 end
 
-function ShopsProxy:SetNewServerShop(arg_49_1, arg_49_2)
-	self.newServerShopList[arg_49_1] = arg_49_2
+function ShopsProxy:SetNewServerShop(arg_50_1, arg_50_2)
+	self.newServerShopList[arg_50_1] = arg_50_2
 end
 
-function ShopsProxy:GetNewServerShop(arg_50_1)
-	return self.newServerShopList[arg_50_1]
+function ShopsProxy:GetNewServerShop(arg_51_1)
+	return self.newServerShopList[arg_51_1]
 end
 
-function ShopsProxy:SetMedalShop(arg_51_1)
-	self.medalShop = arg_51_1
-end
-
-function ShopsProxy:UpdateMedalShop(arg_52_1)
+function ShopsProxy:SetMedalShop(arg_52_1)
 	self.medalShop = arg_52_1
+end
 
-	self:sendNotification(ShopsProxy.MEDAL_SHOP_UPDATED, arg_52_1)
+function ShopsProxy:UpdateMedalShop(arg_53_1)
+	self.medalShop = arg_53_1
+
+	self:sendNotification(ShopsProxy.MEDAL_SHOP_UPDATED, arg_53_1)
 end
 
 function ShopsProxy:GetMedalShop()
 	return self.medalShop
 end
 
-function ShopsProxy:setQuotaShop(arg_54_1)
-	self.quotaShop = arg_54_1
+function ShopsProxy:setQuotaShop(arg_55_1)
+	self.quotaShop = arg_55_1
 end
 
 function ShopsProxy:getQuotaShop()
 	return self.quotaShop
 end
 
-function ShopsProxy:updateQuotaShop(arg_56_1, arg_56_2)
-	self.quotaShop = arg_56_1
+function ShopsProxy:updateQuotaShop(arg_57_1, arg_57_2)
+	self.quotaShop = arg_57_1
 
 	self:sendNotification(ShopsProxy.QUOTA_SHOP_UPDATED, {
 		shop = self.quotaShop,
-		reset = arg_56_2
+		reset = arg_57_2
 	})
 end
 
-function ShopsProxy:SetCruiseShop(arg_57_1)
-	self.cruiseShop = arg_57_1
+function ShopsProxy:SetCruiseShop(arg_58_1)
+	self.cruiseShop = arg_58_1
 end
 
 function ShopsProxy:UpdateCruiseShop()
@@ -443,8 +454,8 @@ function ShopsProxy:GetCruiseShop()
 end
 
 function ShopsProxy:remove()
-	for iter_60_0, iter_60_1 in pairs(self.timers) do
-		iter_60_1:Stop()
+	for iter_61_0, iter_61_1 in pairs(self.timers) do
+		iter_61_1:Stop()
 	end
 
 	self.timers = nil
@@ -457,241 +468,241 @@ function ShopsProxy:ShouldRefreshChargeList()
 end
 
 function ShopsProxy:GetRecommendCommodities()
-	local var_62_0 = self:getChargedList()
-	local var_62_1 = self:GetNormalList()
-	local var_62_2 = self:GetNormalGroupList()
+	local var_63_0 = self:getChargedList()
+	local var_63_1 = self:GetNormalList()
+	local var_63_2 = self:GetNormalGroupList()
 
-	if not var_62_0 or not var_62_1 or not var_62_2 then
+	if not var_63_0 or not var_63_1 or not var_63_2 then
 		return {}
 	end
 
-	local var_62_3 = {}
+	local var_63_3 = {}
 
-	for iter_62_0, iter_62_1 in ipairs(pg.recommend_shop.all) do
-		if pg.TimeMgr.GetInstance():inTime(pg.recommend_shop[iter_62_1].time) then
-			local var_62_4 = RecommendCommodity.New({
-				id = iter_62_1,
-				chargedList = var_62_0,
-				normalList = var_62_1,
-				normalGroupList = var_62_2
+	for iter_63_0, iter_63_1 in ipairs(pg.recommend_shop.all) do
+		if pg.TimeMgr.GetInstance():inTime(pg.recommend_shop[iter_63_1].time) then
+			local var_63_4 = RecommendCommodity.New({
+				id = iter_63_1,
+				chargedList = var_63_0,
+				normalList = var_63_1,
+				normalGroupList = var_63_2
 			})
 
-			if var_62_4:CanShow() then
-				table.insert(var_62_3, var_62_4)
+			if var_63_4:CanShow() then
+				table.insert(var_63_3, var_63_4)
 			end
 		end
 	end
 
-	table.sort(var_62_3, function(arg_63_0, arg_63_1)
-		return arg_63_0:GetOrder() < arg_63_1:GetOrder()
+	table.sort(var_63_3, function(arg_64_0, arg_64_1)
+		return arg_64_0:GetOrder() < arg_64_1:GetOrder()
 	end)
 
-	return var_62_3
+	return var_63_3
 end
 
-function ShopsProxy:GetGiftCommodity(arg_64_1, arg_64_2)
-	local var_64_0 = Goods.Create({
-		shop_id = arg_64_1
-	}, arg_64_2)
+function ShopsProxy:GetGiftCommodity(arg_65_1, arg_65_2)
+	local var_65_0 = Goods.Create({
+		shop_id = arg_65_1
+	}, arg_65_2)
 
-	if var_64_0:isChargeType() then
-		var_64_0:updateBuyCount((ChargeConst.getBuyCount(self.chargeList, var_64_0.id)))
+	if var_65_0:isChargeType() then
+		var_65_0:updateBuyCount((ChargeConst.getBuyCount(self.chargeList, var_65_0.id)))
 	else
-		var_64_0:updateBuyCount((ChargeConst.getBuyCount(self.normalList, var_64_0.id)))
+		var_65_0:updateBuyCount((ChargeConst.getBuyCount(self.normalList, var_65_0.id)))
 
-		local var_64_1 = var_64_0:getConfig("group") or 0
+		local var_65_1 = var_65_0:getConfig("group") or 0
 
-		if var_64_1 > 0 then
-			var_64_0:updateGroupCount((ChargeConst.getGroupLimit(self.normalGroupList, var_64_1)))
+		if var_65_1 > 0 then
+			var_65_0:updateGroupCount((ChargeConst.getGroupLimit(self.normalGroupList, var_65_1)))
 		end
 	end
 
-	return var_64_0
+	return var_65_0
 end
 
-function ShopsProxy:GetGroupPayCount(arg_65_1)
-	for iter_65_0, iter_65_1 in ipairs(self.normalGroupList) do
-		if iter_65_1.shop_id == arg_65_1 then
-			return self.normalGroupList[iter_65_0].pay_count or 0
+function ShopsProxy:GetGroupPayCount(arg_66_1)
+	for iter_66_0, iter_66_1 in ipairs(self.normalGroupList) do
+		if iter_66_1.shop_id == arg_66_1 then
+			return self.normalGroupList[iter_66_0].pay_count or 0
 		end
 	end
 
 	return 0
 end
 
-function ShopsProxy:SpecialBannerBlockCheck(arg_66_1)
+function ShopsProxy:SpecialBannerBlockCheck(arg_67_1)
 	if not LOCK_SHOP_BANNER_US then
 		return true
 	end
 
-	local var_66_0, var_66_1 = unpack(getGameset("levellimit_shopbanner"))
+	local var_67_0, var_67_1 = unpack(getGameset("levellimit_shopbanner"))
 
-	return var_66_0 <= arg_66_1.level or self.name ~= "banner_big" or table.contains(var_66_1, self.id)
+	return var_67_0 <= arg_67_1.level or self.name ~= "banner_big" or table.contains(var_67_1, self.id)
 end
 
-function ShopsProxy:GiftPackageRedDotTip(arg_67_1, arg_67_2)
-	local var_67_0 = {}
+function ShopsProxy:GiftPackageRedDotTip(arg_68_1, arg_68_2)
+	local var_68_0 = {}
 
 	if self:ShouldRefreshChargeList() then
-		table.insert(var_67_0, function(arg_68_0)
+		table.insert(var_68_0, function(arg_69_0)
 			pg.m02:sendNotification(GAME.GET_CHARGE_LIST, {
-				callback = arg_68_0
+				callback = arg_69_0
 			})
 		end)
 	end
 
-	seriesAsync(var_67_0, function()
-		local var_69_0 = underscore.any(self:GetAllShowGiftPackages(arg_67_2), function(arg_70_0)
-			return arg_70_0:isTip()
+	seriesAsync(var_68_0, function()
+		local var_70_0 = underscore.any(self:GetAllShowGiftPackages(arg_68_2), function(arg_71_0)
+			return arg_71_0:isTip()
 		end)
 
-		for iter_69_0, iter_69_1 in ipairs(arg_67_1) do
-			setActive(iter_69_1, var_69_0)
+		for iter_70_0, iter_70_1 in ipairs(arg_68_1) do
+			setActive(iter_70_1, var_70_0)
 		end
 	end)
 end
 
-function ShopsProxy:GetAllShowGiftPackages(arg_71_1)
+function ShopsProxy:GetAllShowGiftPackages(arg_72_1)
 	assert(not self:ShouldRefreshChargeList())
 
-	local var_71_0 = {}
-	local var_71_1 = RefluxShopView.getAllRefluxPackID()
-	local var_71_2 = getProxy(PlayerProxy):getRawData()
+	local var_72_0 = {}
+	local var_72_1 = RefluxShopView.getAllRefluxPackID()
+	local var_72_2 = getProxy(PlayerProxy):getRawData()
 
-	for iter_71_0, iter_71_1 in pairs(pg.pay_data_display.all) do
-		if not table.contains(var_71_1, iter_71_1) then
-			local var_71_3 = pg.pay_data_display[iter_71_1].extra_service
+	for iter_72_0, iter_72_1 in pairs(pg.pay_data_display.all) do
+		if not table.contains(var_72_1, iter_72_1) then
+			local var_72_3 = pg.pay_data_display[iter_72_1].extra_service
 
-			if (arg_71_1 == nil or pg.pay_data_display[iter_71_1].akashi_pick > 0 == arg_71_1) and (var_71_3 == Goods.ITEM_BOX or var_71_3 == Goods.PASS_ITEM) then
-				local var_71_4 = Goods.Create({
-					shop_id = iter_71_1
+			if (arg_72_1 == nil or pg.pay_data_display[iter_72_1].akashi_pick > 0 == arg_72_1) and (var_72_3 == Goods.ITEM_BOX or var_72_3 == Goods.PASS_ITEM) then
+				local var_72_4 = Goods.Create({
+					shop_id = iter_72_1
 				}, Goods.TYPE_CHARGE)
 
-				if self:filterLimitTypeGoods(var_71_4, var_71_2) and self:IsVaildBattlePass(var_71_4) then
-					table.insert(var_71_0, var_71_4)
+				if self:filterLimitTypeGoods(var_72_4, var_72_2) and self:IsVaildBattlePass(var_72_4) then
+					table.insert(var_72_0, var_72_4)
 				end
 			end
 		end
 	end
 
-	for iter_71_2, iter_71_3 in ipairs(pg.shop_template.get_id_list_by_genre[ShopArgs.GiftPackage] or {}) do
-		if (arg_71_1 == nil or ShopConst.GetShopConfig(iter_71_3).akashi_pick > 0 == arg_71_1) and not table.contains(var_71_1, iter_71_3) then
-			table.insert(var_71_0, (Goods.Create({
-				shop_id = iter_71_3
+	for iter_72_2, iter_72_3 in ipairs(pg.shop_template.get_id_list_by_genre[ShopArgs.GiftPackage] or {}) do
+		if (arg_72_1 == nil or ShopConst.GetShopConfig(iter_72_3).akashi_pick > 0 == arg_72_1) and not table.contains(var_72_1, iter_72_3) then
+			table.insert(var_72_0, (Goods.Create({
+				shop_id = iter_72_3
 			}, Goods.TYPE_GIFT_PACKAGE)))
 		end
 	end
 
-	for iter_71_4, iter_71_5 in ipairs(pg.shop_template.get_id_list_by_genre[ShopArgs.GiftActPackage] or {}) do
-		if (arg_71_1 == nil or ShopConst.GetShopConfig(iter_71_5).akashi_pick > 0 == arg_71_1) and not table.contains(var_71_1, iter_71_5) then
-			table.insert(var_71_0, (Goods.Create({
-				shop_id = iter_71_5
+	for iter_72_4, iter_72_5 in ipairs(pg.shop_template.get_id_list_by_genre[ShopArgs.GiftActPackage] or {}) do
+		if (arg_72_1 == nil or ShopConst.GetShopConfig(iter_72_5).akashi_pick > 0 == arg_72_1) and not table.contains(var_72_1, iter_72_5) then
+			table.insert(var_72_0, (Goods.Create({
+				shop_id = iter_72_5
 			}, Goods.TYPE_GIFT_PACKAGE_ACT)))
 		end
 	end
 
-	local var_71_5 = {}
-	local var_71_6 = {}
+	local var_72_5 = {}
+	local var_72_6 = {}
 
-	for iter_71_6, iter_71_7 in ipairs(var_71_0) do
-		if iter_71_7:isChargeType() then
-			iter_71_7:updateBuyCount((ChargeConst.getBuyCount(self.chargeList, iter_71_7.id)))
+	for iter_72_6, iter_72_7 in ipairs(var_72_0) do
+		if iter_72_7:isChargeType() then
+			iter_72_7:updateBuyCount((ChargeConst.getBuyCount(self.chargeList, iter_72_7.id)))
 
-			if iter_71_7:canPurchase() and iter_71_7:inTime() then
-				table.insert(var_71_5, iter_71_7)
+			if iter_72_7:canPurchase() and iter_72_7:inTime() then
+				table.insert(var_72_5, iter_72_7)
 			end
-		elseif not iter_71_7:isLevelLimit(var_71_2.level, true) then
-			iter_71_7:updateBuyCount((ChargeConst.getBuyCount(self.normalList, iter_71_7.id)))
+		elseif not iter_72_7:isLevelLimit(var_72_2.level, true) then
+			iter_72_7:updateBuyCount((ChargeConst.getBuyCount(self.normalList, iter_72_7.id)))
 
-			local var_71_7 = iter_71_7:getConfig("group") or 0
-			local var_71_8 = false
+			local var_72_7 = iter_72_7:getConfig("group") or 0
+			local var_72_8 = false
 
-			if var_71_7 > 0 then
-				local var_71_9 = iter_71_7:getConfig("group_limit")
-				local var_71_10 = ChargeConst.getGroupLimit(self.normalGroupList, var_71_7)
+			if var_72_7 > 0 then
+				local var_72_9 = iter_72_7:getConfig("group_limit")
+				local var_72_10 = ChargeConst.getGroupLimit(self.normalGroupList, var_72_7)
 
-				iter_71_7:updateGroupCount(var_71_10)
+				iter_72_7:updateGroupCount(var_72_10)
 
-				var_71_8 = var_71_9 > 0 and var_71_9 <= var_71_10
-			end
-
-			local var_71_11, var_71_12 = pg.TimeMgr.GetInstance():inTime(iter_71_7:getConfig("time"))
-
-			if iter_71_7.id == 69999 then
-				warning(PrintTable(iter_71_7:getConfig("time")), iter_71_7.__cname)
-				warning(var_71_11, var_71_12, iter_71_7:canPurchase(), var_71_8)
+				var_72_8 = var_72_9 > 0 and var_72_9 <= var_72_10
 			end
 
-			if var_71_12 then
-				table.insert(var_71_6, iter_71_7)
+			local var_72_11, var_72_12 = pg.TimeMgr.GetInstance():inTime(iter_72_7:getConfig("time"))
+
+			if iter_72_7.id == 69999 then
+				warning(PrintTable(iter_72_7:getConfig("time")), iter_72_7.__cname)
+				warning(var_72_11, var_72_12, iter_72_7:canPurchase(), var_72_8)
 			end
 
-			if var_71_11 and iter_71_7:canPurchase() and not var_71_8 then
-				table.insert(var_71_5, iter_71_7)
+			if var_72_12 then
+				table.insert(var_72_6, iter_72_7)
+			end
+
+			if var_72_11 and iter_72_7:canPurchase() and not var_72_8 then
+				table.insert(var_72_5, iter_72_7)
 			end
 		end
 	end
 
-	return var_71_5, var_71_6
+	return var_72_5, var_72_6
 end
 
-function ShopsProxy:IsVaildBattlePass(arg_72_1)
-	if not arg_72_1:isPassItem() then
+function ShopsProxy:IsVaildBattlePass(arg_73_1)
+	if not arg_73_1:isPassItem() then
 		return true
 	end
 
-	local var_72_0 = arg_72_1:getConfig("sub_display")[1]
-	local var_72_1 = getProxy(ActivityProxy):RawGetActivityById(var_72_0)
+	local var_73_0 = arg_73_1:getConfig("sub_display")[1]
+	local var_73_1 = getProxy(ActivityProxy):RawGetActivityById(var_73_0)
 
-	if var_72_1 and not var_72_1:isEnd() then
+	if var_73_1 and not var_73_1:isEnd() then
 		return true
 	end
 
-	local var_72_2, var_72_3 = PrevPeriodCrusingActivity.StaticExistPrevPeriodCrusingActivity()
+	local var_73_2, var_73_3 = PrevPeriodCrusingActivity.StaticExistPrevPeriodCrusingActivity()
 
-	if var_72_2 and var_72_0 == var_72_3 then
+	if var_73_2 and var_73_0 == var_73_3 then
 		return true
 	end
 
 	return false
 end
 
-function ShopsProxy:filterLimitTypeGoods(arg_73_1, arg_73_2)
-	return switch(arg_73_1:getConfig("limit_type"), {
+function ShopsProxy:filterLimitTypeGoods(arg_74_1, arg_74_2)
+	return switch(arg_74_1:getConfig("limit_type"), {
 		[3] = function()
-			if arg_73_1:getConfig("limit_arg") ~= 0 or arg_73_1:isLevelLimit(arg_73_2.level, true) then
+			if arg_74_1:getConfig("limit_arg") ~= 0 or arg_74_1:isLevelLimit(arg_74_2.level, true) then
 				return false
 			end
 
-			local var_74_0
+			local var_75_0
 
-			for iter_74_0, iter_74_1 in ipairs(arg_73_1:getSameLimitGroupTecGoods()) do
-				local var_74_1
+			for iter_75_0, iter_75_1 in ipairs(arg_74_1:getSameLimitGroupTecGoods()) do
+				local var_75_1
 
-				if iter_74_1:getConfig("limit_arg") == 1 then
-					var_74_1 = iter_74_1
-				elseif iter_74_1:getConfig("limit_arg") == 2 then
-					var_74_0 = iter_74_1
-				elseif iter_74_1:getConfig("limit_arg") == 3 then
+				if iter_75_1:getConfig("limit_arg") == 1 then
+					var_75_1 = iter_75_1
+				elseif iter_75_1:getConfig("limit_arg") == 2 then
+					var_75_0 = iter_75_1
+				elseif iter_75_1:getConfig("limit_arg") == 3 then
 					-- block empty
 				end
 			end
 
 			if ChargeConst.getBuyCount(self.chargeList, (nil).id) > 0 then
 				return false
-			elseif ChargeConst.getBuyCount(self.chargeList, var_74_0.id) > 0 and ChargeConst.getBuyCount(self.chargeList, (nil).id) > 0 then
+			elseif ChargeConst.getBuyCount(self.chargeList, var_75_0.id) > 0 and ChargeConst.getBuyCount(self.chargeList, (nil).id) > 0 then
 				return false
 			else
 				return true
 			end
 		end,
 		[5] = function()
-			if arg_73_1:getConfig("limit_arg") ~= 0 or arg_73_1:isLevelLimit(arg_73_2.level, true) then
+			if arg_74_1:getConfig("limit_arg") ~= 0 or arg_74_1:isLevelLimit(arg_74_2.level, true) then
 				return false
 			end
 
-			for iter_75_0, iter_75_1 in ipairs(arg_73_1:getSameLimitGroupTecGoods()) do
-				if iter_75_1:getConfig("limit_arg") ~= 0 and ChargeConst.getBuyCount(self.chargeList, iter_75_1.id) > 0 then
+			for iter_76_0, iter_76_1 in ipairs(arg_74_1:getSameLimitGroupTecGoods()) do
+				if iter_76_1:getConfig("limit_arg") ~= 0 and ChargeConst.getBuyCount(self.chargeList, iter_76_1.id) > 0 then
 					return false
 				end
 			end
@@ -703,11 +714,11 @@ function ShopsProxy:filterLimitTypeGoods(arg_73_1, arg_73_2)
 	end)
 end
 
-function ShopsProxy:CanPurchasedByCharge(arg_77_1)
-	for iter_77_0, iter_77_1 in ipairs(pg.pay_data_display.get_id_list_by_extra_service[Goods.NON_MAIL] or {}) do
-		for iter_77_2, iter_77_3 in ipairs((type(pg.pay_data_display[iter_77_1].extra_service_item) == "string" or nil) and {}) do
-			if iter_77_3[1] == DROP_TYPE_SKIN and iter_77_3[2] == arg_77_1 then
-				return true, iter_77_1
+function ShopsProxy:CanPurchasedByCharge(arg_78_1)
+	for iter_78_0, iter_78_1 in ipairs(pg.pay_data_display.get_id_list_by_extra_service[Goods.NON_MAIL] or {}) do
+		for iter_78_2, iter_78_3 in ipairs((type(pg.pay_data_display[iter_78_1].extra_service_item) == "string" or nil) and {}) do
+			if iter_78_3[1] == DROP_TYPE_SKIN and iter_78_3[2] == arg_78_1 then
+				return true, iter_78_1
 			end
 		end
 	end
@@ -715,12 +726,12 @@ function ShopsProxy:CanPurchasedByCharge(arg_77_1)
 	return false
 end
 
-function ShopsProxy:IsSkinTypeCharge(arg_78_1)
-	assert(pg.pay_data_display[arg_78_1], "pay_data_display" .. arg_78_1)
+function ShopsProxy:IsSkinTypeCharge(arg_79_1)
+	assert(pg.pay_data_display[arg_79_1], "pay_data_display" .. arg_79_1)
 
-	for iter_78_0, iter_78_1 in ipairs((type(pg.pay_data_display[arg_78_1].extra_service_item) == "string" or nil) and {}) do
-		if iter_78_1[1] == DROP_TYPE_SKIN then
-			return true, iter_78_1[2]
+	for iter_79_0, iter_79_1 in ipairs((type(pg.pay_data_display[arg_79_1].extra_service_item) == "string" or nil) and {}) do
+		if iter_79_1[1] == DROP_TYPE_SKIN then
+			return true, iter_79_1[2]
 		end
 	end
 

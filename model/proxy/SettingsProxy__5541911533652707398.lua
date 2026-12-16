@@ -183,32 +183,39 @@ function SettingsProxy:getCurrentSecretaryIndex()
 end
 
 function SettingsProxy:rotateCurrentSecretaryIndex()
-	local var_24_0 = PlayerPrefs.GetInt("currentSecretaryIndex", 1) + 1
+	local function var_24_0()
+		local var_26_0 = getProxy(PlayerProxy):getRawData():ExistCgChar()
 
-	if PlayerVitaeShipsPage.GetAllUnlockSlotCnt() < var_24_0 or var_24_0 == PlayerVitaeShipsPage.EDUCATE_CHAR_SLOT_ID and not (function()
+		if var_26_0 then
+			var_26_0 = getProxy(SettingsProxy):GetFlagCgShipDisplayMode() ~= FlAG_SHIP_DISPLAY_NO_CG
+		end
+
+		return var_26_0
+	end
+
+	local var_24_1 = PlayerPrefs.GetInt("currentSecretaryIndex", 1)
+	local var_24_2, var_24_3 = PlayerVitaeShipsPage.GetSlotMaxCnt()
+
+	self:setCurrentSecretaryIndex((var_24_3 + ((function()
 		local var_25_0 = getProxy(PlayerProxy):getRawData():ExistEducateChar()
 
 		if var_25_0 then
-			var_25_0 = getProxy(SettingsProxy):GetFlagShipDisplayMode() ~= FlAG_SHIP_DISPLAY_ONLY_SHIP
+			var_25_0 = getProxy(SettingsProxy):GetFlagShipDisplayMode() ~= FlAG_SHIP_DISPLAY_NO_EDUCATECHAR
 		end
 
 		return var_25_0
-	end)() then
-		var_24_0 = 1
-	end
-
-	self:setCurrentSecretaryIndex(var_24_0)
+	end)() and 1 or 0) + (var_24_0() and 1 or 0) < var_24_1 + 1 or nil) and 1)
 	pg.m02:sendNotification(GAME.ROTATE_PAINTING_INDEX)
 end
 
-function SettingsProxy:setCurrentSecretaryIndex(arg_26_1)
-	PlayerPrefs.SetInt("currentSecretaryIndex", arg_26_1)
+function SettingsProxy:setCurrentSecretaryIndex(arg_27_1)
+	PlayerPrefs.SetInt("currentSecretaryIndex", arg_27_1)
 	PlayerPrefs.Save()
 end
 
-function SettingsProxy:SetFlagShip(arg_27_1)
-	if self:GetSetFlagShip() ~= arg_27_1 then
-		SettingsConst.SetOtherSettingsActivate("setFlagShip", arg_27_1)
+function SettingsProxy:SetFlagShip(arg_28_1)
+	if self:GetSetFlagShip() ~= arg_28_1 then
+		SettingsConst.SetOtherSettingsActivate("setFlagShip", arg_28_1)
 	end
 end
 
@@ -216,9 +223,9 @@ function SettingsProxy:GetSetFlagShip()
 	return SettingsConst.GetOtherSettingsActivate("setFlagShip")
 end
 
-function SettingsProxy:SetFlagShipForSkinAtlas(arg_29_1)
-	if self:GetSetFlagShipForSkinAtlas() ~= arg_29_1 then
-		SettingsConst.SetOtherSettingsActivate("setFlagShipforskinatlas", arg_29_1)
+function SettingsProxy:SetFlagShipForSkinAtlas(arg_30_1)
+	if self:GetSetFlagShipForSkinAtlas() ~= arg_30_1 then
+		SettingsConst.SetOtherSettingsActivate("setFlagShipforskinatlas", arg_30_1)
 	end
 end
 
@@ -226,9 +233,9 @@ function SettingsProxy:GetSetFlagShipForSkinAtlas()
 	return SettingsConst.GetOtherSettingsActivate("setFlagShipforskinatlas")
 end
 
-function SettingsProxy:SetFlagRandom(arg_31_1)
-	if self:GetFlagRandom() ~= arg_31_1 then
-		SettingsConst.SetOtherSettingsActivate("setFlagRandom", arg_31_1)
+function SettingsProxy:SetFlagRandom(arg_32_1)
+	if self:GetFlagRandom() ~= arg_32_1 then
+		SettingsConst.SetOtherSettingsActivate("setFlagRandom", arg_32_1)
 	end
 end
 
@@ -259,8 +266,8 @@ function SettingsProxy:SetUserAgreement()
 	end
 end
 
-function SettingsProxy:setEquipSceneIndex(arg_36_1)
-	self._equipSceneIndex = arg_36_1
+function SettingsProxy:setEquipSceneIndex(arg_37_1)
+	self._equipSceneIndex = arg_37_1
 end
 
 function SettingsProxy:getEquipSceneIndex()
@@ -271,8 +278,8 @@ function SettingsProxy:resetEquipSceneIndex()
 	self._equipSceneIndex = StoreHouseConst.WARP_TO_MATERIAL
 end
 
-function SettingsProxy:setActivityLayerIndex(arg_39_1)
-	self._activityLayerIndex = arg_39_1
+function SettingsProxy:setActivityLayerIndex(arg_40_1)
+	self._activityLayerIndex = arg_40_1
 end
 
 function SettingsProxy:getActivityLayerIndex()
@@ -284,19 +291,19 @@ function SettingsProxy:resetActivityLayerIndex()
 end
 
 function SettingsProxy:setBackyardRemind()
-	local var_42_0 = tostring(GetZeroTime())
+	local var_43_0 = tostring(GetZeroTime())
 
-	if PlayerPrefs.GetString("backyardRemind", "") ~= var_42_0 then
-		PlayerPrefs.SetString("backyardRemind", var_42_0)
+	if PlayerPrefs.GetString("backyardRemind", "") ~= var_43_0 then
+		PlayerPrefs.SetString("backyardRemind", var_43_0)
 		PlayerPrefs.Save()
 	end
 end
 
 function SettingsProxy:getBackyardRemind()
-	local var_43_0 = PlayerPrefs.GetString("backyardRemind", "")
+	local var_44_0 = PlayerPrefs.GetString("backyardRemind", "")
 
-	if noEmptyStr(var_43_0) then
-		return tonumber(var_43_0)
+	if noEmptyStr(var_44_0) then
+		return tonumber(var_44_0)
 	else
 		return 0
 	end
@@ -306,9 +313,9 @@ function SettingsProxy:getMaxLevelHelp()
 	return SettingsConst.GetOtherSettingsActivate("maxLevelHelp")
 end
 
-function SettingsProxy:setMaxLevelHelp(arg_45_1)
-	if self:getMaxLevelHelp() ~= arg_45_1 then
-		SettingsConst.SetOtherSettingsActivate("maxLevelHelp", arg_45_1)
+function SettingsProxy:setMaxLevelHelp(arg_46_1)
+	if self:getMaxLevelHelp() ~= arg_46_1 then
+		SettingsConst.SetOtherSettingsActivate("maxLevelHelp", arg_46_1)
 	end
 end
 
@@ -320,24 +327,24 @@ function SettingsProxy:getStopBuildSpeedupRemind()
 	return self.isStopBuildSpeedupReamind
 end
 
-function SettingsProxy:checkReadHelp(arg_48_1)
+function SettingsProxy:checkReadHelp(arg_49_1)
 	if not getProxy(PlayerProxy):getData() then
 		return true
 	end
 
-	if arg_48_1 == "help_backyard" then
+	if arg_49_1 == "help_backyard" then
 		return true
 	elseif pg.SeriesGuideMgr.GetInstance():isEnd() then
-		local var_48_0 = PlayerPrefs.GetInt(arg_48_1, 0)
+		local var_49_0 = PlayerPrefs.GetInt(arg_49_1, 0)
 
-		return PlayerPrefs.GetInt(arg_48_1, 0) > 0
+		return PlayerPrefs.GetInt(arg_49_1, 0) > 0
 	end
 
 	return true
 end
 
-function SettingsProxy:recordReadHelp(arg_49_1)
-	PlayerPrefs.SetInt(arg_49_1, 1)
+function SettingsProxy:recordReadHelp(arg_50_1)
+	PlayerPrefs.SetInt(arg_50_1, 1)
 	PlayerPrefs.Save()
 end
 
@@ -364,8 +371,8 @@ function SettingsProxy:IsShowStickInCombat()
 	return PlayerPrefs.GetInt("combat_ui_always_show_stick", 0) > 0
 end
 
-function SettingsProxy:SetShowStickInCombat(arg_53_1)
-	PlayerPrefs.SetInt("combat_ui_always_show_stick", arg_53_1 and 1 or 0)
+function SettingsProxy:SetShowStickInCombat(arg_54_1)
+	PlayerPrefs.SetInt("combat_ui_always_show_stick", arg_54_1 and 1 or 0)
 	PlayerPrefs.Save()
 end
 
@@ -373,22 +380,22 @@ function SettingsProxy:isTipAutoBattle()
 	return pg.TimeMgr.GetInstance():GetServerTime() > PlayerPrefs.GetInt("AutoBattleTip", 0)
 end
 
-function SettingsProxy:setActBossExchangeTicketTip(arg_55_1)
-	if self.nextTipActBossExchangeTicket == arg_55_1 then
+function SettingsProxy:setActBossExchangeTicketTip(arg_56_1)
+	if self.nextTipActBossExchangeTicket == arg_56_1 then
 		return
 	end
 
-	self.nextTipActBossExchangeTicket = arg_55_1
+	self.nextTipActBossExchangeTicket = arg_56_1
 
-	local var_55_0 = GetZeroTime()
+	local var_56_0 = GetZeroTime()
 
-	if var_55_0 > self._nextTipActBossTime then
-		self._nextTipActBossTime = var_55_0
+	if var_56_0 > self._nextTipActBossTime then
+		self._nextTipActBossTime = var_56_0
 
-		PlayerPrefs.SetInt("ActBossTipLastTime", var_55_0)
+		PlayerPrefs.SetInt("ActBossTipLastTime", var_56_0)
 	end
 
-	PlayerPrefs.SetInt("ActBossTip", arg_55_1)
+	PlayerPrefs.SetInt("ActBossTip", arg_56_1)
 	PlayerPrefs.Save()
 end
 
@@ -400,11 +407,11 @@ function SettingsProxy:isTipActBossExchangeTicket()
 	return self.nextTipActBossExchangeTicket
 end
 
-function SettingsProxy:SetScreenRatio(arg_57_1)
-	if self._screenRatio ~= arg_57_1 then
-		self._screenRatio = arg_57_1
+function SettingsProxy:SetScreenRatio(arg_58_1)
+	if self._screenRatio ~= arg_58_1 then
+		self._screenRatio = arg_58_1
 
-		PlayerPrefs.SetFloat("SetScreenRatio", arg_57_1)
+		PlayerPrefs.SetFloat("SetScreenRatio", arg_58_1)
 		PlayerPrefs.Save()
 	end
 end
@@ -441,10 +448,10 @@ function SettingsProxy:MarkEventActHelpFlag()
 	end
 end
 
-function SettingsProxy:SetStorySpeed(arg_64_1)
-	self.storySpeed = arg_64_1
+function SettingsProxy:SetStorySpeed(arg_65_1)
+	self.storySpeed = arg_65_1
 
-	PlayerPrefs.SetInt("story_speed_flag" .. (getProxy(PlayerProxy) and getProxy(PlayerProxy):getRawData().id or 1), arg_64_1)
+	PlayerPrefs.SetInt("story_speed_flag" .. (getProxy(PlayerProxy) and getProxy(PlayerProxy):getRawData().id or 1), arg_65_1)
 	PlayerPrefs.Save()
 end
 
@@ -458,9 +465,9 @@ function SettingsProxy:GetStoryAutoPlayFlag()
 	return PlayerPrefs.GetInt("story_autoplay_flag", 0) > 0
 end
 
-function SettingsProxy:SetStoryAutoPlayFlag(arg_67_1)
-	if self:GetStoryAutoPlayFlag() ~= arg_67_1 then
-		PlayerPrefs.SetInt("story_autoplay_flag", arg_67_1)
+function SettingsProxy:SetStoryAutoPlayFlag(arg_68_1)
+	if self:GetStoryAutoPlayFlag() ~= arg_68_1 then
+		PlayerPrefs.SetInt("story_autoplay_flag", arg_68_1)
 		PlayerPrefs.Save()
 	end
 end
@@ -469,17 +476,17 @@ function SettingsProxy:GetPaintingDownloadPrefs()
 	return PlayerPrefs.GetInt("Painting_Download_Prefs", 0)
 end
 
-function SettingsProxy:SetPaintingDownloadPrefs(arg_69_1)
-	PlayerPrefs.SetInt("Painting_Download_Prefs", arg_69_1)
+function SettingsProxy:SetPaintingDownloadPrefs(arg_70_1)
+	PlayerPrefs.SetInt("Painting_Download_Prefs", arg_70_1)
 end
 
 function SettingsProxy:ShouldShipMainSceneWord()
 	return SettingsConst.GetOtherSettingsActivate("main_scene_word_toggle")
 end
 
-function SettingsProxy:SaveMainSceneWordFlag(arg_71_1)
-	if self:ShouldShipMainSceneWord() ~= arg_71_1 then
-		SettingsConst.SetOtherSettingsActivate("main_scene_word_toggle", arg_71_1)
+function SettingsProxy:SaveMainSceneWordFlag(arg_72_1)
+	if self:ShouldShipMainSceneWord() ~= arg_72_1 then
+		SettingsConst.SetOtherSettingsActivate("main_scene_word_toggle", arg_72_1)
 	end
 end
 
@@ -516,60 +523,60 @@ function SettingsProxy:SetNextTipTimeLimitSkinShop()
 	end
 end
 
-function SettingsProxy:WorldBossProgressTipFlag(arg_77_1)
-	if self.WorldBossProgressTipValue ~= arg_77_1 then
-		self.WorldBossProgressTipValue = arg_77_1
+function SettingsProxy:WorldBossProgressTipFlag(arg_78_1)
+	if self.WorldBossProgressTipValue ~= arg_78_1 then
+		self.WorldBossProgressTipValue = arg_78_1
 
-		PlayerPrefs.SetString("_WorldBossProgressTipFlag_", arg_77_1)
+		PlayerPrefs.SetString("_WorldBossProgressTipFlag_", arg_78_1)
 		PlayerPrefs.Save()
 	end
 end
 
 function SettingsProxy:GetWorldBossProgressTipFlag()
 	if not self.WorldBossProgressTipValue then
-		local var_78_0 = PlayerPrefs.GetString("_WorldBossProgressTipFlag_", pg.gameset.joint_boss_ticket.description[1] .. "&" .. pg.gameset.joint_boss_ticket.description[1] + pg.gameset.joint_boss_ticket.description[2])
+		local var_79_0 = PlayerPrefs.GetString("_WorldBossProgressTipFlag_", pg.gameset.joint_boss_ticket.description[1] .. "&" .. pg.gameset.joint_boss_ticket.description[1] + pg.gameset.joint_boss_ticket.description[2])
 
-		self.WorldBossProgressTipValue = var_78_0
+		self.WorldBossProgressTipValue = var_79_0
 
-		return var_78_0
+		return var_79_0
 	else
 		return self.WorldBossProgressTipValue
 	end
 end
 
 function SettingsProxy:GetWorldBossProgressTipTable()
-	local var_79_0 = self:GetWorldBossProgressTipFlag()
+	local var_80_0 = self:GetWorldBossProgressTipFlag()
 
-	if not var_79_0 or var_79_0 == "" then
+	if not var_80_0 or var_80_0 == "" then
 		return {}
 	end
 
-	return string.split(var_79_0, "&")
+	return string.split(var_80_0, "&")
 end
 
 function SettingsProxy:GetChatFlag()
 	if not self.chatFlag then
-		local var_80_0 = {
+		local var_81_0 = {
 			ChatConst.ChannelWorld,
 			ChatConst.ChannelPublic,
 			ChatConst.ChannelFriend
 		}
 
 		if getProxy(GuildProxy):getRawData() then
-			table.insert(var_80_0, ChatConst.ChannelGuild)
+			table.insert(var_81_0, ChatConst.ChannelGuild)
 		end
 
-		self.chatFlag = PlayerPrefs.GetInt("chat__setting", IndexConst.Flags2Bits(var_80_0))
+		self.chatFlag = PlayerPrefs.GetInt("chat__setting", IndexConst.Flags2Bits(var_81_0))
 	end
 
 	return self.chatFlag
 end
 
-function SettingsProxy:SetChatFlag(arg_81_1)
-	if self.chatFlag ~= arg_81_1 then
-		self.chatFlag = arg_81_1
+function SettingsProxy:SetChatFlag(arg_82_1)
+	if self.chatFlag ~= arg_82_1 then
+		self.chatFlag = arg_82_1
 
-		PlayerPrefs.SetInt("chat__setting", arg_81_1)
+		PlayerPrefs.SetInt("chat__setting", arg_82_1)
 		PlayerPrefs.Save()
 	end
 end
@@ -584,27 +591,27 @@ function SettingsProxy.SetActivityMapSPTip()
 end
 
 function SettingsProxy:IsTipNewTheme()
-	local var_84_0 = pg.backyard_theme_template.all[#pg.backyard_theme_template.all]
-	local var_84_1 = pg.furniture_shop_template[pg.backyard_theme_template[var_84_0].ids[1]]
-	local var_84_2
+	local var_85_0 = pg.backyard_theme_template.all[#pg.backyard_theme_template.all]
+	local var_85_1 = pg.furniture_shop_template[pg.backyard_theme_template[var_85_0].ids[1]]
+	local var_85_2
 
-	if pg.furniture_shop_template[pg.backyard_theme_template[var_84_0].ids[1]] then
-		::label_84_0::
+	if pg.furniture_shop_template[pg.backyard_theme_template[var_85_0].ids[1]] then
+		::label_85_0::
 
-		if var_84_1.new == 1 then
-			var_84_2 = pg.TimeMgr.GetInstance():inTime(var_84_1.time)
+		if var_85_1.new == 1 then
+			var_85_2 = pg.TimeMgr.GetInstance():inTime(var_85_1.time)
 
-			if var_84_2 then
-				var_84_2 = PlayerPrefs.GetInt(getProxy(PlayerProxy):getRawData().id .. "IsTipNewTheme" .. var_84_0, 0) == 0
+			if var_85_2 then
+				var_85_2 = PlayerPrefs.GetInt(getProxy(PlayerProxy):getRawData().id .. "IsTipNewTheme" .. var_85_0, 0) == 0
 			end
 		else
-			var_84_2 = false
+			var_85_2 = false
 		end
 	else
-		var_84_2 = true
+		var_85_2 = true
 	end
 
-	self.lastThemeId = var_84_2 and var_84_0 or nil
+	self.lastThemeId = var_85_2 and var_85_0 or nil
 
 	return self.lastThemeId ~= nil
 end
@@ -620,11 +627,11 @@ function SettingsProxy:GetNewGemFurnitureLocalCache()
 	if not self.cacheGemFuruitures then
 		self.cacheGemFuruitures = {}
 
-		local var_86_0 = PlayerPrefs.GetString(getProxy(PlayerProxy):getRawData().id .. "IsTipNewGenFurniture")
+		local var_87_0 = PlayerPrefs.GetString(getProxy(PlayerProxy):getRawData().id .. "IsTipNewGenFurniture")
 
-		if var_86_0 ~= "" then
-			for iter_86_0, iter_86_1 in ipairs((string.split(var_86_0, "#"))) do
-				self.cacheGemFuruitures[tonumber(iter_86_1)] = true
+		if var_87_0 ~= "" then
+			for iter_87_0, iter_87_1 in ipairs((string.split(var_87_0, "#"))) do
+				self.cacheGemFuruitures[tonumber(iter_87_1)] = true
 			end
 		end
 	end
@@ -633,20 +640,20 @@ function SettingsProxy:GetNewGemFurnitureLocalCache()
 end
 
 function SettingsProxy:IsTipNewGemFurniture()
-	local var_87_0 = self:GetNewGemFurnitureLocalCache()
-	local var_87_1 = getProxy(DormProxy):GetTag7Furnitures()
+	local var_88_0 = self:GetNewGemFurnitureLocalCache()
+	local var_88_1 = getProxy(DormProxy):GetTag7Furnitures()
 
-	self.newGemFurniture = _.any(var_87_1, function(arg_88_0)
-		return pg.furniture_shop_template[arg_88_0].new == 1 and not var_87_0[arg_88_0]
-	end) and var_87_1 or nil
+	self.newGemFurniture = _.any(var_88_1, function(arg_89_0)
+		return pg.furniture_shop_template[arg_89_0].new == 1 and not var_88_0[arg_89_0]
+	end) and var_88_1 or nil
 
 	return self.newGemFurniture ~= nil
 end
 
 function SettingsProxy:UpdateNewGemFurnitureValue()
 	if self.newGemFurniture then
-		for iter_89_0, iter_89_1 in pairs(self.newGemFurniture) do
-			self.cacheGemFuruitures[iter_89_1] = true
+		for iter_90_0, iter_90_1 in pairs(self.newGemFurniture) do
+			self.cacheGemFuruitures[iter_90_1] = true
 		end
 
 		PlayerPrefs.SetString(getProxy(PlayerProxy):getRawData().id .. "IsTipNewGenFurniture", (table.concat(self.newGemFurniture, "#")))
@@ -659,49 +666,49 @@ function SettingsProxy:GetRandomFlagShipList()
 		return self.randomFlagShipList
 	end
 
-	local var_90_0 = PlayerPrefs.GetString("RandomFlagShipList" .. getProxy(PlayerProxy):getRawData().id, "")
+	local var_91_0 = PlayerPrefs.GetString("RandomFlagShipList" .. getProxy(PlayerProxy):getRawData().id, "")
 
-	self.randomFlagShipList = var_90_0 == "" and {} or string.split(var_90_0, "#")
+	self.randomFlagShipList = var_91_0 == "" and {} or string.split(var_91_0, "#")
 
 	return self.randomFlagShipList
 end
 
-function SettingsProxy:IsRandomFlagShip(arg_91_1)
+function SettingsProxy:IsRandomFlagShip(arg_92_1)
 	if not self.randomFlagShipMap then
 		self.randomFlagShipMap = {}
 
-		for iter_91_0, iter_91_1 in ipairs(self:GetRandomFlagShipList()) do
-			self.randomFlagShipMap[iter_91_1] = true
+		for iter_92_0, iter_92_1 in ipairs(self:GetRandomFlagShipList()) do
+			self.randomFlagShipMap[iter_92_1] = true
 		end
 	end
 
-	return self.randomFlagShipMap[arg_91_1] == true
+	return self.randomFlagShipMap[arg_92_1] == true
 end
 
 function SettingsProxy:IsOpenRandomFlagShip()
-	local var_92_0 = self:GetRandomFlagShipList()
-	local var_92_1 = getProxy(BayProxy)
+	local var_93_0 = self:GetRandomFlagShipList()
+	local var_93_1 = getProxy(BayProxy)
 
-	return #var_92_0 > 0 and _.any(var_92_0, function(arg_93_0)
-		local var_93_0, var_93_1 = ShipPhantom.UnpackMark(arg_93_0)
+	return #var_93_0 > 0 and _.any(var_93_0, function(arg_94_0)
+		local var_94_0, var_94_1 = ShipPhantom.UnpackMark(arg_94_0)
 
-		return var_92_1:RawGetShipById(var_93_0) ~= nil
+		return var_93_1:RawGetShipById(var_94_0) ~= nil
 	end)
 end
 
-function SettingsProxy:UpdateRandomFlagShipList(arg_94_1)
+function SettingsProxy:UpdateRandomFlagShipList(arg_95_1)
 	self.randomFlagShipMap = nil
-	self.randomFlagShipList = arg_94_1
+	self.randomFlagShipList = arg_95_1
 
-	for iter_94_0, iter_94_1 in ipairs(arg_94_1) do
-		local var_94_0 = getProxy(BayProxy):GetShipPhantom(iter_94_1)
+	for iter_95_0, iter_95_1 in ipairs(arg_95_1) do
+		local var_95_0 = getProxy(BayProxy):GetShipPhantom(iter_95_1)
 
-		if var_94_0 and var_94_0.phantomId > 0 then
-			pg.GameTrackerMgr.GetInstance():Record(GameTrackerBuilder.BuildPhantom(var_94_0:getSkinId()))
+		if var_95_0 and var_95_0.phantomId > 0 then
+			pg.GameTrackerMgr.GetInstance():Record(GameTrackerBuilder.BuildPhantom(var_95_0:getSkinId()))
 		end
 	end
 
-	PlayerPrefs.SetString("RandomFlagShipList" .. getProxy(PlayerProxy):getRawData().id, (table.concat(arg_94_1, "#")))
+	PlayerPrefs.SetString("RandomFlagShipList" .. getProxy(PlayerProxy):getRawData().id, (table.concat(arg_95_1, "#")))
 	PlayerPrefs.Save()
 end
 
@@ -715,14 +722,14 @@ function SettingsProxy:GetPrevRandomFlagShipTime()
 	return self.prevRandomFlagShipTime
 end
 
-function SettingsProxy:SetPrevRandomFlagShipTime(arg_96_1)
-	if self.prevRandomFlagShipTime == arg_96_1 then
+function SettingsProxy:SetPrevRandomFlagShipTime(arg_97_1)
+	if self.prevRandomFlagShipTime == arg_97_1 then
 		return
 	end
 
-	self.prevRandomFlagShipTime = arg_96_1
+	self.prevRandomFlagShipTime = arg_97_1
 
-	PlayerPrefs.SetInt("RandomFlagShipTime" .. getProxy(PlayerProxy):getRawData().id, arg_96_1)
+	PlayerPrefs.SetInt("RandomFlagShipTime" .. getProxy(PlayerProxy):getRawData().id, arg_97_1)
 	PlayerPrefs.Save()
 end
 
@@ -732,17 +739,48 @@ function SettingsProxy:GetFlagShipDisplayMode()
 	return self.flagShipDisplayMode
 end
 
-function SettingsProxy:SetFlagShipDisplayMode(arg_98_1)
-	if self.flagShipDisplayMode ~= arg_98_1 then
-		self.flagShipDisplayMode = arg_98_1
+function SettingsProxy:SetFlagShipDisplayMode(arg_99_1)
+	if self.flagShipDisplayMode ~= arg_99_1 then
+		self.flagShipDisplayMode = arg_99_1
 
-		PlayerPrefs.SetInt("flag-ship-display-mode" .. getProxy(PlayerProxy):getRawData().id, arg_98_1)
+		PlayerPrefs.SetInt("flag-ship-display-mode" .. getProxy(PlayerProxy):getRawData().id, arg_99_1)
 		PlayerPrefs.Save()
+
+		if arg_99_1 == FlAG_SHIP_DISPLAY_ONLY_EDUCATECHAR then
+			self:SetFlagCgShipDisplayMode(FlAG_SHIP_DISPLAY_NO_CG)
+		end
+
+		if arg_99_1 == FlAG_SHIP_DISPLAY_ALL and self:GetFlagCgShipDisplayMode() == FlAG_SHIP_DISPLAY_ONLY_CG then
+			self:SetFlagCgShipDisplayMode(FlAG_SHIP_DISPLAY_ALL_CG)
+		end
 	end
 end
 
-function SettingsProxy:RecordContinuousOperationAutoSubStatus(arg_99_1)
-	if arg_99_1 then
+function SettingsProxy:SetFlagCgShipDisplayMode(arg_100_1)
+	if self.flagCgShipDisplayMode ~= arg_100_1 then
+		self.flagCgShipDisplayMode = arg_100_1
+
+		PlayerPrefs.SetInt("flag-cg-ship-display-mode" .. getProxy(PlayerProxy):getRawData().id, arg_100_1)
+		PlayerPrefs.Save()
+
+		if arg_100_1 == FlAG_SHIP_DISPLAY_ONLY_CG then
+			self:SetFlagShipDisplayMode(FlAG_SHIP_DISPLAY_NO_EDUCATECHAR)
+		end
+
+		if arg_100_1 == FlAG_SHIP_DISPLAY_ALL_CG and self:GetFlagShipDisplayMode() == FlAG_SHIP_DISPLAY_ONLY_EDUCATECHAR then
+			self:SetFlagShipDisplayMode(FlAG_SHIP_DISPLAY_ALL)
+		end
+	end
+end
+
+function SettingsProxy:GetFlagCgShipDisplayMode()
+	self.flagCgShipDisplayMode = self.flagCgShipDisplayMode or PlayerPrefs.GetInt("flag-cg-ship-display-mode" .. getProxy(PlayerProxy):getRawData().id, FlAG_SHIP_DISPLAY_ALL_CG)
+
+	return self.flagCgShipDisplayMode
+end
+
+function SettingsProxy:RecordContinuousOperationAutoSubStatus(arg_102_1)
+	if arg_102_1 then
 		return
 	end
 
@@ -751,9 +789,9 @@ function SettingsProxy:RecordContinuousOperationAutoSubStatus(arg_99_1)
 end
 
 function SettingsProxy:ResetContinuousOperationAutoSub()
-	local var_100_0 = getProxy(PlayerProxy):getRawData().id
+	local var_103_0 = getProxy(PlayerProxy):getRawData().id
 
-	if PlayerPrefs.GetInt("AutoBotCOFlag" .. var_100_0, 0) == 0 then
+	if PlayerPrefs.GetInt("AutoBotCOFlag" .. var_103_0, 0) == 0 then
 		return
 	end
 
@@ -761,7 +799,7 @@ function SettingsProxy:ResetContinuousOperationAutoSub()
 		isActiveSub = true,
 		system = SYSTEM_ACT_BOSS
 	})
-	PlayerPrefs.SetInt("AutoBotCOFlag" .. var_100_0, 0)
+	PlayerPrefs.SetInt("AutoBotCOFlag" .. var_103_0, 0)
 	PlayerPrefs.Save()
 end
 
@@ -780,70 +818,70 @@ function SettingsProxy:IsDisplayCommanderCatCustomName()
 	return self.customFlag
 end
 
-function SettingsProxy:SetDisplayCommanderCatCustomName(arg_104_1)
-	if arg_104_1 == self.customFlag then
+function SettingsProxy:SetDisplayCommanderCatCustomName(arg_107_1)
+	if arg_107_1 == self.customFlag then
 		return
 	end
 
-	self.customFlag = arg_104_1
+	self.customFlag = arg_107_1
 
 	PlayerPrefs.SetInt("DisplayCommanderCatCustomName" .. getProxy(PlayerProxy):getRawData().id, self.customFlag and 0 or 1)
 	PlayerPrefs.Save()
 end
 
 function SettingsProxy:GetCommanderQuicklyToolRarityConfig()
-	self.quicklyToolRarityConfig = self.quicklyToolRarityConfig or _.map(string.split(PlayerPrefs.GetString("CommanderQuicklyToolRarityConfig" .. getProxy(PlayerProxy):getRawData().id, "1#1#1"), "#"), function(arg_106_0)
-		return tonumber(arg_106_0) == 1
+	self.quicklyToolRarityConfig = self.quicklyToolRarityConfig or _.map(string.split(PlayerPrefs.GetString("CommanderQuicklyToolRarityConfig" .. getProxy(PlayerProxy):getRawData().id, "1#1#1"), "#"), function(arg_109_0)
+		return tonumber(arg_109_0) == 1
 	end)
 
 	return self.quicklyToolRarityConfig
 end
 
-function SettingsProxy:SaveCommanderQuicklyToolRarityConfig(arg_107_1)
-	local var_107_0 = false
+function SettingsProxy:SaveCommanderQuicklyToolRarityConfig(arg_110_1)
+	local var_110_0 = false
 
-	for iter_107_0, iter_107_1 in ipairs(self.quicklyToolRarityConfig) do
-		if arg_107_1[iter_107_0] ~= iter_107_1 then
-			var_107_0 = true
+	for iter_110_0, iter_110_1 in ipairs(self.quicklyToolRarityConfig) do
+		if arg_110_1[iter_110_0] ~= iter_110_1 then
+			var_110_0 = true
 
 			break
 		end
 	end
 
-	if var_107_0 then
-		self.quicklyToolRarityConfig = arg_107_1
+	if var_110_0 then
+		self.quicklyToolRarityConfig = arg_110_1
 
-		PlayerPrefs.SetString("CommanderQuicklyToolRarityConfig" .. getProxy(PlayerProxy):getRawData().id, (table.concat(_.map(self.quicklyToolRarityConfig, function(arg_108_0)
-			return arg_108_0 and "1" or "0"
+		PlayerPrefs.SetString("CommanderQuicklyToolRarityConfig" .. getProxy(PlayerProxy):getRawData().id, (table.concat(_.map(self.quicklyToolRarityConfig, function(arg_111_0)
+			return arg_111_0 and "1" or "0"
 		end), "#")))
 		PlayerPrefs.Save()
 	end
 end
 
 function SettingsProxy:GetCommanderLockFlagRarityConfig()
-	self.lockFlagRarityConfig = self.lockFlagRarityConfig or _.map(string.split(PlayerPrefs.GetString("CommanderLockFlagRarityConfig_" .. getProxy(PlayerProxy):getRawData().id, "1#0#0"), "#"), function(arg_110_0)
-		return tonumber(arg_110_0) == 1
+	self.lockFlagRarityConfig = self.lockFlagRarityConfig or _.map(string.split(PlayerPrefs.GetString("CommanderLockFlagRarityConfig_" .. getProxy(PlayerProxy):getRawData().id, "1#0#0"), "#"), function(arg_113_0)
+		return tonumber(arg_113_0) == 1
 	end)
 
 	return self.lockFlagRarityConfig
 end
 
-function SettingsProxy:SaveCommanderLockFlagRarityConfig(arg_111_1)
-	local var_111_0 = false
+function SettingsProxy:SaveCommanderLockFlagRarityConfig(arg_114_1)
+	local var_114_0 = false
 
-	for iter_111_0, iter_111_1 in ipairs(self.lockFlagRarityConfig) do
-		if arg_111_1[iter_111_0] ~= iter_111_1 then
-			var_111_0 = true
+	for iter_114_0, iter_114_1 in ipairs(self.lockFlagRarityConfig) do
+		if arg_114_1[iter_114_0] ~= iter_114_1 then
+			var_114_0 = true
 
 			break
 		end
 	end
 
-	if var_111_0 then
-		self.lockFlagRarityConfig = arg_111_1
+	if var_114_0 then
+		self.lockFlagRarityConfig = arg_114_1
 
-		PlayerPrefs.SetString("CommanderLockFlagRarityConfig_" .. getProxy(PlayerProxy):getRawData().id, (table.concat(_.map(self.lockFlagRarityConfig, function(arg_112_0)
-			return arg_112_0 and "1" or "0"
+		PlayerPrefs.SetString("CommanderLockFlagRarityConfig_" .. getProxy(PlayerProxy):getRawData().id, (table.concat(_.map(self.lockFlagRarityConfig, function(arg_115_0)
+			return arg_115_0 and "1" or "0"
 		end), "#")))
 		PlayerPrefs.Save()
 	end
@@ -851,78 +889,78 @@ end
 
 function SettingsProxy:GetCommanderLockFlagTalentConfig()
 	if not self.lockFlagTalentConfig then
-		local var_113_0 = PlayerPrefs.GetString("CommanderLockFlagTalentConfig" .. getProxy(PlayerProxy):getRawData().id, "")
-		local var_113_1 = {}
+		local var_116_0 = PlayerPrefs.GetString("CommanderLockFlagTalentConfig" .. getProxy(PlayerProxy):getRawData().id, "")
+		local var_116_1 = {}
 
-		if var_113_0 == "" then
-			for iter_113_0, iter_113_1 in ipairs(CommanderCatUtil.GetAllTalentNames()) do
-				var_113_1[iter_113_1.id] = true
+		if var_116_0 == "" then
+			for iter_116_0, iter_116_1 in ipairs(CommanderCatUtil.GetAllTalentNames()) do
+				var_116_1[iter_116_1.id] = true
 			end
 		else
-			for iter_113_2, iter_113_3 in ipairs(string.split(var_113_0, "#")) do
-				local var_113_2 = string.split(iter_113_3, "*")
+			for iter_116_2, iter_116_3 in ipairs(string.split(var_116_0, "#")) do
+				local var_116_2 = string.split(iter_116_3, "*")
 
-				if #var_113_2 == 2 then
-					var_113_1[tonumber(var_113_2[1])] = tonumber(var_113_2[2]) == 1
+				if #var_116_2 == 2 then
+					var_116_1[tonumber(var_116_2[1])] = tonumber(var_116_2[2]) == 1
 				end
 			end
 		end
 
-		self.lockFlagTalentConfig = var_113_1
+		self.lockFlagTalentConfig = var_116_1
 	end
 
 	return self.lockFlagTalentConfig
 end
 
-function SettingsProxy:SaveCommanderLockFlagTalentConfig(arg_114_1)
-	self.lockFlagTalentConfig = arg_114_1
+function SettingsProxy:SaveCommanderLockFlagTalentConfig(arg_117_1)
+	self.lockFlagTalentConfig = arg_117_1
 
-	local var_114_0 = {}
+	local var_117_0 = {}
 
-	for iter_114_0, iter_114_1 in pairs(arg_114_1) do
-		table.insert(var_114_0, iter_114_0 .. "*" .. (iter_114_1 and "1" or "0"))
+	for iter_117_0, iter_117_1 in pairs(arg_117_1) do
+		table.insert(var_117_0, iter_117_0 .. "*" .. (iter_117_1 and "1" or "0"))
 	end
 
-	PlayerPrefs.SetString("CommanderLockFlagTalentConfig" .. getProxy(PlayerProxy):getRawData().id, (table.concat(var_114_0, "#")))
+	PlayerPrefs.SetString("CommanderLockFlagTalentConfig" .. getProxy(PlayerProxy):getRawData().id, (table.concat(var_117_0, "#")))
 	PlayerPrefs.Save()
 end
 
-function SettingsProxy:GetMainPaintingVariantFlag(arg_115_1)
+function SettingsProxy:GetMainPaintingVariantFlag(arg_118_1)
 	self.mainPaintingVariantFlag = self.mainPaintingVariantFlag or {}
-	self.mainPaintingVariantFlag[arg_115_1] = self.mainPaintingVariantFlag[arg_115_1] or PlayerPrefs.GetInt(arg_115_1 .. "_mainMeshImagePainting_ex_" .. getProxy(PlayerProxy):getRawData().id, 0)
+	self.mainPaintingVariantFlag[arg_118_1] = self.mainPaintingVariantFlag[arg_118_1] or PlayerPrefs.GetInt(arg_118_1 .. "_mainMeshImagePainting_ex_" .. getProxy(PlayerProxy):getRawData().id, 0)
 
-	return self.mainPaintingVariantFlag[arg_115_1]
+	return self.mainPaintingVariantFlag[arg_118_1]
 end
 
-function SettingsProxy:SwitchMainPaintingVariantFlag(arg_116_1)
-	local var_116_0 = 1 - self:GetMainPaintingVariantFlag(arg_116_1)
+function SettingsProxy:SwitchMainPaintingVariantFlag(arg_119_1)
+	local var_119_0 = 1 - self:GetMainPaintingVariantFlag(arg_119_1)
 
-	self.mainPaintingVariantFlag[arg_116_1] = var_116_0
+	self.mainPaintingVariantFlag[arg_119_1] = var_119_0
 
-	PlayerPrefs.SetInt(arg_116_1 .. "_mainMeshImagePainting_ex_" .. getProxy(PlayerProxy):getRawData().id, var_116_0)
+	PlayerPrefs.SetInt(arg_119_1 .. "_mainMeshImagePainting_ex_" .. getProxy(PlayerProxy):getRawData().id, var_119_0)
 	PlayerPrefs.Save()
 end
 
-function SettingsProxy:IsTipDay(arg_117_1, arg_117_2, arg_117_3)
-	return PlayerPrefs.GetInt(getProxy(PlayerProxy):getRawData().id .. "educate_char_" .. arg_117_1 .. arg_117_2 .. arg_117_3, 0) == 1
+function SettingsProxy:IsTipDay(arg_120_1, arg_120_2, arg_120_3)
+	return PlayerPrefs.GetInt(getProxy(PlayerProxy):getRawData().id .. "educate_char_" .. arg_120_1 .. arg_120_2 .. arg_120_3, 0) == 1
 end
 
-function SettingsProxy:RecordTipDay(arg_118_1, arg_118_2, arg_118_3)
-	PlayerPrefs.SetInt(getProxy(PlayerProxy):getRawData().id .. "educate_char_" .. arg_118_1 .. arg_118_2 .. arg_118_3, 1)
+function SettingsProxy:RecordTipDay(arg_121_1, arg_121_2, arg_121_3)
+	PlayerPrefs.SetInt(getProxy(PlayerProxy):getRawData().id .. "educate_char_" .. arg_121_1 .. arg_121_2 .. arg_121_3, 1)
 	PlayerPrefs.Save()
 end
 
-function SettingsProxy:UpdateEducateCharTip(arg_119_1)
-	local var_119_0 = getProxy(PlayerProxy):getRawData().id
-	local var_119_1 = {}
+function SettingsProxy:UpdateEducateCharTip(arg_122_1)
+	local var_122_0 = getProxy(PlayerProxy):getRawData().id
+	local var_122_1 = {}
 
-	for iter_119_0, iter_119_1 in ipairs(arg_119_1 or {}) do
-		var_119_1[iter_119_1] = true
+	for iter_122_0, iter_122_1 in ipairs(arg_122_1 or {}) do
+		var_122_1[iter_122_1] = true
 	end
 
-	for iter_119_2, iter_119_3 in ipairs(NewEducateHelper.GetAllUnlockSecretaryIds() or {}) do
-		if var_119_1[iter_119_3] ~= true then
-			PlayerPrefs.SetInt(var_119_0 .. "educate_char_tip" .. iter_119_3, 1)
+	for iter_122_2, iter_122_3 in ipairs(NewEducateHelper.GetAllUnlockSecretaryIds() or {}) do
+		if var_122_1[iter_122_3] ~= true then
+			PlayerPrefs.SetInt(var_122_0 .. "educate_char_tip" .. iter_122_3, 1)
 			PlayerPrefs.Save()
 		end
 	end
@@ -931,7 +969,7 @@ function SettingsProxy:UpdateEducateCharTip(arg_119_1)
 end
 
 function SettingsProxy:RefillEducateCharTipList()
-	local var_120_0 = getProxy(PlayerProxy):getRawData().id
+	local var_123_0 = getProxy(PlayerProxy):getRawData().id
 
 	self.educateCharTipList = {}
 
@@ -939,9 +977,9 @@ function SettingsProxy:RefillEducateCharTipList()
 		return
 	end
 
-	for iter_120_0, iter_120_1 in ipairs(NewEducateHelper.GetAllUnlockSecretaryIds() or {}) do
-		if PlayerPrefs.GetInt(var_120_0 .. "educate_char_tip" .. iter_120_1, 0) == 1 then
-			table.insert(self.educateCharTipList, iter_120_1)
+	for iter_123_0, iter_123_1 in ipairs(NewEducateHelper.GetAllUnlockSecretaryIds() or {}) do
+		if PlayerPrefs.GetInt(var_123_0 .. "educate_char_tip" .. iter_123_1, 0) == 1 then
+			table.insert(self.educateCharTipList, iter_123_1)
 		end
 	end
 end
@@ -955,37 +993,37 @@ function SettingsProxy:ShouldEducateCharTip()
 		self:RefillEducateCharTipList()
 	end
 
-	return _.any(self.educateCharTipList, function(arg_122_0)
-		return NewEducateHelper.IsUnlockDefaultShip(arg_122_0)
+	return _.any(self.educateCharTipList, function(arg_125_0)
+		return NewEducateHelper.IsUnlockDefaultShip(arg_125_0)
 	end)
 end
 
-function SettingsProxy:_ShouldEducateCharTip(arg_123_1)
+function SettingsProxy:_ShouldEducateCharTip(arg_126_1)
 	if not self.educateCharTipList or #self.educateCharTipList == 0 then
 		self:RefillEducateCharTipList()
 	end
 
-	if table.contains(self.educateCharTipList, arg_123_1) and NewEducateHelper.IsUnlockDefaultShip(arg_123_1) then
+	if table.contains(self.educateCharTipList, arg_126_1) and NewEducateHelper.IsUnlockDefaultShip(arg_126_1) then
 		return true
 	end
 
 	return false
 end
 
-function SettingsProxy:ClearEducateCharTip(arg_124_1)
-	if not self:_ShouldEducateCharTip(arg_124_1) then
+function SettingsProxy:ClearEducateCharTip(arg_127_1)
+	if not self:_ShouldEducateCharTip(arg_127_1) then
 		return false
 	end
 
-	table.removebyvalue(self.educateCharTipList, arg_124_1)
+	table.removebyvalue(self.educateCharTipList, arg_127_1)
 
-	if PlayerPrefs.HasKey(getProxy(PlayerProxy):getRawData().id .. "educate_char_tip" .. arg_124_1) then
-		PlayerPrefs.DeleteKey(getProxy(PlayerProxy):getRawData().id .. "educate_char_tip" .. arg_124_1)
+	if PlayerPrefs.HasKey(getProxy(PlayerProxy):getRawData().id .. "educate_char_tip" .. arg_127_1) then
+		PlayerPrefs.DeleteKey(getProxy(PlayerProxy):getRawData().id .. "educate_char_tip" .. arg_127_1)
 		PlayerPrefs.Save()
 	end
 
 	pg.m02:sendNotification(GAME.CLEAR_EDUCATE_TIP, {
-		id = arg_124_1
+		id = arg_127_1
 	})
 
 	return true
@@ -1018,14 +1056,57 @@ end
 local var_0_1 = "ISLAND_REST_EVENT"
 
 function SettingsProxy:ShouldTipIslandRestEvet()
-	local var_128_0 = getProxy(PlayerProxy)
+	local var_131_0 = getProxy(PlayerProxy)
 
-	return PlayerPrefs.GetInt(var_0_1 .. var_128_0:getRawData().id, 0) < pg.TimeMgr.GetInstance().GetServerTime(var_128_0)
+	return PlayerPrefs.GetInt(var_0_1 .. var_131_0:getRawData().id, 0) < pg.TimeMgr.GetInstance().GetServerTime(var_131_0)
 end
 
 function SettingsProxy:RecordIslandRestEvet()
 	PlayerPrefs.SetInt(var_0_1 .. getProxy(PlayerProxy):getRawData().id, (GetZeroTime()))
 	PlayerPrefs.Save()
+end
+
+local var_0_2 = "NPC_FLAG_SHIP_EVENT"
+
+function SettingsProxy:SetNpcFlagShipRecord(arg_133_1)
+	local var_133_0 = _.map(_.select(arg_133_1, function(arg_134_0)
+		local var_134_0 = getProxy(BayProxy):RawGetShipById(arg_134_0)
+
+		return var_134_0 and var_134_0:isActivityNpc()
+	end), function(arg_135_0)
+		return arg_135_0 .. "@" .. getProxy(BayProxy):RawGetShipById(arg_135_0).configId
+	end)
+	local var_133_1 = ""
+
+	if #var_133_0 > 0 then
+		var_133_1 = table.concat(var_133_0, "#")
+	end
+
+	local var_133_2 = getProxy(PlayerProxy):getRawData().id
+
+	PlayerPrefs.SetString(var_0_2 .. var_133_2, var_133_1)
+	PlayerPrefs.SetInt("_" .. var_0_2 .. var_133_2, #arg_133_1)
+	PlayerPrefs.Save()
+end
+
+function SettingsProxy:GetNpcFlagShipRecord()
+	local var_136_0 = getProxy(PlayerProxy):getRawData().id
+	local var_136_1 = {}
+
+	for iter_136_0, iter_136_1 in ipairs((string.split(PlayerPrefs.GetString(var_0_2 .. var_136_0, ""), "#"))) do
+		if iter_136_1 and iter_136_1 ~= "" then
+			local var_136_2 = string.split(iter_136_1, "@")
+
+			if #var_136_2 == 2 and tonumber(var_136_2[1]) and tonumber(var_136_2[2]) then
+				table.insert(var_136_1, {
+					tonumber(var_136_2[1]),
+					tonumber(var_136_2[2])
+				})
+			end
+		end
+	end
+
+	return var_136_1, (PlayerPrefs.GetInt("_" .. var_0_2 .. var_136_0, 0))
 end
 
 function SettingsProxy:Reset()

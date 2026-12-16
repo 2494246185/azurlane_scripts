@@ -24,5 +24,17 @@ function BattleSkillInstantCoolDown:DoDataEffectWithoutTarget(arg_3_1)
 end
 
 function BattleSkillInstantCoolDown:_GetWeapon(arg_4_1)
-	return (self._weaponType == "AirAssist" or nil) and arg_4_1:GetAirAssistQueue():GetQueueHead()
+	local var_4_0
+
+	if self._weaponType == "AirAssist" then
+		local var_4_1 = arg_4_1:GetAirAssistQueue()
+
+		var_4_0 = var_4_1 and var_4_1:GetQueueHead()
+	elseif self._weaponType == "ChargeWeapon" then
+		local var_4_2 = arg_4_1:GetChargeQueue()
+
+		var_4_0 = var_4_2 and var_4_2:GetQueueHead()
+	end
+
+	return var_4_0
 end

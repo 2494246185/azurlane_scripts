@@ -100,6 +100,25 @@ function ChargeSuccessCommand:execute(arg_1_1)
 		})
 	end
 
+	local var_1_12 = var_1_1:GetCgSkinList()
+
+	if #var_1_12 > 0 then
+		local var_1_13 = getProxy(PlayerProxy):getRawData()
+		local var_1_14 = {}
+
+		for iter_1_2 = 1, #var_1_12 do
+			if not table.contains(var_1_13.cgList, var_1_12[iter_1_2]) then
+				table.insert(var_1_14, var_1_12[iter_1_2])
+				table.insert(var_1_13.cgList, var_1_12[iter_1_2])
+			end
+		end
+
+		if var_1_14 and #var_1_14 > 0 then
+			self:sendNotification(GAME.CG_SKIN_CHARGE_DONE, var_1_14)
+			getProxy(PlayerProxy):updatePlayer(var_1_13)
+		end
+	end
+
 	pg.TipsMgr.GetInstance():ShowTips(i18n("charge_success"))
 end
 

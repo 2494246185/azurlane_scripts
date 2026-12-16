@@ -48,12 +48,15 @@ function ys.Battle.BattleGravitationBulletFactory:onBulletHitFunc(arg_3_1, arg_3
 					end
 
 					local var_4_1 = var_3_7.force or 0.1
-					local var_4_2 = pg.Tool.FilterY(var_3_6 - var_4_0:GetPosition())
 
-					if var_4_1 > var_4_2.magnitude then
-						var_4_0:SetUncontrollableSpeed(var_4_2, 0.001, 1e-06)
-					else
-						var_4_0:SetUncontrollableSpeed(var_4_2, var_4_1, 1e-07)
+					if var_4_1 ~= 0 then
+						local var_4_2 = pg.Tool.FilterY(var_3_6 - var_4_0:GetPosition())
+
+						if var_4_1 > var_4_2.magnitude then
+							var_4_0:SetUncontrollableSpeed(var_4_2, 0.001, 1e-06)
+						else
+							var_4_0:SetUncontrollableSpeed(var_4_2, var_4_1, 1e-07)
+						end
 					end
 				end
 			end

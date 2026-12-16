@@ -47,19 +47,24 @@ end
 function CowboyTownMediator:listNotificationInterests()
 	return {
 		ActivityProxy.ACTIVITY_UPDATED,
-		GAME.SUBMIT_ACTIVITY_TASK_DONE
+		GAME.SUBMIT_ACTIVITY_TASK_DONE,
+		ActivityPageSyncCommand.PAGE_ADD,
+		ActivityPageSyncCommand.PAGE_REMOVE
 	}
 end
 
 function CowboyTownMediator:handleNotification(arg_9_1)
 	local var_9_0 = arg_9_1:getName()
+	local var_9_1 = arg_9_1:getBody()
 
 	if var_9_0 == ActivityProxy.ACTIVITY_UPDATED then
-		if arg_9_1:getBody():getConfig("type") == ActivityConst.ACTIVITY_TYPE_TownSkinStory then
+		if var_9_1:getConfig("type") == ActivityConst.ACTIVITY_TYPE_TownSkinStory then
 			self.viewComponent:UpdateStoryView()
 		end
 	elseif var_9_0 == GAME.SUBMIT_ACTIVITY_TASK_DONE then
 		self.viewComponent:UpdateTaskTips()
+	elseif (var_9_0 == ActivityPageSyncCommand.PAGE_ADD or var_9_0 == ActivityPageSyncCommand.PAGE_REMOVE) and table.contains(var_9_1, CowboyTownBackHillScene.STORY_ACT_ID) then
+		self.viewComponent:UpdateStoryView()
 	end
 end
 

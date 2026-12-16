@@ -1130640,7 +1130640,7 @@ end)()
 		hit_fx = "None",
 		range = 100,
 		effect_type = 1,
-		pierce_count = 0,
+		pierce_count = 50,
 		ammo_type = 5,
 		id = 3275055,
 		random_damage_rate = 0,

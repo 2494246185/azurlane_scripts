@@ -420,7 +420,6 @@ function MainMeshImagePainting:GetOffset()
 end
 
 function MainMeshImagePainting:OnResume()
-	checkCullResume(self._paintingGO)
 	self:Breath()
 	self:emit(NewMainScene.PAINTING_LOAD_COMPLETE)
 end

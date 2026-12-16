@@ -737,6 +737,9 @@ function PrepControllerCommand:execute(arg_1_1)
 	self.facade:registerCommand(GAME.ACT_REMASTER_ACTIVE, ActiveActReamsterCommand)
 	self.facade:registerCommand(GAME.JUMP_TO_SCENE, JumpToSceneCommand)
 	self.facade:registerCommand(GAME.RECORD_ACTIVITY_PERMANENT_PROGRESS, RecordActivityPermanentProgressCommand)
+	self.facade:registerCommand(GAME.FORCE_RETURN_HOME, ForceReturnHomeCommand)
+	self.facade:registerCommand(GAME.ACTIVITY_PAGE_SYNC, ActivityPageSyncCommand)
+	self.facade:registerCommand(GAME.CHANGE_CG_PAINTING, ChangeCgPaintingCommand)
 end
 
 return PrepControllerCommand

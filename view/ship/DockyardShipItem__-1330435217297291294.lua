@@ -137,7 +137,7 @@ function DockyardShipItem:flush()
 		end
 
 		flushShipCard(self.tr, self.shipVO)
-		setActive(self.npc, (self.shipVO:isActivityNpc()))
+		UpdateNpcTag(self.npc, self.shipVO)
 
 		if self.lock then
 			self.lock.gameObject:SetActive(self.shipVO:GetLockState() == Ship.LOCK_STATE_LOCK)

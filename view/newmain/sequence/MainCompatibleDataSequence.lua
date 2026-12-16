@@ -21,7 +21,7 @@ function MainCompatibleDataSequence:CheckSpecialDayForEducateChar(arg_4_1)
 	local var_4_0, var_4_1, var_4_2 = ChineseCalendar.GetCurrYearMonthDay((pg.TimeMgr.GetInstance():GetServerTime()))
 	local var_4_3 = getProxy(SettingsProxy)
 
-	if getProxy(PlayerProxy):getRawData():ExistEducateChar() and var_4_3:GetFlagShipDisplayMode() ~= FlAG_SHIP_DISPLAY_ONLY_SHIP and not var_4_3:IsTipDay(var_4_0, var_4_1, var_4_2) and ChineseCalendar.AnySpecialDay(var_4_0, var_4_1, var_4_2) then
+	if getProxy(PlayerProxy):getRawData():ExistEducateChar() and var_4_3:GetFlagShipDisplayMode() ~= FlAG_SHIP_DISPLAY_NO_EDUCATECHAR and not var_4_3:IsTipDay(var_4_0, var_4_1, var_4_2) and ChineseCalendar.AnySpecialDay(var_4_0, var_4_1, var_4_2) then
 		local var_4_4, var_4_5 = PlayerVitaeShipsPage.GetSlotMaxCnt()
 
 		if var_4_5 + 1 and var_4_5 + 1 > 0 then

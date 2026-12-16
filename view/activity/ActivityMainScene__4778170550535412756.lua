@@ -354,7 +354,7 @@ function ActivityMainScene.createEntranceData()
 					for iter_34_0, iter_34_1 in ipairs(var_33_1.act_ids) do
 						local var_34_0 = getProxy(ActivityProxy):getActivityById(iter_34_1)
 
-						if var_34_0 and not var_34_0:isEnd() then
+						if var_34_0 and not var_34_0:isHide() then
 							return true
 						end
 					end

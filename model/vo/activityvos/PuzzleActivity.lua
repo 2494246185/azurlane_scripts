@@ -19,4 +19,12 @@ function PuzzleActivity:GetPicturePuzzleIds()
 	return var_1_0
 end
 
+function PuzzleActivity:readyToAchieve()
+	if self:getConfig("config_id") == PuzzleActivity.CONFIG_ID_TYPE.EASTER_EGG then
+		return self.data1 == 0 and #self.data2_list >= #pg.activity_event_picturepuzzle[self.id].pickup_picturepuzzle
+	end
+
+	return PuzzleActivity.super.readyToAchieve(self)
+end
+
 return PuzzleActivity

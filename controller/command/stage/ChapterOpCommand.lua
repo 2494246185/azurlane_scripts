@@ -46,6 +46,16 @@ function ChapterOpCommand:execute(arg_1_1)
 
 			return true
 		end
+
+		if var_1_0.type == ChapterConst.OpStrategy and var_1_0.arg1 then
+			if pg.strategy_data_template[var_1_0.arg1] and pg.strategy_data_template[var_1_0.arg1].type == ChapterConst.StgTypeSpecialForm then
+				if not (var_2_3:getFleetById(var_1_0.id) or var_2_3.fleet):canActivateSpecialForm(pg.strategy_data_template[var_1_0.arg1].id) then
+					pg.TipsMgr.GetInstance():ShowTips(i18n("chapter_tip_change_special_ban"))
+
+					return true
+				end
+			end
+		end
 	end)() then
 		return
 	end

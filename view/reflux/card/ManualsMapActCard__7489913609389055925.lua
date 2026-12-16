@@ -89,7 +89,7 @@ function ManualsMapActCard:Update(arg_8_1)
 			onButton(self, arg_9_2, function()
 				existCall(self.onAwardClick(var_9_0))
 			end, SFX_PANEL)
-			setActive(arg_9_2:Find("Mask"), RefluxSummaryView.ExistDrop(var_8_0[arg_9_1 + 1]))
+			setActive(arg_9_2:Find("Mask"), RefluxSummaryView.IsDropGot(var_8_0[arg_9_1 + 1]))
 		end
 	end)
 end

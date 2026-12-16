@@ -57,10 +57,6 @@ function MainRandomFlagShipSequence:ShouldRandom()
 end
 
 local function var_0_2(arg_5_0, arg_5_1)
-	if arg_5_1:isActivityNpc() then
-		return false
-	end
-
 	if arg_5_0 == SettingsRandomFlagShipAndSkinPanel.SHIP_FREQUENTLYUSED then
 		return arg_5_1.phantomId == 0 and arg_5_1:GetPreferenceTag() ~= 0
 	elseif arg_5_0 == SettingsRandomFlagShipAndSkinPanel.SHIP_LOCKED then
@@ -90,9 +86,9 @@ local function var_0_3(arg_6_0, arg_6_1)
 		var_6_2 = var_6_1:getRandomFlagShipPhantomMarks()
 	end
 
-	local var_6_6
 	local var_6_5
 	local var_6_3
+	local var_6_6
 	local var_6_4
 
 	do

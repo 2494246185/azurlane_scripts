@@ -158,6 +158,9 @@ function temp()
 						this = true
 					}
 				}
+			},
+			尔 = {
+				this = true
 			}
 		},
 		莉 = {
@@ -400,6 +403,17 @@ function temp()
 							排 = {
 								） = {
 									this = true
+								}
+							}
+						}
+					},
+					· = {
+						M = {
+							E = {
+								T = {
+									A = {
+										this = true
+									}
 								}
 							}
 						}

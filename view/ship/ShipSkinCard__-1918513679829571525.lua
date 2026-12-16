@@ -24,6 +24,7 @@ function ShipSkinCard:Ctor(arg_2_1)
 	self.timelimitTag = findTF(self.tr, "bg/timelimit")
 	self.timelimitTimeTxt = findTF(self.tr, "bg/timelimit_time")
 	self.shareFlag = findTF(self.tr, "bg/share")
+	self.npcFlag = findTF(self.tr, "bg/npc")
 	self.changeSkinTF = findTF(self.tr, "bg/change_skin")
 	self.changeSkinToggle = ChangeSkinToggle.New(findTF(self.changeSkinTF, "ToggleUI"))
 
@@ -176,6 +177,8 @@ function ShipSkinCard:updateData(arg_7_1, arg_7_2, arg_7_3)
 			self.skinTimer.func()
 		end
 	end
+
+	UpdateNpcTag(self.npcFlag, self.ship)
 end
 
 function ShipSkinCard:updateSelected(arg_12_1)

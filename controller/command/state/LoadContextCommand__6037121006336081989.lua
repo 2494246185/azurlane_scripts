@@ -152,7 +152,7 @@ function LoadContextCommand:loadScene(arg_5_1, arg_5_2, arg_5_3, arg_5_4)
 	end), function()
 		existCall(arg_5_4)
 		pg.UIMgr.GetInstance():LoadingOff()
-		self:sendNotification(GAME.LOAD_SCENE_DONE, arg_5_1.scene)
+		self:sendNotification(GAME.LOAD_SCENE_DONE, arg_5_1.scene, arg_5_1)
 	end)
 end
 

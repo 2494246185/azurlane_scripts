@@ -130,6 +130,16 @@ function ShipSkin:bindConfigTable()
 	return pg.ship_skin_template
 end
 
+function ShipSkin:AvailableForNpc()
+	for iter_9_0, iter_9_1 in ipairs((getProxy(BayProxy):findShipsByGroup((self:getConfig("ship_group"))))) do
+		if iter_9_1:isActivityNpc() then
+			return true, iter_9_1
+		end
+	end
+
+	return false
+end
+
 function ShipSkin:isExpireType()
 	return self.endTime > 0
 end
@@ -158,29 +168,29 @@ function ShipSkin:IsDefault()
 	return self:getConfig("skin_type") == ShipSkin.SKIN_TYPE_DEFAULT
 end
 
-function ShipSkin:IsType(arg_16_1)
-	return self:getConfig("shop_type_id") == arg_16_1
+function ShipSkin:IsType(arg_17_1)
+	return self:getConfig("shop_type_id") == arg_17_1
 end
 
-function ShipSkin:IsMatchKey(arg_17_1)
-	if not arg_17_1 or arg_17_1 == "" then
+function ShipSkin:IsMatchKey(arg_18_1)
+	if not arg_18_1 or arg_18_1 == "" then
 		return true
 	end
 
-	arg_17_1 = string.lower(string.gsub(arg_17_1, "%.", "%%."))
-	arg_17_1 = string.lower(string.gsub(arg_17_1, "%-", "%%-"))
+	arg_18_1 = string.lower(string.gsub(arg_18_1, "%.", "%%."))
+	arg_18_1 = string.lower(string.gsub(arg_18_1, "%-", "%%-"))
 
-	return string.find(string.lower(self.shipName), arg_17_1) or string.find(string.lower(self.skinName), arg_17_1)
+	return string.find(string.lower(self.shipName), arg_18_1) or string.find(string.lower(self.skinName), arg_18_1)
 end
 
 function ShipSkin:ToShip()
-	local var_18_0 = ShipGroup.getDefaultShipConfig((self:getConfig("ship_group")))
+	local var_19_0 = ShipGroup.getDefaultShipConfig((self:getConfig("ship_group")))
 
-	if var_18_0 then
+	if var_19_0 then
 		return Ship.New({
 			id = 1,
 			intimacy = 10000,
-			template_id = var_18_0.id,
+			template_id = var_19_0.id,
 			skin_id = self.id
 		})
 	else
@@ -241,9 +251,24 @@ function ShipSkin:IsLive2dPlus()
 end
 
 function ShipSkin:CantUse()
-	local var_28_0 = self:getConfig("ship_group")
+	local var_29_4
+	local var_29_3
+	local var_29_0
+	local var_29_2
 
-	return not getProxy(BayProxy):_ExistGroupShip(var_28_0, self:IsTransSkin(), (self:IsProposeSkin())) or getProxy(CollectionProxy).shipGroups[var_28_0] == nil
+	if self:AvailableForNpc() then
+		do return false end
+
+		var_29_0 = self:IsProposeSkin()
+
+		local var_29_1 = self:getConfig("ship_group")
+
+		var_29_2 = getProxy(BayProxy)
+		var_29_3 = var_29_1
+		var_29_4 = getProxy(CollectionProxy).shipGroups[var_29_1] == nil
+	end
+
+	return not var_29_2:_ExistGroupShip(var_29_3, self:IsTransSkin(), var_29_0) or var_29_4
 end
 
 function ShipSkin:OwnShip()
@@ -251,18 +276,18 @@ function ShipSkin:OwnShip()
 end
 
 function ShipSkin:WithoutUse()
-	local var_30_0 = getProxy(BayProxy):CanUseShareSkinPhantoms(self.id)
+	local var_31_0 = getProxy(BayProxy):CanUseShareSkinPhantoms(self.id)
 
-	return #var_30_0 > 0 and underscore.all(var_30_0, function(arg_31_0)
-		return arg_31_0:getSkinId() ~= self.id and not ShipSkin.IsSameChangeSkinGroup(arg_31_0:getSkinId(), self.id)
+	return #var_31_0 > 0 and underscore.all(var_31_0, function(arg_32_0)
+		return arg_32_0:getSkinId() ~= self.id and not ShipSkin.IsSameChangeSkinGroup(arg_32_0:getSkinId(), self.id)
 	end)
 end
 
 function ShipSkin:NoUse()
-	local var_32_0 = getProxy(BayProxy):CanUseShareSkinPhantoms(self.id)
+	local var_33_0 = getProxy(BayProxy):CanUseShareSkinPhantoms(self.id)
 
-	return #var_32_0 == 0 or #var_32_0 > 0 and underscore.all(var_32_0, function(arg_33_0)
-		return arg_33_0:getSkinId() ~= self.id and not ShipSkin.IsSameChangeSkinGroup(arg_33_0:getSkinId(), self.id)
+	return #var_33_0 == 0 or #var_33_0 > 0 and underscore.all(var_33_0, function(arg_34_0)
+		return arg_34_0:getSkinId() ~= self.id and not ShipSkin.IsSameChangeSkinGroup(arg_34_0:getSkinId(), self.id)
 	end)
 end
 
@@ -307,48 +332,48 @@ function ShipSkin:MatchChangeSkinMain()
 end
 
 function ShipSkin:CanShare()
-	local var_41_0 = getProxy(ShipSkinProxy):hasSkin(self.configId)
+	local var_42_0 = getProxy(ShipSkinProxy):hasSkin(self.configId)
 
-	local function var_41_1()
-		if var_41_0 then
+	local function var_42_1()
+		if var_42_0 then
 			return true
 		end
 
 		return self:InShowTime()
 	end
 
-	local var_41_3 = self:getConfig("skin_type")
+	local var_42_3 = self:getConfig("skin_type")
 
-	return not (var_41_3 == ShipSkin.SKIN_TYPE_DEFAULT or var_41_3 == ShipSkin.SKIN_TYPE_REMAKE or var_41_3 == ShipSkin.SKIN_TYPE_OLD or var_41_3 == ShipSkin.SKIN_TYPE_NOT_HAVE_HIDE and not var_41_0 or var_41_3 == ShipSkin.SKIN_TYPE_SHOW_IN_TIME and not var_41_1())
+	return not (var_42_3 == ShipSkin.SKIN_TYPE_DEFAULT or var_42_3 == ShipSkin.SKIN_TYPE_REMAKE or var_42_3 == ShipSkin.SKIN_TYPE_OLD or var_42_3 == ShipSkin.SKIN_TYPE_NOT_HAVE_HIDE and not var_42_0 or var_42_3 == ShipSkin.SKIN_TYPE_SHOW_IN_TIME and not var_42_1())
 end
 
 function ShipSkin:CanShareInJuus()
-	local var_44_0 = getProxy(ShipSkinProxy):hasSkin(self.configId)
-	local var_44_1 = self:getConfig("skin_type")
+	local var_45_0 = getProxy(ShipSkinProxy):hasSkin(self.configId)
+	local var_45_1 = self:getConfig("skin_type")
 
-	return not (var_44_1 == ShipSkin.SKIN_TYPE_REMAKE or var_44_1 == ShipSkin.SKIN_TYPE_OLD or var_44_1 == ShipSkin.SKIN_TYPE_NOT_HAVE_HIDE and not var_44_0 or var_44_1 == ShipSkin.SKIN_TYPE_SHOW_IN_TIME and not var_44_0)
+	return not (var_45_1 == ShipSkin.SKIN_TYPE_REMAKE or var_45_1 == ShipSkin.SKIN_TYPE_OLD or var_45_1 == ShipSkin.SKIN_TYPE_NOT_HAVE_HIDE and not var_45_0 or var_45_1 == ShipSkin.SKIN_TYPE_SHOW_IN_TIME and not var_45_0)
 end
 
-function ShipSkin:IsShareSkin(arg_45_1)
-	return table.contains(pg.ship_data_group[pg.ship_data_group.get_id_list_by_group_type[self.groupId][1]].share_group_id, pg.ship_skin_template[arg_45_1].ship_group)
+function ShipSkin:IsShareSkin(arg_46_1)
+	return table.contains(pg.ship_data_group[pg.ship_data_group.get_id_list_by_group_type[self.groupId][1]].share_group_id, pg.ship_skin_template[arg_46_1].ship_group)
 end
 
-function ShipSkin:CanUseShareSkinForShip(arg_46_1)
-	local var_46_0 = ShipSkin.IsShareSkin(self, arg_46_1)
-	local var_46_1 = ShipSkin.New({
-		id = arg_46_1
+function ShipSkin:CanUseShareSkinForShip(arg_47_1)
+	local var_47_0 = ShipSkin.IsShareSkin(self, arg_47_1)
+	local var_47_1 = ShipSkin.New({
+		id = arg_47_1
 	})
-	local var_46_2 = false
-	local var_46_3 = var_46_1:CanShare()
-	local var_46_4 = var_46_1:IsProposeSkin()
+	local var_47_2 = false
+	local var_47_3 = var_47_1:CanShare()
+	local var_47_4 = var_47_1:IsProposeSkin()
 
-	if var_46_3 and var_46_4 and self.propose then
-		var_46_2 = true
-	elseif var_46_3 and not var_46_4 then
-		var_46_2 = math.floor(self:getIntimacy() / 100) >= self:GetNoProposeIntimacyMax()
+	if var_47_3 and var_47_4 and self.propose then
+		var_47_2 = true
+	elseif var_47_3 and not var_47_4 then
+		var_47_2 = math.floor(self:getIntimacy() / 100) >= self:GetNoProposeIntimacyMax()
 	end
 
-	return var_46_0 and var_46_2
+	return var_47_0 and var_47_2
 end
 
 function ShipSkin:ExistReward()
@@ -356,82 +381,82 @@ function ShipSkin:ExistReward()
 end
 
 function ShipSkin:GetRewardList()
-	local var_48_0
+	local var_49_0
 
 	if not self:ExistReward() then
 		do return {} end
 
-		var_48_0 = {}
+		var_49_0 = {}
 	end
 
-	for iter_48_0, iter_48_1 in pairs(pg.ship_skin_reward[self.configId].reward) do
-		table.insert(var_48_0, {
-			type = iter_48_1[1],
-			id = iter_48_1[2],
-			count = iter_48_1[3]
+	for iter_49_0, iter_49_1 in pairs(pg.ship_skin_reward[self.configId].reward) do
+		table.insert(var_49_0, {
+			type = iter_49_1[1],
+			id = iter_49_1[2],
+			count = iter_49_1[3]
 		})
 	end
 
-	return var_48_0
+	return var_49_0
 end
 
 function ShipSkin:GetRewardListDesc()
-	local var_49_0 = self:GetRewardList()
+	local var_50_0 = self:GetRewardList()
 
-	if #var_49_0 <= 0 then
+	if #var_50_0 <= 0 then
 		return ""
 	end
 
-	return getDropInfo((_.map(var_49_0, function(arg_50_0)
+	return getDropInfo((_.map(var_50_0, function(arg_51_0)
 		return {
-			arg_50_0.type,
-			arg_50_0.id,
-			arg_50_0.count
+			arg_51_0.type,
+			arg_51_0.id,
+			arg_51_0.count
 		}
 	end)))
 end
 
 function ShipSkin:GetShareGroupIds()
-	local var_51_0 = self:getConfig("ship_group")
-	local var_51_1
+	local var_52_0 = self:getConfig("ship_group")
+	local var_52_1
 
-	if pg.ship_data_group.get_id_list_by_group_type[var_51_0] then
-		var_51_1 = pg.ship_data_group.get_id_list_by_group_type[var_51_0][1] or nil
+	if pg.ship_data_group.get_id_list_by_group_type[var_52_0] then
+		var_52_1 = pg.ship_data_group.get_id_list_by_group_type[var_52_0][1] or nil
 	end
 
-	return var_51_0, underscore.to_array((var_51_1 or nil) and (pg.ship_data_group[var_51_1].share_group_id or {}))
+	return var_52_0, underscore.to_array((var_52_1 or nil) and (pg.ship_data_group[var_52_1].share_group_id or {}))
 end
 
 function ShipSkin:GetAllChangeSkinIds()
-	local var_52_0
+	local var_53_0
 
 	if not ShipSkin.GetChangeSkinMainId(self) then
 		do return {
 			self
 		} end
 
-		var_52_0 = {}
+		var_53_0 = {}
 	end
 
-	var_52_0[1] = ShipSkin.GetChangeSkinMainId(self)
+	var_53_0[1] = ShipSkin.GetChangeSkinMainId(self)
 
-	local var_52_1 = self
+	local var_53_1 = self
 
-	for iter_52_0 = 1, 10 do
-		local var_52_2 = ShipSkin.GetChangeSkinNextId(self)
+	for iter_53_0 = 1, 10 do
+		local var_53_2 = ShipSkin.GetChangeSkinNextId(self)
 
-		if not table.contains(var_52_0, var_52_2) then
-			table.insert(var_52_0, var_52_2)
+		if not table.contains(var_53_0, var_53_2) then
+			table.insert(var_53_0, var_53_2)
 		end
 
-		var_52_1 = var_52_2
+		var_53_1 = var_53_2
 
-		if ShipSkin.GetChangeSkinIndex(var_52_2) == 1 then
-			return var_52_0
+		if ShipSkin.GetChangeSkinIndex(var_53_2) == 1 then
+			return var_53_0
 		end
 	end
 
-	return var_52_0
+	return var_53_0
 end
 
 function ShipSkin:IsChangeSkin()
@@ -463,10 +488,10 @@ function ShipSkin:GetChangeSkinData()
 		return nil
 	end
 
-	local var_55_0 = pg.ship_skin_template[self]
+	local var_56_0 = pg.ship_skin_template[self]
 
-	if pg.ship_skin_template[self] and var_55_0.change_skin and var_55_0.change_skin ~= "" then
-		return var_55_0.change_skin
+	if pg.ship_skin_template[self] and var_56_0.change_skin and var_56_0.change_skin ~= "" then
+		return var_56_0.change_skin
 	end
 
 	return nil
@@ -480,66 +505,66 @@ function ShipSkin:IsLightSkin()
 	return table.contains(pg.ship_skin_template[self].tag, ShipSkin.WITH_LIGHT)
 end
 
-function ShipSkin:IsSameChangeSkinGroup(arg_57_1)
-	if not ShipSkin.IsChangeSkin(self) or not ShipSkin.IsChangeSkin(arg_57_1) then
+function ShipSkin:IsSameChangeSkinGroup(arg_58_1)
+	if not ShipSkin.IsChangeSkin(self) or not ShipSkin.IsChangeSkin(arg_58_1) then
 		return false
 	end
 
-	return ShipSkin.GetChangeSkinGroupId(self) == ShipSkin.GetChangeSkinGroupId(arg_57_1)
+	return ShipSkin.GetChangeSkinGroupId(self) == ShipSkin.GetChangeSkinGroupId(arg_58_1)
 end
 
 function ShipSkin:GetChangeSkinGroupId()
-	local var_58_0 = ShipSkin.GetChangeSkinData(self)
+	local var_59_0 = ShipSkin.GetChangeSkinData(self)
 
-	return (var_58_0 or nil) and (var_58_0.group or nil)
+	return (var_59_0 or nil) and (var_59_0.group or nil)
 end
 
 function ShipSkin:GetChangeSkinNextId()
-	local var_59_0 = ShipSkin.GetChangeSkinData(self)
+	local var_60_0 = ShipSkin.GetChangeSkinData(self)
 
-	return (var_59_0 or nil) and (var_59_0.next or nil)
+	return (var_60_0 or nil) and (var_60_0.next or nil)
 end
 
 function ShipSkin:GetChangeSkinIndex()
-	local var_60_0 = ShipSkin.GetChangeSkinData(self)
+	local var_61_0 = ShipSkin.GetChangeSkinData(self)
 
-	return (var_60_0 or nil) and (var_60_0.index or nil)
+	return (var_61_0 or nil) and (var_61_0.index or nil)
 end
 
 function ShipSkin:GetChangeSkinState()
-	local var_61_0 = ShipSkin.GetChangeSkinData(self)
+	local var_62_0 = ShipSkin.GetChangeSkinData(self)
 
-	return (var_61_0 or nil) and (var_61_0.state or nil)
+	return (var_62_0 or nil) and (var_62_0.state or nil)
 end
 
 function ShipSkin:GetChangeSkinAction()
-	local var_62_0 = ShipSkin.GetChangeSkinData(self)
-
-	return (var_62_0 or nil) and (var_62_0.action or nil)
-end
-
-function ShipSkin:GetChangeSkinCustomDataId(arg_63_1)
 	local var_63_0 = ShipSkin.GetChangeSkinData(self)
 
-	return (var_63_0 or nil) and (var_63_0[arg_63_1] or nil)
+	return (var_63_0 or nil) and (var_63_0.action or nil)
 end
 
-function ShipSkin:GetStoreChangeSkinId(arg_64_1)
-	local var_64_0, var_64_1 = ShipPhantom.UnpackMark(arg_64_1)
-	local var_64_2 = PlayerPrefs.GetInt(ShipSkin.GetStoreChangeSkinPrefsName(self, arg_64_1), 0)
+function ShipSkin:GetChangeSkinCustomDataId(arg_64_1)
+	local var_64_0 = ShipSkin.GetChangeSkinData(self)
 
-	if var_64_2 == 0 then
+	return (var_64_0 or nil) and (var_64_0[arg_64_1] or nil)
+end
+
+function ShipSkin:GetStoreChangeSkinId(arg_65_1)
+	local var_65_0, var_65_1 = ShipPhantom.UnpackMark(arg_65_1)
+	local var_65_2 = PlayerPrefs.GetInt(ShipSkin.GetStoreChangeSkinPrefsName(self, arg_65_1), 0)
+
+	if var_65_2 == 0 then
 		return nil
 	else
-		return var_64_2
+		return var_65_2
 	end
 end
 
-function ShipSkin:SetStoreChangeSkinId(arg_65_1)
-	local var_65_0 = ShipSkin.GetChangeSkinCustomDataId(self, "asmr") == 1
-	local var_65_1, var_65_2 = ShipPhantom.UnpackMark(arg_65_1)
+function ShipSkin:SetStoreChangeSkinId(arg_66_1)
+	local var_66_0 = ShipSkin.GetChangeSkinCustomDataId(self, "asmr") == 1
+	local var_66_1, var_66_2 = ShipPhantom.UnpackMark(arg_66_1)
 
-	PlayerPrefs.SetInt(ShipSkin.GetStoreChangeSkinPrefsName(ShipSkin.GetChangeSkinGroupId(self), arg_65_1), self)
+	PlayerPrefs.SetInt(ShipSkin.GetStoreChangeSkinPrefsName(ShipSkin.GetChangeSkinGroupId(self), arg_66_1), self)
 end
 
 function ShipSkin.GetStoreChangeSkinPrefsName(...)
@@ -548,16 +573,16 @@ function ShipSkin.GetStoreChangeSkinPrefsName(...)
 	}, "_"))
 end
 
-function ShipSkin:GetBgPrint(arg_67_1)
-	local var_67_0 = noEmptyStr(pg.ship_skin_template[self].bg_sp) or noEmptyStr(pg.ship_skin_template[self].bg) or noEmptyStr(pg.ship_skin_template[self].rarity_bg)
+function ShipSkin:GetBgPrint(arg_68_1)
+	local var_68_0 = noEmptyStr(pg.ship_skin_template[self].bg_sp) or noEmptyStr(pg.ship_skin_template[self].bg) or noEmptyStr(pg.ship_skin_template[self].rarity_bg)
 
-	if var_67_0 then
-		var_67_0 = "bg/star_level_bg_" .. var_67_0
-	elseif not arg_67_1 then
-		var_67_0 = "newshipbg/bg_" .. shipRarity2bgPrint(ShipGroup.getDefaultShipConfig(pg.ship_skin_template[self].ship_group).rarity, ShipGroup.IsBluePrintGroup(groupId), ShipGroup.IsMetaGroup(groupId))
+	if var_68_0 then
+		var_68_0 = "bg/star_level_bg_" .. var_68_0
+	elseif not arg_68_1 then
+		var_68_0 = "newshipbg/bg_" .. shipRarity2bgPrint(ShipGroup.getDefaultShipConfig(pg.ship_skin_template[self].ship_group).rarity, ShipGroup.IsBluePrintGroup(groupId), ShipGroup.IsMetaGroup(groupId))
 	end
 
-	return var_67_0
+	return var_68_0
 end
 
 return ShipSkin

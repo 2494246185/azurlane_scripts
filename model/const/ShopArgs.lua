@@ -51,6 +51,9 @@ ShopArgs.LIMIT_ARGS_META_SHIP_EXISTENCE = 1
 ShopArgs.LIMIT_ARGS_SALE_START_TIME = 2
 ShopArgs.LIMIT_ARGS_TRAN_ITEM_WHEN_FULL = 3
 ShopArgs.LIMIT_ARGS_UNIQUE_SHIP = "uniqueship"
+ShopArgs.LIMIT_ARGS_NPC = "npc"
+ShopArgs.NPC_REQUIRED = 1
+ShopArgs.NPC_ABSENT = 0
 
 function ShopArgs:getOilByLevel()
 	return 500 + self * 3

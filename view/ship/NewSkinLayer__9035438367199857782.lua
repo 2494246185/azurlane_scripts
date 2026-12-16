@@ -188,30 +188,49 @@ function NewSkinLayer:didEnter()
 	self.sameShipVOs = self:GetShips(self.contextData.skinId)
 
 	self:onSwitch(self.changeSkinBtn, #self.sameShipVOs > 0)
+	self:DoNpcSkinTip(self.contextData.skinId)
 end
 
-function NewSkinLayer:GetShips(arg_23_1)
-	local var_23_0 = getProxy(BayProxy):CanUseShareSkinPhantoms(arg_23_1)
+function NewSkinLayer:DoNpcSkinTip(arg_23_1)
+	local var_23_0, var_23_1 = ShipSkin.New({
+		id = arg_23_1
+	}):AvailableForNpc()
 
-	table.sort(var_23_0, CompareFuncs({
-		function(arg_24_0)
-			return arg_24_0:getSkinId() == arg_23_1 and 1 or 0
-		end,
-		function(arg_25_0)
-			return -arg_25_0.level
-		end,
+	if var_23_0 then
+		local var_23_2 = getProxy(ActivityProxy):RawGetActivityById(var_23_1.activityNpc)
+
+		if not var_23_2 or var_23_2:isEnd() then
+			return
+		end
+
+		MainNpcFlagShipExpirationReminder.New():ShowMsgBox(var_23_2.id, var_23_2:GetLeftDay(), function()
+			return
+		end)
+	end
+end
+
+function NewSkinLayer:GetShips(arg_25_1)
+	local var_25_0 = getProxy(BayProxy):CanUseShareSkinPhantoms(arg_25_1)
+
+	table.sort(var_25_0, CompareFuncs({
 		function(arg_26_0)
-			return -arg_26_0:getStar()
+			return arg_26_0:getSkinId() == arg_25_1 and 1 or 0
 		end,
 		function(arg_27_0)
-			return arg_27_0.inFleet and 0 or 1
+			return -arg_27_0.level
 		end,
 		function(arg_28_0)
-			return arg_28_0.createTime
+			return -arg_28_0:getStar()
+		end,
+		function(arg_29_0)
+			return arg_29_0.inFleet and 0 or 1
+		end,
+		function(arg_30_0)
+			return arg_30_0.createTime
 		end
 	}))
 
-	return var_23_0
+	return var_25_0
 end
 
 function NewSkinLayer:onBackPressed()
@@ -234,9 +253,9 @@ function NewSkinLayer:onBackPressed()
 	end
 end
 
-function NewSkinLayer:onSwitch(arg_30_1, arg_30_2)
-	onButton(self, arg_30_1, function()
-		if arg_30_2 then
+function NewSkinLayer:onSwitch(arg_32_1, arg_32_2)
+	onButton(self, arg_32_1, function()
+		if arg_32_2 then
 			self:openSelectPanel()
 		else
 			pg.TipsMgr.GetInstance():ShowTips(i18n("err_cloth_change_noship", self.shipName))
@@ -245,87 +264,87 @@ function NewSkinLayer:onSwitch(arg_30_1, arg_30_2)
 end
 
 function NewSkinLayer:paintView()
-	local var_32_0 = {}
+	local var_34_0 = {}
 
 	while 0 < self._shake.childCount do
-		local var_32_1 = self._shake:GetChild(0)
+		local var_34_1 = self._shake:GetChild(0)
 
-		if var_32_1.gameObject.activeSelf and var_32_1 ~= self._paintingTF and var_32_1 ~= self._bg then
-			var_32_0[#var_32_0 + 1] = var_32_1
+		if var_34_1.gameObject.activeSelf and var_34_1 ~= self._paintingTF and var_34_1 ~= self._bg then
+			var_34_0[#var_34_0 + 1] = var_34_1
 
-			setActive(var_32_1, false)
+			setActive(var_34_1, false)
 		end
 	end
 
 	openPortrait()
 
-	local var_32_3 = self._paintingTF.anchoredPosition.x
-	local var_32_4 = self._paintingTF.anchoredPosition.y
-	local var_32_5 = self._tf.rect.width / UnityEngine.Screen.width
-	local var_32_6 = self._tf.rect.height / UnityEngine.Screen.height
-	local var_32_7 = self._paintingTF.rect.width / 2
-	local var_32_8 = self._paintingTF.rect.height / 2
-	local var_32_9
-	local var_32_10
+	local var_34_3 = self._paintingTF.anchoredPosition.x
+	local var_34_4 = self._paintingTF.anchoredPosition.y
+	local var_34_5 = self._tf.rect.width / UnityEngine.Screen.width
+	local var_34_6 = self._tf.rect.height / UnityEngine.Screen.height
+	local var_34_7 = self._paintingTF.rect.width / 2
+	local var_34_8 = self._paintingTF.rect.height / 2
+	local var_34_9
+	local var_34_10
 
 	if not LeanTween.isTweening(go(self._paintingTF)) then
 		LeanTween.moveX(rtf(self._paintingTF), 150, 0.5):setEase(LeanTweenType.easeInOutSine)
 	end
 
-	local var_32_11 = GetOrAddComponent(self._bg, "MultiTouchZoom")
+	local var_34_11 = GetOrAddComponent(self._bg, "MultiTouchZoom")
 
-	var_32_11:SetZoomTarget(self._paintingTF)
+	var_34_11:SetZoomTarget(self._paintingTF)
 
-	local var_32_12 = GetOrAddComponent(self._bg, "EventTriggerListener")
-	local var_32_13 = true
+	local var_34_12 = GetOrAddComponent(self._bg, "EventTriggerListener")
+	local var_34_13 = true
 
-	var_32_11.enabled = true
-	var_32_12.enabled = true
+	var_34_11.enabled = true
+	var_34_12.enabled = true
 
-	local var_32_14 = false
+	local var_34_14 = false
 
-	var_32_12:AddPointDownFunc(function(arg_33_0)
+	var_34_12:AddPointDownFunc(function(arg_35_0)
 		if Input.touchCount == 1 or IsUnityEditor then
-			var_32_14 = true
-			var_32_13 = true
+			var_34_14 = true
+			var_34_13 = true
 		elseif Input.touchCount >= 2 then
-			var_32_13 = false
-			var_32_14 = false
+			var_34_13 = false
+			var_34_14 = false
 		end
 	end)
-	var_32_12:AddPointUpFunc(function(arg_34_0)
+	var_34_12:AddPointUpFunc(function(arg_36_0)
 		if Input.touchCount <= 2 then
-			var_32_13 = true
+			var_34_13 = true
 		end
 	end)
-	var_32_12:AddBeginDragFunc(function(arg_35_0, arg_35_1)
-		var_32_14 = false
-		var_32_9 = arg_35_1.position.x * var_32_5 - var_32_7 - tf(self._paintingTF).localPosition.x
-		var_32_10 = arg_35_1.position.y * var_32_6 - var_32_8 - tf(self._paintingTF).localPosition.y
+	var_34_12:AddBeginDragFunc(function(arg_37_0, arg_37_1)
+		var_34_14 = false
+		var_34_9 = arg_37_1.position.x * var_34_5 - var_34_7 - tf(self._paintingTF).localPosition.x
+		var_34_10 = arg_37_1.position.y * var_34_6 - var_34_8 - tf(self._paintingTF).localPosition.y
 	end)
-	var_32_12:AddDragFunc(function(arg_36_0, arg_36_1)
-		if var_32_13 then
-			local var_36_0 = tf(self._paintingTF).localPosition
+	var_34_12:AddDragFunc(function(arg_38_0, arg_38_1)
+		if var_34_13 then
+			local var_38_0 = tf(self._paintingTF).localPosition
 
-			tf(self._paintingTF).localPosition = Vector3(arg_36_1.position.x * var_32_5 - var_32_7 - var_32_9, arg_36_1.position.y * var_32_6 - var_32_8 - var_32_10, -22)
+			tf(self._paintingTF).localPosition = Vector3(arg_38_1.position.x * var_34_5 - var_34_7 - var_34_9, arg_38_1.position.y * var_34_6 - var_34_8 - var_34_10, -22)
 		end
 	end)
 	onButton(self, self._bg, function()
 		self:hidePaintView()
 	end, SFX_CANCEL)
 
-	function NewSkinLayer:hidePaintView(arg_38_1)
-		if not arg_38_1 and not var_32_14 then
+	function NewSkinLayer:hidePaintView(arg_40_1)
+		if not arg_40_1 and not var_34_14 then
 			return
 		end
 
-		var_32_12.enabled = false
-		var_32_11.enabled = false
+		var_34_12.enabled = false
+		var_34_11.enabled = false
 
 		RemoveComponent(self._bg, "Button")
 
-		for iter_38_0, iter_38_1 in ipairs(var_32_0) do
-			setActive(iter_38_1, true)
+		for iter_40_0, iter_40_1 in ipairs(var_34_0) do
+			setActive(iter_40_1, true)
 		end
 
 		closePortrait()
@@ -334,8 +353,8 @@ function NewSkinLayer:paintView()
 		self._paintingTF.localScale = Vector3(1, 1, 1)
 
 		setAnchoredPosition(self._paintingTF, {
-			x = var_32_3,
-			y = var_32_4
+			x = var_34_3,
+			y = var_34_4
 		})
 
 		self.isInView = false
@@ -351,21 +370,21 @@ function NewSkinLayer:openSelectPanel()
 end
 
 function NewSkinLayer:updateShipCards()
-	for iter_40_0, iter_40_1 in pairs(self.shipCards or {}) do
-		if self.sameShipVOs[iter_40_0] then
-			iter_40_1:update(self.sameShipVOs[iter_40_0], self.contextData.skinId)
+	for iter_42_0, iter_42_1 in pairs(self.shipCards or {}) do
+		if self.sameShipVOs[iter_42_0] then
+			iter_42_1:update(self.sameShipVOs[iter_42_0], self.contextData.skinId)
 		end
 	end
 end
 
-function NewSkinLayer:playOpening(arg_41_1, arg_41_2)
+function NewSkinLayer:playOpening(arg_43_1, arg_43_2)
 	pg.CpkPlayMgr.GetInstance():PlayCpkMovie(function()
 		return
 	end, function()
-		if arg_41_1 then
-			arg_41_1()
+		if arg_43_1 then
+			arg_43_1()
 		end
-	end, "ui/skinunlockanim", arg_41_2, false, false)
+	end, "ui/skinunlockanim", arg_43_2, false, false)
 end
 
 function NewSkinLayer:willExit()

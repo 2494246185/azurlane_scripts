@@ -134,6 +134,7 @@ function PlayerVitaeScene:init()
 	self.replaceBtnTip = self.replaceBtn:Find("tip")
 	self.cryptolaliaBtn = self._tf:Find("adapt/btns/cryptolalia_btn")
 	self.switchSkinBtnTag = self.switchSkinBtn:Find("Tag")
+	self.npcFlag = self._tf:Find("top/frame/npc")
 	self.titlt = self._tf:Find("top/frame/title")
 	self.titltNative = self._tf:Find("top/frame/title_native")
 	self.titltRandom = self._tf:Find("top/frame/title_random")
@@ -221,6 +222,8 @@ function PlayerVitaeScene:didEnter()
 		var_17_0 = true
 	end
 
+	self.isShowDetail = true
+
 	self:UpdatePainting()
 	self:UpdateReplaceTip()
 	self.detailPage:ExecuteAction("Show", self:GetPlayer(), var_17_0)
@@ -266,57 +269,69 @@ function PlayerVitaeScene:ShowOrHideMainView(arg_28_1)
 	self.mainViewCg.blocksRaycasts = arg_28_1
 	self.detailCg.alpha = arg_28_1 and 1 or 0
 	self.detailCg.blocksRaycasts = arg_28_1
+	self.isShowDetail = arg_28_1
 
 	if arg_28_1 then
 		self:UpdatePainting()
 		self:UpdateReplaceTip()
+	else
+		setActive(self.npcFlag, false)
 	end
 end
 
-function PlayerVitaeScene:UpdatePainting(arg_29_1)
-	local var_29_0 = self:GetFlagShip()
-	local var_29_1 = false
-	local var_29_2 = {}
+function PlayerVitaeScene:UpdateNpcFlag(arg_29_1)
+	UpdateNpcTag(self.npcFlag, arg_29_1, self.isShowDetail)
+end
 
-	for iter_29_0, iter_29_1 in ipairs(self.btns) do
-		local var_29_3 = iter_29_1:IsActive(var_29_0)
+function PlayerVitaeScene:UpdatePainting(arg_30_1)
+	local var_30_0 = self:GetFlagShip()
+	local var_30_1 = false
+	local var_30_2 = {}
 
-		if var_29_3 then
-			table.insert(var_29_2, iter_29_1)
+	for iter_30_0, iter_30_1 in ipairs(self.btns) do
+		local var_30_3 = iter_30_1:IsActive(var_30_0)
+
+		if isa(var_30_0, VirtualCgCharShip) then
+			var_30_3 = false
 		end
 
-		iter_29_1:Update(var_29_3, #var_29_2, var_29_0)
+		if var_30_3 then
+			table.insert(var_30_2, iter_30_1)
+		end
 
-		if var_29_3 and not var_29_1 and iter_29_1:IsOverlap(self.detailPosx) then
-			var_29_1 = true
+		iter_30_1:Update(var_30_3, #var_30_2, var_30_0)
+
+		if var_30_3 and not var_30_1 and iter_30_1:IsOverlap(self.detailPosx) then
+			var_30_1 = true
 		end
 	end
 
-	if var_29_1 then
-		for iter_29_2, iter_29_3 in ipairs(var_29_2) do
-			iter_29_3:SwitchToVecLayout()
+	if var_30_1 then
+		for iter_30_2, iter_30_3 in ipairs(var_30_2) do
+			iter_30_3:SwitchToVecLayout()
 		end
 	end
 
-	if not self.displaySkinID or self.displaySkinID ~= var_29_0:getSkinId() or arg_29_1 then
-		local var_29_4 = var_29_0:getPainting()
+	if not self.displaySkinID or self.displaySkinID ~= var_30_0:getSkinId() or arg_30_1 then
+		local var_30_4 = var_30_0:getPainting()
 
 		self._loader:GetPaintingPrefab({
 			self.painting,
-			var_29_4,
+			var_30_4,
 			"kanban"
 		}, true, nil)
 
-		self.paintingName = var_29_4
+		self.paintingName = var_30_4
 
-		setActive(self.switchSkinBtn, not HXSet.isHxSkin() and getProxy(ShipSkinProxy):HasFashion(var_29_0) and not isa(var_29_0, VirtualEducateCharShip))
+		setActive(self.switchSkinBtn, not HXSet.isHxSkin() and getProxy(ShipSkinProxy):HasFashion(var_30_0) and not isa(var_30_0, VirtualEducateCharShip) and not isa(var_30_0, VirtualCgCharShip))
 
-		self.displaySkinID = var_29_0:getSkinId()
+		self.displaySkinID = var_30_0:getSkinId()
 	end
 
-	setActive(self.cryptolaliaBtn, getProxy(PlayerProxy):getRawData():ExistCryptolalia((var_29_0:getGroupId())))
+	setActive(self.cryptolaliaBtn, getProxy(PlayerProxy):getRawData():ExistCryptolalia((var_30_0:getGroupId())))
 	self:updateSwitchSkinBtnTag()
 	self:checkShowResetL2dBtn()
+	self:UpdateNpcFlag(var_30_0)
 end
 
 function PlayerVitaeScene:updateSwitchSkinBtnTag()
@@ -340,15 +355,15 @@ function PlayerVitaeScene:onBackPressed()
 end
 
 function PlayerVitaeScene:checkShowResetL2dBtn()
-	local var_32_0 = self:GetFlagShip()
+	local var_33_0 = self:GetFlagShip()
 
-	if var_32_0 and var_32_0:GetSkinConfig().spine_use_live2d == 1 then
+	if var_33_0 and var_33_0:GetSkinConfig().spine_use_live2d == 1 then
 		setActive(self.btnLive2dReset, false)
 
 		return
 	end
 
-	if not checkABExist((HXSet.autoHxShiftPath("live2d/" .. string.lower(var_32_0:getPainting()), nil, true))) then
+	if not checkABExist((HXSet.autoHxShiftPath("live2d/" .. string.lower(var_33_0:getPainting()), nil, true))) then
 		setActive(self.btnLive2dReset, false)
 
 		return
@@ -357,10 +372,10 @@ function PlayerVitaeScene:checkShowResetL2dBtn()
 	setActive(self.btnLive2dReset, true)
 	onButton(self, self.btnLive2dReset, function()
 		if self:GetFlagShip() then
-			local var_33_0 = self:GetFlagShip()
+			local var_34_0 = self:GetFlagShip()
 
-			Live2dConst.ClearLive2dSave(var_33_0:getSkinId(), var_33_0.id)
-			Live2dConst.SetLive2dDirty(var_33_0:getSkinId(), var_33_0.id)
+			Live2dConst.ClearLive2dSave(var_34_0:getSkinId(), var_34_0.id)
+			Live2dConst.SetLive2dDirty(var_34_0:getSkinId(), var_34_0.id)
 		end
 	end, SFX_CONFIRM)
 end
@@ -370,8 +385,8 @@ function PlayerVitaeScene:willExit()
 		LeanTween.cancel(self.painting.gameObject)
 	end
 
-	for iter_34_0, iter_34_1 in ipairs(self.btns) do
-		iter_34_1:Dispose()
+	for iter_35_0, iter_35_1 in ipairs(self.btns) do
+		iter_35_1:Dispose()
 	end
 
 	self.btns = nil

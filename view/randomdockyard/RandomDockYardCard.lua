@@ -42,7 +42,7 @@ end
 
 function RandomDockYardCard:Flush()
 	flushShipCard(self._tf, self.ship)
-	setActive(self.npcTr, self.ship:isActivityNpc())
+	UpdateNpcTag(self.npcTr, self.ship)
 	setText(self.nameTF, self.ship:GetColorName(shortenString(self.ship:getName(), PLATFORM_CODE == PLATFORM_US and 6 or 7)))
 	self.lockTr.gameObject:SetActive(self.ship:GetLockState() == Ship.LOCK_STATE_LOCK)
 end

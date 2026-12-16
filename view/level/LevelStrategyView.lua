@@ -63,7 +63,12 @@ end
 function LevelStrategyView:setAfterDownload(arg_10_1, arg_10_2)
 	GetImageSpriteFromAtlasAsync("strategyicon/" .. arg_10_2.icon, "", self.icon)
 
-	if arg_10_2.type == 1 then
+	if arg_10_2.type == ChapterConst.StgTypeForm then
+		setText(self.count, "")
+		setActive(self.tips, true)
+		setActive(self.txSwitch, true)
+		setActive(self.txUse, false)
+	elseif arg_10_2.type == ChapterConst.StgTypeSpecialForm then
 		setText(self.count, "")
 		setActive(self.tips, true)
 		setActive(self.txSwitch, true)

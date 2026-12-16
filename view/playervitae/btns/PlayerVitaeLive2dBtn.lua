@@ -25,7 +25,11 @@ function PlayerVitaeLive2dBtn:Update(arg_5_1, arg_5_2, arg_5_3)
 end
 
 function PlayerVitaeLive2dBtn:RequesetLive2dRes()
-	self:StartCheckUpdate((HXSet.autoHxShiftPath("live2d/" .. string.lower(self.ship:getPainting()), nil, true)))
+	if self.ship and not isa(self.ship, VirtualCgCharShip) then
+		self:StartCheckUpdate((HXSet.autoHxShiftPath("live2d/" .. string.lower(self.ship:getPainting()), nil, true)))
+	else
+		self:ShowOrHide(false)
+	end
 end
 
 function PlayerVitaeLive2dBtn:StartCheckUpdate(arg_7_1)

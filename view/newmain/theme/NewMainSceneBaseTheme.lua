@@ -49,6 +49,7 @@ function NewMainSceneBaseTheme:init(arg_4_1)
 	self.tagView:Init()
 	self.changeView:Init(arg_4_1)
 	self.asmrChatView:Init(arg_4_1)
+	self:UpdateNpcFlag(arg_4_1)
 	self:OverlayPanel(self._tf, {
 		stopTop = true,
 		pbList = self:GetPbList()
@@ -114,6 +115,8 @@ function NewMainSceneBaseTheme:OnSwitchToNextShip(arg_10_1)
 	for iter_10_0, iter_10_1 in ipairs(self.panels) do
 		iter_10_1:Refresh()
 	end
+
+	self:UpdateNpcFlag(arg_10_1)
 end
 
 function NewMainSceneBaseTheme:OnPlayerUpdated()
@@ -124,24 +127,37 @@ function NewMainSceneBaseTheme:OnPlayerUpdated()
 	end
 end
 
-function NewMainSceneBaseTheme:Refresh(arg_12_1)
-	for iter_12_0, iter_12_1 in ipairs(self.panels) do
-		iter_12_1:Refresh()
+function NewMainSceneBaseTheme:RefreshActivityEntrance()
+	self.actBtnView:Refresh()
+
+	if self.bannerView.banners then
+		self.bannerView:Refresh()
+	end
+end
+
+function NewMainSceneBaseTheme:Refresh(arg_13_1)
+	for iter_13_0, iter_13_1 in ipairs(self.panels) do
+		iter_13_1:Refresh()
 	end
 
-	self.iconView:Refresh(arg_12_1)
+	self.iconView:Refresh(arg_13_1)
 	self.chatRoomView:Refresh()
 	self.buffView:Refresh()
 	self.actBtnView:Refresh()
 	self.bannerView:Refresh()
 	self.tagView:Refresh()
-	self.changeView:Refresh(arg_12_1)
+	self.changeView:Refresh(arg_13_1)
+	self:UpdateNpcFlag(arg_13_1)
 	setActiveViaLayer(self._tf, true)
 end
 
+function NewMainSceneBaseTheme:UpdateNpcFlag(arg_14_1)
+	UpdateNpcTag(self:GetNpcFlag(), arg_14_1)
+end
+
 function NewMainSceneBaseTheme:Disable()
-	for iter_13_0, iter_13_1 in ipairs(self.panels) do
-		iter_13_1:Disable()
+	for iter_15_0, iter_15_1 in ipairs(self.panels) do
+		iter_15_1:Disable()
 	end
 
 	self.iconView:Disable()
@@ -154,7 +170,7 @@ function NewMainSceneBaseTheme:Disable()
 	setActiveViaLayer(self._tf, false)
 end
 
-function NewMainSceneBaseTheme:ShowOrHideBtnEffect(arg_14_1)
+function NewMainSceneBaseTheme:ShowOrHideBtnEffect(arg_16_1)
 	return
 end
 
@@ -165,8 +181,8 @@ end
 function NewMainSceneBaseTheme:OnDestroy()
 	self:UnOverlayPanel(self._tf, self._parentTf)
 
-	for iter_16_0, iter_16_1 in ipairs(self.panels or {}) do
-		iter_16_1:Dispose()
+	for iter_18_0, iter_18_1 in ipairs(self.panels or {}) do
+		iter_18_1:Dispose()
 	end
 
 	self.panels = nil
@@ -225,10 +241,10 @@ function NewMainSceneBaseTheme:OnDestroy()
 		self.asmrChatView = nil
 	end
 
-	local var_16_0 = pg.EasyRedDotMgr.GetInstance()
+	local var_18_0 = pg.EasyRedDotMgr.GetInstance()
 
-	for iter_16_2, iter_16_3 in ipairs(self.redDotUIList or {}) do
-		var_16_0:UnRegisterRedDot(iter_16_3)
+	for iter_18_2, iter_18_3 in ipairs(self.redDotUIList or {}) do
+		var_18_0:UnRegisterRedDot(iter_18_3)
 	end
 
 	self.redDotUIList = nil
@@ -242,7 +258,7 @@ function NewMainSceneBaseTheme:GetCalibrationBG()
 	assert(false)
 end
 
-function NewMainSceneBaseTheme:GetPaintingOffset(arg_19_1)
+function NewMainSceneBaseTheme:GetPaintingOffset(arg_21_1)
 	return MainPaintingShift.New({
 		0,
 		-10,
@@ -309,6 +325,10 @@ function NewMainSceneBaseTheme:GetChangeSkinView()
 end
 
 function NewMainSceneBaseTheme:GetAsmrChatView()
+	assert(false)
+end
+
+function NewMainSceneBaseTheme:GetNpcFlag()
 	assert(false)
 end
 

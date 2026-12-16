@@ -10,6 +10,7 @@ function SkinAtlasCard:Ctor(arg_1_1)
 	self.name = findTF(self._tf, "name/Text"):GetComponent(typeof(Text))
 	self.enName = findTF(self._tf, "name/en"):GetComponent(typeof(Text))
 	self.tags = findTF(self._tf, "tags")
+	self.npcFlag = findTF(self._tf, "npc")
 	self.changeSkinUI = findTF(self._tf, "changeSkin")
 	self.changeSkinToggle = nil
 
@@ -57,6 +58,7 @@ function SkinAtlasCard:Update(arg_2_1, arg_2_2, arg_2_3)
 	end
 
 	self:FlushTags(arg_2_1:getConfig("tag"))
+	setActive(self.npcFlag, arg_2_1:AvailableForNpc())
 end
 
 function SkinAtlasCard:changeSkinNext()

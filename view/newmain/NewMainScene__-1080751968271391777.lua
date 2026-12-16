@@ -641,9 +641,15 @@ function NewMainScene:OnPlayerUpdated()
 	end
 end
 
-function NewMainScene:ShowOrHideBtnEffect(arg_75_1)
+function NewMainScene:OnActivityEntranceChanged()
+	if self.theme and self.theme:GetLoaded() then
+		self.theme:RefreshActivityEntrance()
+	end
+end
+
+function NewMainScene:ShowOrHideBtnEffect(arg_76_1)
 	if self.theme then
-		self.theme:ShowOrHideBtnEffect(arg_75_1)
+		self.theme:ShowOrHideBtnEffect(arg_76_1)
 	end
 end
 

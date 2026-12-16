@@ -952,6 +952,10 @@ function SpinePainting:SetAction(arg_61_1, arg_61_2, arg_61_3)
 
 	self:updateEffectVisible(arg_61_1)
 
+	if pg.ship_skin_template[var_61_0].double_skin_part_b and pg.ship_skin_template[var_61_0].double_skin_part_b == 1 and self:getAnimationExist(arg_61_1 .. "_B") then
+		arg_61_1 = arg_61_1 .. "_B"
+	end
+
 	if HXSet.isHx() and self:getAnimationExist(arg_61_1 .. "_hx") then
 		arg_61_1 = arg_61_1 .. "_hx"
 	elseif HXSet.isHx() and self:getAnimationExist("hx/" .. arg_61_1 .. "_hx") then

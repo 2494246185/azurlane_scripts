@@ -50,6 +50,7 @@ function ys.Battle.BattleTorpedoBulletFactory:onBulletHitFunc(arg_3_1, arg_3_2)
 	var_3_6 = var_3_0.range and var_3_1:SpawnColumnArea(var_3_2:GetEffectField(), var_3_2:GetIFF(), pg.Tool.FilterY(self:GetPosition():Clone()), var_3_0.range, var_3_0.time, var_3_7) or var_3_1:SpawnCubeArea(var_3_2:GetEffectField(), var_3_2:GetIFF(), pg.Tool.FilterY(self:GetPosition():Clone()), var_3_0.width, var_3_0.height, var_3_0.time, var_3_7)
 
 	var_3_6:SetDiveFilter(var_3_5)
+	var_3_6:SetIndiscriminate(var_3_3.extra_param.indiscriminate)
 
 	local var_3_8, var_3_9 = var_0_1.GetFXPool():GetFX(self:GetFXID())
 

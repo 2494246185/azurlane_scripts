@@ -5,7 +5,8 @@ MainPaintingView.STATE_L2D = 2
 MainPaintingView.STATE_SPINE_PAINTING = 3
 MainPaintingView.STATE_EDUCATE_CHAR = 4
 MainPaintingView.STATE_EDUCATE_SPINE = 5
-MainPaintingView.STATE_EDUCATE_L2D = 6
+MainPaintingView.STATE_CG = 6
+MainPaintingView.STATE_EDUCATE_L2D = 7
 MainPaintingView.MESH_POSITION_X_OFFSET = 145
 
 function MainPaintingView:Ctor(arg_1_1, arg_1_2, arg_1_3)
@@ -23,7 +24,8 @@ function MainPaintingView:Ctor(arg_1_1, arg_1_2, arg_1_3)
 		MainLive2dPainting.New(self._tf, self.event),
 		MainSpinePainting.New(self._tf, self.event, self._bgGo),
 		MainEducateCharPainting.New(self._tf, self.event),
-		MainEducateSpinePainting.New(self._tf, self.event, self._bgGo)
+		MainEducateSpinePainting.New(self._tf, self.event, self._bgGo),
+		MainCGPainting.New(self._tf, self.event, self._bgGo)
 	}
 
 	self:Register()
@@ -409,12 +411,18 @@ function MainPaintingView:GetAssistantStatus()
 	local var_42_3 = MainPaintingView.Live2dIsDownload(var_42_2) and checkABExist(var_42_2)
 	local var_42_4 = var_42_1:getCharacterSetting(self.id, SHIP_FLAG_BG)
 
+	if isa(self, VirtualCgCharShip) then
+		return MainPaintingView.STATE_CG, false
+	end
+
 	if var_42_1:getCharacterSetting(self.id, SHIP_FLAG_L2D) and var_42_3 then
 		return (isa(self, VirtualEducateCharShip) or nil) and (MainPaintingView.STATE_EDUCATE_L2D or MainPaintingView.STATE_L2D), var_42_4
 	elseif var_42_1:getCharacterSetting(self.id, SHIP_FLAG_SP) and checkABExist((HXSet.autoHxShiftPath("spinepainting/" .. var_42_0))) then
 		return (isa(self, VirtualEducateCharShip) or nil) and (MainPaintingView.STATE_EDUCATE_SPINE or MainPaintingView.STATE_SPINE_PAINTING), var_42_4
+	elseif isa(self, VirtualEducateCharShip) then
+		return MainPaintingView.STATE_EDUCATE_CHAR, var_42_4
 	else
-		return (isa(self, VirtualEducateCharShip) or nil) and (MainPaintingView.STATE_EDUCATE_CHAR or MainPaintingView.STATE_PAINTING), var_42_4
+		return MainPaintingView.STATE_PAINTING, var_42_4
 	end
 end
 

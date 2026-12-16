@@ -85,6 +85,12 @@ function ActivityShopPage:OnUpdateAll()
 end
 
 function ActivityShopPage:OnUpdateCommodity(arg_15_1)
+	if self.shop:HasNpcLimit() then
+		self:OnUpdateAll()
+
+		return
+	end
+
 	local var_15_0
 
 	for iter_15_0, iter_15_1 in pairs(self.cards) do

@@ -539,37 +539,97 @@ function ChapterPreCombatLayer:updateStrategyIcon()
 	local var_44_3 = ChapterConst.StrategyForms
 	local var_44_4 = {}
 
-	table.insert(var_44_4, 1, {
+	table.insert(var_44_4, {
+		isNormalForm = true,
 		id = self.chapter.fleet:getFormationStg()
 	})
 
-	local var_44_5 = UIItemList.New(var_44_1, var_44_2)
+	local var_44_5 = self.chapter.fleet:getOwnedSpecialForms()
 
-	var_44_5:make(function(arg_47_0, arg_47_1, arg_47_2)
+	if #var_44_5 > 0 then
+		local var_44_6 = self.chapter.fleet:getStoredSpecialFormStg()
+		local var_44_7 = var_44_6 ~= 0 and self.chapter.fleet:ownsSpecialFormTrigger(var_44_6) and var_44_6 or self.chapter.fleet:getUsableSpecialForms()[1] or var_44_5[1]
+
+		table.insert(var_44_4, {
+			isSpecialFormSlot = true,
+			id = var_44_7
+		})
+	end
+
+	local var_44_8 = self.chapter.fleet:getActiveFormationStg()
+	local var_44_9 = UIItemList.New(var_44_1, var_44_2)
+
+	var_44_9:make(function(arg_47_0, arg_47_1, arg_47_2)
 		if arg_47_0 == UIItemList.EventUpdate then
 			local var_47_0 = var_44_4[arg_47_1 + 1]
-			local var_47_1 = pg.strategy_data_template[var_44_4[arg_47_1 + 1].id]
 
-			if pg.strategy_data_template[var_44_4[arg_47_1 + 1].id].type ~= ChapterConst.StgTypeForm then
+			if not pg.strategy_data_template[var_44_4[arg_47_1 + 1].id] then
+				return
+			end
+
+			if pg.strategy_data_template[var_44_4[arg_47_1 + 1].id].type ~= ChapterConst.StgTypeForm and pg.strategy_data_template[var_44_4[arg_47_1 + 1].id].type ~= ChapterConst.StgTypeSpecialForm then
 				return
 			end
 
 			GetImageSpriteFromAtlasAsync("strategyicon/" .. pg.strategy_data_template[var_44_4[arg_47_1 + 1].id].icon, "", arg_47_2:Find("icon"))
 			onButton(self, arg_47_2, function()
-				if var_47_1.type == ChapterConst.StgTypeForm then
-					self:emit(ChapterPreCombatMediator.ON_OP, {
-						type = ChapterConst.OpStrategy,
-						id = self.chapter.fleet:getNextStgUser(var_47_0.id),
-						arg1 = var_44_3[table.indexof(var_44_3, var_47_0.id) % #var_44_3 + 1]
-					})
+				local var_48_0 = self.chapter.fleet
+				local var_48_1 = var_47_0.id == var_44_8
+
+				if var_47_0.isNormalForm then
+					local var_48_2
+
+					if var_48_1 then
+						var_48_2 = var_44_3[table.indexof(var_44_3, var_47_0.id) % #var_44_3 + 1]
+					end
+
+					local var_48_3
+
+					do
+						var_48_2 = var_47_0.id
+						var_48_3 = {
+							type = ChapterConst.OpStrategy
+						}
+					end
+
+					var_48_3.id = var_48_0:getNextStgUser(var_48_2)
+					var_48_3.arg1 = var_48_2
+
+					self:emit(ChapterPreCombatMediator.ON_OP, var_48_3)
+				elseif var_47_0.isSpecialFormSlot then
+					local var_48_4 = var_48_0:getSpecialFormClickTarget(var_47_0.id, var_48_1)
+					local var_48_5
+
+					if var_48_4 == 0 then
+						pg.TipsMgr.GetInstance():ShowTips(i18n("chapter_tip_change_special_ban"))
+
+						do return end
+
+						var_48_5 = {
+							type = ChapterConst.OpStrategy
+						}
+					end
+
+					var_48_5.id = var_48_0:getNextStgUser(var_48_4)
+					var_48_5.arg1 = var_48_4
+
+					self:emit(ChapterPreCombatMediator.ON_OP, var_48_5)
 				end
 			end, SFX_PANEL)
 			setText(arg_47_2:Find("nums"), "")
-			setActive(arg_47_2:Find("mask"), false)
-			setActive(arg_47_2:Find("selected"), false)
+
+			local var_47_1 = self.chapter.fleet
+
+			setActive(arg_47_2:Find("selected"), var_47_0.id == var_44_8)
+
+			if var_47_0.isSpecialFormSlot then
+				setActive(arg_47_2:Find("mask"), not var_47_1:canActivateSpecialForm(var_47_0.id))
+			else
+				setActive(arg_47_2:Find("mask"), false)
+			end
 		end
 	end)
-	var_44_5:align(#var_44_4)
+	var_44_9:align(#var_44_4)
 end
 
 function ChapterPreCombatLayer:displayStrategyInfo(arg_49_1)

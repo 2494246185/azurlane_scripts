@@ -258,7 +258,7 @@ function RandomDockYardScene:GetDockYardShipAndNotInRandom()
 		self.dockyardShips = {}
 
 		for iter_22_2, iter_22_3 in pairs((getProxy(BayProxy):getRawData())) do
-			if not var_22_0[iter_22_3.id] and not iter_22_3:isActivityNpc() then
+			if not var_22_0[iter_22_3.id] then
 				table.insert(self.dockyardShips, iter_22_3)
 			end
 		end

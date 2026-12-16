@@ -324,6 +324,14 @@ function ys.Battle.BattleDataFunction.GetResFromSkill(arg_15_0, arg_15_1, arg_15
 				table.insert(var_15_0, "UI/combatgridmanskillfloat")
 			end
 
+			if iter_16_1.type == var_0_0.Battle.BattleSkillFloatSpecial.__name then
+				local var_16_0 = iter_16_1.arg_list.prefabName
+
+				assert(type(iter_16_1.arg_list.prefabName) == "string" and var_16_0 ~= "", "BattleSkillFloatSpecial requires arg_list.prefabName")
+				table.insert(var_15_0, var_0_0.Battle.BattleResourceManager.GetUIPath("CombatSkillFloatSpecial"))
+				table.insert(var_15_0, var_0_0.Battle.BattleResourceManager.GetUIPath(var_16_0))
+			end
+
 			if iter_16_1.type == var_0_0.Battle.BattleSkillFusion.__name then
 				for iter_16_2, iter_16_3 in ipairs((var_0_0.Battle.BattleResourceManager.GetShipResource(iter_16_1.arg_list.fusion_id, iter_16_1.arg_list.ship_skin_id))) do
 					table.insert(var_15_0, iter_16_3)

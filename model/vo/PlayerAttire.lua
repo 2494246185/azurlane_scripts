@@ -51,4 +51,12 @@ function PlayerAttire:getPainting()
 	return pg.ship_skin_template[self.skinId].painting
 end
 
+function PlayerAttire:GetCharacters()
+	return self.characters
+end
+
+function PlayerAttire:UpdateCharacters(arg_7_1)
+	self.characters = arg_7_1
+end
+
 return PlayerAttire
