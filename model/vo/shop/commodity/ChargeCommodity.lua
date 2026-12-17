@@ -353,21 +353,22 @@ function ChargeCommodity:isTip()
 end
 
 function ChargeCommodity:GetCgSkinList()
-	local var_38_0 = self:getConfig("display")
+	local var_38_0 = {}
+	local var_38_1 = self:getConfig("display")
 
-	if #var_38_0 == 0 then
-		var_38_0 = self:getConfig("extra_service_item")
+	if #var_38_1 == 0 then
+		var_38_1 = self:getConfig("extra_service_item")
 	end
 
-	local var_38_1 = {}
-
-	for iter_38_0, iter_38_1 in ipairs(var_38_0) do
-		if iter_38_1[1] == DROP_TYPE_CG then
-			table.insert(var_38_1, iter_38_1[2])
+	if var_38_1 and #var_38_1 > 0 and type(var_38_1) == "table" then
+		for iter_38_0, iter_38_1 in ipairs(var_38_1) do
+			if iter_38_1 and #iter_38_1 >= 2 and iter_38_1[1] == DROP_TYPE_CG then
+				table.insert(var_38_0, iter_38_1[2])
+			end
 		end
 	end
 
-	return var_38_1
+	return var_38_0
 end
 
 function ChargeCommodity:isTip()

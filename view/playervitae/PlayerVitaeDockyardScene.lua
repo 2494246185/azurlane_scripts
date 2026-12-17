@@ -8,8 +8,11 @@ function PlayerVitaeDockyardScene:SortShips(arg_1_1)
 		var_1_1[iter_1_1] = #var_1_0 + 1 - iter_1_0
 	end
 
-	table.insert(arg_1_1, function(arg_2_0)
-		return -(var_1_1[arg_2_0.id] or 0)
+	table.insert(arg_1_1, 1, function(arg_2_0)
+		return arg_2_0:isActivityNpc() and 0 or 1
+	end)
+	table.insert(arg_1_1, function(arg_3_0)
+		return -(var_1_1[arg_3_0.id] or 0)
 	end)
 	table.sort(self.shipVOs, CompareFuncs(arg_1_1))
 end
@@ -19,13 +22,13 @@ function PlayerVitaeDockyardScene:init()
 
 	self.selectedMarks = {}
 
-	for iter_3_0, iter_3_1 in ipairs(self.contextData.selectedMarks or {}) do
-		local var_3_0, var_3_1 = ShipPhantom.UnpackMark(iter_3_1)
+	for iter_4_0, iter_4_1 in ipairs(self.contextData.selectedMarks or {}) do
+		local var_4_0, var_4_1 = ShipPhantom.UnpackMark(iter_4_1)
 
-		if var_3_1 == 0 then
-			table.insert(self.selectedIds, var_3_0)
+		if var_4_1 == 0 then
+			table.insert(self.selectedIds, var_4_0)
 		else
-			table.insert(self.selectedMarks, iter_3_1)
+			table.insert(self.selectedMarks, iter_4_1)
 		end
 	end
 
@@ -34,68 +37,68 @@ function PlayerVitaeDockyardScene:init()
 	setActive(self.togglePhantom, true)
 end
 
-function PlayerVitaeDockyardScene:OnClickPhantom(arg_4_1)
-	if arg_4_1.phantomId == 0 then
-		self:selectShip(arg_4_1)
+function PlayerVitaeDockyardScene:OnClickPhantom(arg_5_1)
+	if arg_5_1.phantomId == 0 then
+		self:selectShip(arg_5_1)
 	else
-		self:selectPhantom(arg_4_1)
+		self:selectPhantom(arg_5_1)
 	end
 end
 
-function PlayerVitaeDockyardScene:selectPhantom(arg_5_1)
-	local var_5_0 = arg_5_1:GetShipPhantomMark()
-	local var_5_1 = false
-	local var_5_2
+function PlayerVitaeDockyardScene:selectPhantom(arg_6_1)
+	local var_6_0 = arg_6_1:GetShipPhantomMark()
+	local var_6_1 = false
+	local var_6_2
 
-	for iter_5_0, iter_5_1 in ipairs(self.selectedMarks) do
-		if iter_5_1 == var_5_0 then
-			var_5_1 = true
-			var_5_2 = iter_5_0
+	for iter_6_0, iter_6_1 in ipairs(self.selectedMarks) do
+		if iter_6_1 == var_6_0 then
+			var_6_1 = true
+			var_6_2 = iter_6_0
 
 			break
 		end
 	end
 
-	if var_5_1 or self.selectedMax == 1 and self:GetSelectCount() > 0 then
-		local var_5_3 = defaultValue(var_5_2, 1)
-		local var_5_4, var_5_5 = self.onCancelShip(getProxy(BayProxy):GetShipPhantom(self.selectedMarks[var_5_3]), function()
+	if var_6_1 or self.selectedMax == 1 and self:GetSelectCount() > 0 then
+		local var_6_3 = defaultValue(var_6_2, 1)
+		local var_6_4, var_6_5 = self.onCancelShip(getProxy(BayProxy):GetShipPhantom(self.selectedMarks[var_6_3]), function()
 			if not self.exited then
 				return
 			end
 
-			self:selectPhantom(arg_5_1)
+			self:selectPhantom(arg_6_1)
 		end, self.selectedMarks)
 
-		if not var_5_4 then
-			if var_5_5 then
-				pg.TipsMgr.GetInstance():ShowTips(var_5_5)
+		if not var_6_4 then
+			if var_6_5 then
+				pg.TipsMgr.GetInstance():ShowTips(var_6_5)
 			end
 
 			return
 		end
 
-		table.remove(self.selectedMarks, var_5_3)
+		table.remove(self.selectedMarks, var_6_3)
 	end
 
-	if not var_5_1 then
-		local var_5_6, var_5_7 = self.checkShip(arg_5_1, function()
+	if not var_6_1 then
+		local var_6_6, var_6_7 = self.checkShip(arg_6_1, function()
 			if self.exited then
 				return
 			end
 
-			self:selectPhantom(arg_5_1)
+			self:selectPhantom(arg_6_1)
 		end, self.selectedMarks)
 
-		if not var_5_6 then
-			if var_5_7 then
-				pg.TipsMgr.GetInstance():ShowTips(var_5_7)
+		if not var_6_6 then
+			if var_6_7 then
+				pg.TipsMgr.GetInstance():ShowTips(var_6_7)
 			end
 
 			return
 		end
 
 		if self.selectedMax == 0 or self:GetSelectCount() < self.selectedMax then
-			table.insert(self.selectedMarks, var_5_0)
+			table.insert(self.selectedMarks, var_6_0)
 		else
 			pg.TipsMgr.GetInstance():ShowTips(i18n("ship_dockyardScene_error_choiseRoleLess", self.selectedMax))
 
@@ -119,15 +122,15 @@ function PlayerVitaeDockyardScene:GetSelectCount()
 end
 
 function PlayerVitaeDockyardScene:GetConfirmSelect()
-	local var_9_0 = {}
+	local var_10_0 = {}
 
-	for iter_9_0, iter_9_1 in ipairs(self.selectedIds) do
-		table.insert(var_9_0, ShipPhantom.PackMark(iter_9_1, 0))
+	for iter_10_0, iter_10_1 in ipairs(self.selectedIds) do
+		table.insert(var_10_0, ShipPhantom.PackMark(iter_10_1, 0))
 	end
 
-	table.insertto(var_9_0, self.selectedMarks)
+	table.insertto(var_10_0, self.selectedMarks)
 
-	return var_9_0
+	return var_10_0
 end
 
 return PlayerVitaeDockyardScene
