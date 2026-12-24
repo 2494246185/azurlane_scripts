@@ -72,6 +72,7 @@ end
 function SpineAnimChar:SetParent(arg_11_1, arg_11_2)
 	if not self:isComplete() then
 		self.loadedParent = arg_11_1
+		self.loadedParentFlag = arg_11_2
 
 		return
 	end
@@ -232,21 +233,22 @@ function SpineAnimChar:start(arg_31_1)
 	self._skeletonAnimation = arg_31_1:GetComponent("SkeletonAnimation")
 
 	if self.loadedParent then
-		self:setParent(arg_31_1, self.parent)
-
 		self.loadedParent = nil
+		self.loadedParentFlag = nil
+
+		self:SetParent(self.loadedParent, self.loadedParentFlag)
 	end
 
 	if self.loadedScale then
-		self:setScale(self.loadedScale)
-
 		self.loadedScale = nil
+
+		self:SetLocalScale(self.loadedScale)
 	end
 
 	if self.loadedPosition then
-		self:setPosition(self.loadedPosition)
-
 		self.loadedPosition = nil
+
+		self:SetLocalPosition(self.loadedPosition)
 	end
 end
 

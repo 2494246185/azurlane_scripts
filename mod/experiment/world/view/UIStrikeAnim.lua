@@ -23,36 +23,47 @@ function UIStrikeAnim:Setup(arg_1_1, arg_1_2)
 end
 
 function UIStrikeAnim:LoadBack()
-	if self.transform and self.painting and self.char then
+	if self.transform and self.painting and self.char and self.char:isComplete() then
 		self:Init()
 		self:DispatchEvent(UIStrikeAnim.EventLoaded)
 	end
 end
 
 function UIStrikeAnim:Load()
-	UIStrikeAnim.super.Load(self)
+	if self.requestLoad then
+		self:GetLoader():CancelRequest(self.requestLoad)
+
+		self.requestLoad = nil
+	end
+
+	self.requestLoad = self:GetLoader():GetPrefab("ui/" .. self.prefab, "", true, function(arg_4_0)
+		self.transform = arg_4_0.transform
+
+		self:LoadBack()
+	end)
+
 	self:ReloadShip(self.shipVO)
 end
 
-function UIStrikeAnim:ReloadShip(arg_4_1)
-	self.shipVO = arg_4_1
+function UIStrikeAnim:ReloadShip(arg_5_1)
+	self.shipVO = arg_5_1
 	self.aniEvent = nil
 	self.painting = nil
 	self.char = nil
 
 	assert(not self.requestPainting)
 
-	self.requestPainting = self:GetLoader():GetPainting(arg_4_1:getPainting(), true, function(arg_5_0)
-		self.painting = arg_5_0
+	self.requestPainting = self:GetLoader():GetPainting(arg_5_1:getPainting(), true, function(arg_6_0)
+		self.painting = arg_6_0
 
-		ShipExpressionHelper.SetExpression(self.painting, arg_4_1:getPainting())
+		ShipExpressionHelper.SetExpression(self.painting, arg_5_1:getPainting())
 		self:LoadBack()
 	end)
 	self.char = SpineAnimChar.New()
 
-	self.char:SetPaint(arg_4_1:getPrefab())
-	self.char:Load(true, function(arg_6_0)
-		self.char = arg_6_0
+	self.char:SetPaint(arg_5_1:getPrefab())
+	self.char:Load(true, function(arg_7_0)
+		self.char = arg_7_0
 
 		self.char:SetLocalScale(Vector3.one)
 		self:LoadBack()
@@ -73,28 +84,28 @@ function UIStrikeAnim:UnloadShipVO()
 	self.char = nil
 end
 
-function UIStrikeAnim:Play(arg_8_1)
+function UIStrikeAnim:Play(arg_9_1)
 	self.playing = true
 
-	function self.onStart(arg_9_0)
+	function self.onStart(arg_10_0)
 		self.char:SetAction("attack", 0)
 
 		self.skelegraph.freeze = true
 	end
 
-	function self.onTrigger(arg_10_0)
+	function self.onTrigger(arg_11_0)
 		self.skelegraph.freeze = false
 
-		self.char:SetActionCallBack(function(arg_11_0)
-			if arg_11_0 == "action" then
+		self.char:SetActionCallBack(function(arg_12_0)
+			if arg_12_0 == "action" then
 				-- block empty
-			elseif arg_11_0 == "finish" then
+			elseif arg_12_0 == "finish" then
 				self.skelegraph.freeze = true
 			end
 		end)
 	end
 
-	self.onEnd = arg_8_1
+	self.onEnd = arg_9_1
 
 	self:Update()
 end
@@ -114,11 +125,11 @@ end
 function UIStrikeAnim:Init()
 	setActive(self.transform, false)
 
-	local var_13_0 = self.transform:Find("ship")
+	local var_14_0 = self.transform:Find("ship")
 
 	setParent(self.painting, self.transform:Find("mask/painting"):Find("fitter"), false)
-	self.char:SetParent(var_13_0)
-	setActive(var_13_0, false)
+	self.char:SetParent(var_14_0)
+	setActive(var_14_0, false)
 	setActive(self.transform:Find("torpedo"), false)
 
 	self.skelegraph = self.char:GetSkeletonGraphic()
