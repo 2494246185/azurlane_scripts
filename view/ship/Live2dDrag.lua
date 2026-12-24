@@ -995,6 +995,13 @@ function Live2dDrag:setParameterValue(arg_50_1, arg_50_2)
 	if arg_50_2 then
 		self.parameterSmooth = arg_50_2
 	end
+
+	if self.actionTrigger.max_reset and self.actionTrigger.max_reset == 1 and self.parameterValue == self.range[2] then
+		self.parameterValue = self.startValue
+		self.parameterTargetValue = self.startValue
+
+		print("达到最大值，参数重设为" .. self.startValue)
+	end
 end
 
 function Live2dDrag:updateActiveState()

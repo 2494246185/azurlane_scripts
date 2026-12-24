@@ -334,6 +334,10 @@ function Dorm3dHxHelper:GetHolyLightScreenShotInfo()
 			local var_22_3, var_22_4, var_22_5 = var_22_2:GetComponent(typeof(HolyLightController)):GetScreenShotInfo(nil, nil)
 
 			if var_22_3 then
+				if not SystemInfo.graphicsUVStartsAtTop then
+					var_22_4.w = 1 - var_22_4.w - var_22_4.y
+				end
+
 				table.insert(var_22_0, var_22_4)
 				table.insert(var_22_1, var_22_5)
 			end

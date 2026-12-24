@@ -45,6 +45,11 @@ function Dorm3dPhotoLayer:init()
 	self.btnZone = self._tf:Find("Center/Zone")
 	self.btnAr = self._tf:Find("Center/Ar")
 	self.ARchecker = GetComponent(self.btnAr.gameObject, "ARChecker")
+
+	if PLATFORM == PLATFORM_OPENHARMONY then
+		setActive(self.btnAr, false)
+	end
+
 	self.btnAnimSpeed = self._tf:Find("Center/AnimSpeed")
 	self.listAnimSpeed = self.btnAnimSpeed:Find("Bar")
 
