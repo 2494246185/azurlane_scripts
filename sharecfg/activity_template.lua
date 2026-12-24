@@ -1328,6 +1328,7 @@ pg.activity_template.all = {
 	51226,
 	51227,
 	51228,
+	51229,
 	51692,
 	51693,
 	51694,
@@ -1339,6 +1340,8 @@ pg.activity_template.all = {
 	51702,
 	51703,
 	51704,
+	51706,
+	51707,
 	7000,
 	7011,
 	7012,
@@ -1377,6 +1380,7 @@ pg.activity_template.all = {
 	7505,
 	7506,
 	7507,
+	7508,
 	8042,
 	8043,
 	8044,
@@ -2587,6 +2591,7 @@ pg.activity_template.get_id_list_by_type = {
 		51695,
 		7506,
 		7507,
+		7508,
 		6000,
 		6001,
 		6002,
@@ -2943,6 +2948,7 @@ pg.activity_template.get_id_list_by_type = {
 		51090,
 		51115,
 		51213,
+		51706,
 		100002
 	},
 	[58] = {
@@ -3034,7 +3040,8 @@ pg.activity_template.get_id_list_by_type = {
 	[63] = {
 		5142,
 		5720,
-		50298
+		50298,
+		51707
 	},
 	[64] = {
 		5188,
@@ -3586,6 +3593,9 @@ pg.activity_template.get_id_list_by_type = {
 	},
 	[137] = {
 		51131
+	},
+	[138] = {
+		51229
 	},
 	[140] = {
 		50602
@@ -42371,9 +42381,9 @@ end)()
 					24
 				},
 				{
-					23,
-					59,
-					59
+					12,
+					0,
+					0
 				}
 			}
 		},
@@ -42417,9 +42427,9 @@ end)()
 					24
 				},
 				{
-					23,
-					59,
-					59
+					12,
+					0,
+					0
 				}
 			}
 		},
@@ -42469,9 +42479,9 @@ end)()
 					24
 				},
 				{
-					23,
-					59,
-					59
+					12,
+					0,
+					0
 				}
 			}
 		},
@@ -43492,7 +43502,7 @@ end)()
 		type = 21,
 		login_pop = 0,
 		config_id = 3,
-		is_show = 8,
+		is_show = 10,
 		config_client = "",
 		title_res_tag = "BlackSunCoreActivityUI_subtitle_10",
 		id = 51413,
@@ -44316,7 +44326,7 @@ end)()
 		type = 103,
 		login_pop = 0,
 		config_id = 0,
-		is_show = 6,
+		is_show = 7,
 		title_res_tag = "BlackSunCoreActivityUI_subtitle_8",
 		id = 51225,
 		page_core = "BlackSunCoreActivityUI",
@@ -44591,6 +44601,65 @@ end)()
 					59
 				}
 			}
+		}
+	}
+	pg.base.activity_template[51229] = {
+		mark = 20261224,
+		type = 138,
+		login_pop = 0,
+		config_id = 0,
+		is_show = 12,
+		config_client = "",
+		title_res_tag = "BlackSunBCoreActivityUI_subtitle_5",
+		id = 51229,
+		page_core = "BlackSunBCoreActivityUI",
+		config_data = {
+			3,
+			{
+				2,
+				15006,
+				1
+			},
+			{
+				805033,
+				499111,
+				1299011,
+				299061,
+				399081,
+				899051,
+				102332
+			}
+		},
+		time = {
+			"timer",
+			{
+				{
+					2026,
+					12,
+					24
+				},
+				{
+					0,
+					0,
+					0
+				}
+			},
+			{
+				{
+					2026,
+					12,
+					30
+				},
+				{
+					23,
+					59,
+					59
+				}
+			}
+		},
+		page_info = {
+			class_name = "MainBuySkinGiveGiftMainPage",
+			ui_name = "MainBuySkinGiveGiftMainPage"
 		}
 	}
 	pg.base.activity_template[51692] = {
@@ -45053,7 +45122,7 @@ end)()
 		type = 18,
 		login_pop = 0,
 		config_id = 3,
-		is_show = 7,
+		is_show = 8,
 		title_res_tag = "BlackSunCoreActivityUI_subtitle_3",
 		id = 51695,
 		page_core = "BlackSunCoreActivityUI",
@@ -45242,7 +45311,7 @@ end)()
 		type = 87,
 		login_pop = 0,
 		config_id = 42,
-		is_show = 8,
+		is_show = 9,
 		config_client = "",
 		title_res_tag = "BlackSunCoreActivityUI_subtitle_4",
 		id = 51698,
@@ -45437,51 +45506,166 @@ end)()
 	}
 	pg.base.activity_template[51704] = {
 		mark = 20261210,
-		page_info = "",
-		time = "stop",
 		type = 86,
 		login_pop = 0,
-		config_id = 1,
-		is_show = 4,
-		title_res_tag = "",
+		config_id = 2,
+		is_show = 0,
+		title_res_tag = "BlackSunCoreActivityUI_subtitle_11",
 		id = 51704,
-		page_core = "",
+		page_core = "BlackSunCoreActivityUI",
 		config_data = {
-			25084,
-			25085,
-			25086,
-			25087,
-			25087
+			28886,
+			28887,
+			28888,
+			28889,
+			28890,
+			28891,
+			28892,
+			28893
 		},
-		config_client = {
-			story = {
+		time = {
+			"timer",
+			{
 				{
-					"JINTIANQINGZHUIRUZHECHANGLANGMAN5"
+					2026,
+					12,
+					24
 				},
 				{
-					"JINTIANQINGZHUIRUZHECHANGLANGMAN6"
-				},
-				{
-					"JINTIANQINGZHUIRUZHECHANGLANGMAN7"
-				},
-				{
-					"JINTIANQINGZHUIRUZHECHANGLANGMAN8"
-				},
-				{
-					"JINTIANQINGZHUIRUZHECHANGLANGMAN9"
-				},
-				{
-					"JINTIANQINGZHUIRUZHECHANGLANGMAN9"
-				},
-				{
-					"JINTIANQINGZHUIRUZHECHANGLANGMAN9"
-				},
-				{
-					"JINTIANQINGZHUIRUZHECHANGLANGMAN9"
+					0,
+					0,
+					0
 				}
 			},
-			first_story = ”JINTIANQINGZHUIRUZHECHANGLANGMAN1”,
-			end_story = ”JINTIANQINGZHUIRUZHECHANGLANGMAN2”
+			{
+				{
+					2026,
+					12,
+					30
+				},
+				{
+					23,
+					59,
+					59
+				}
+			}
+		},
+		page_info = {
+			class_name = "BlackSunSkinMagazinePage",
+			ui_name = "BlackSunSkinMagazinePage"
+		},
+		config_client = {
+			end_story = "JINTIANQINGZHUIRUZHECHANGLANGMAN4",
+			first_story = "JINTIANQINGZHUIRUZHECHANGLANGMAN3",
+			story = {
+				{
+					"JINTIANQINGZHUIRUZHECHANGLANGMAN17"
+				},
+				{
+					"JINTIANQINGZHUIRUZHECHANGLANGMAN15"
+				},
+				{
+					"JINTIANQINGZHUIRUZHECHANGLANGMAN16"
+				},
+				{
+					"JINTIANQINGZHUIRUZHECHANGLANGMAN14"
+				},
+				{
+					"JINTIANQINGZHUIRUZHECHANGLANGMAN11"
+				},
+				{
+					"JINTIANQINGZHUIRUZHECHANGLANGMAN12"
+				},
+				{
+					"JINTIANQINGZHUIRUZHECHANGLANGMAN13"
+				},
+				{
+					"JINTIANQINGZHUIRUZHECHANGLANGMAN10"
+				}
+			}
+		}
+	}
+	pg.base.activity_template[51706] = {
+		mark = 20261224,
+		page_info = "",
+		type = 57,
+		login_pop = 0,
+		config_id = 81,
+		is_show = 0,
+		config_client = "",
+		title_res_tag = "",
+		id = 51706,
+		page_core = "",
+		config_data = {},
+		time = {
+			"timer",
+			{
+				{
+					2026,
+					12,
+					24
+				},
+				{
+					0,
+					0,
+					0
+				}
+			},
+			{
+				{
+					2027,
+					1,
+					7
+				},
+				{
+					12,
+					0,
+					0
+				}
+			}
+		}
+	}
+	pg.base.activity_template[51707] = {
+		mark = 20261224,
+		type = 63,
+		login_pop = 0,
+		config_id = 8,
+		is_show = 6,
+		config_client = "",
+		title_res_tag = "BlackSunCoreActivityUI_subtitle_12",
+		id = 51707,
+		page_core = "BlackSunCoreActivityUI",
+		config_data = {},
+		time = {
+			"timer",
+			{
+				{
+					2026,
+					12,
+					24
+				},
+				{
+					0,
+					0,
+					0
+				}
+			},
+			{
+				{
+					2027,
+					1,
+					7
+				},
+				{
+					12,
+					0,
+					0
+				}
+			}
+		},
+		page_info = {
+			class_name = "WinterFestival2026ShrinePage",
+			ui_name = "WinterFestival2026ShrinePage"
 		}
 	}
 	pg.base.activity_template[7000] = {
@@ -47771,6 +47955,84 @@ end)()
 			}
 		}
 	}
+	pg.base.activity_template[7508] = {
+		mark = 20261224,
+		type = 18,
+		login_pop = 99,
+		config_id = 3,
+		is_show = 44,
+		title_res_tag = "DormTaskThree",
+		id = 7508,
+		page_core = "",
+		config_data = {
+			{
+				27430,
+				27431,
+				27432,
+				27433,
+				27434,
+				27435,
+				27436
+			}
+		},
+		time = {
+			"timer",
+			{
+				{
+					2026,
+					12,
+					24
+				},
+				{
+					0,
+					0,
+					0
+				}
+			},
+			{
+				{
+					2027,
+					1,
+					7
+				},
+				{
+					12,
+					0,
+					0
+				}
+			}
+		},
+		page_info = {
+			class_name = "DormTaskThreePage",
+			ui_name = "DormTaskThreePage"
+		},
+		config_client = {
+			subType = 1,
+			unlock_task = {
+				{
+					27430
+				},
+				{
+					27431
+				},
+				{
+					27432
+				},
+				{
+					27433
+				},
+				{
+					27434
+				},
+				{
+					27435
+				},
+				{
+					27436
+				}
+			}
+		}
+	}
 	pg.base.activity_template[8042] = {
 		mark = 20231123,
 		page_info = "",
@@ -49771,6 +50033,8 @@ end)()
 			ui_name = "NewServerMainPage"
 		}
 	}
+end)()
+;(function()
 	pg.base.activity_template[8085] = {
 		mark = 20241121,
 		page_info = "",
@@ -50019,8 +50283,6 @@ end)()
 			ui_name = "NewServerLoginPage"
 		}
 	}
-end)()
-;(function()
 	pg.base.activity_template[8091] = {
 		mark = 20250424,
 		page_info = "",
@@ -55521,6 +55783,8 @@ end)()
 			{}
 		}
 	}
+end)()
+;(function()
 	pg.base.activity_template[2037] = {
 		mark = 20190131,
 		page_info = "",
@@ -55589,8 +55853,6 @@ end)()
 			{}
 		}
 	}
-end)()
-;(function()
 	pg.base.activity_template[2042] = {
 		mark = 20190520,
 		page_info = "",
@@ -59388,6 +59650,8 @@ end)()
 			}
 		}
 	}
+end)()
+;(function()
 	pg.base.activity_template[1000007] = {
 		mark = 20261008,
 		page_info = "",
@@ -59537,8 +59801,6 @@ end)()
 		page_core = "",
 		config_data = {}
 	}
-end)()
-;(function()
 	pg.base.activity_template[1000011] = {
 		mark = 20261008,
 		time = "stop",
@@ -62505,6 +62767,8 @@ end)()
 		page_core = "",
 		config_data = {}
 	}
+end)()
+;(function()
 	pg.base.activity_template[1000141] = {
 		mark = 20261203,
 		time = "stop",
@@ -62655,8 +62919,6 @@ end)()
 			entrance_bg = "activitybanner/temp1068"
 		}
 	}
-end)()
-;(function()
 	pg.base.activity_template[1000145] = {
 		mark = 20261203,
 		page_info = "",

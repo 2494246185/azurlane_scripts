@@ -117,16 +117,15 @@ function BattleSkillCLSArea:doCLS(arg_4_1)
 			for iter_8_0, iter_8_1 in ipairs(arg_8_0) do
 				if iter_8_1.Active then
 					local var_8_0 = var_4_0:GetUnitList()[iter_8_1.UID]
-					local var_8_1 = math.floor(self._damageDiveDMGRate[var_8_0:GetCurrentOxyState()] * var_4_3)
 
-					var_4_0:HandleDirectDamage(var_8_0, var_4_3)
+					var_4_0:HandleDirectDamage(var_8_0, (math.floor(self._damageDiveDMGRate[var_8_0:GetCurrentOxyState()] * var_4_3)))
 					var_0_0.Battle.PlayBattleSFX(self._damageSFX)
 
 					if self._damageBuffID and var_8_0:IsAlive() then
-						local var_8_2 = var_0_0.Battle.BattleBuffUnit.New(self._damageBuffID, nil, arg_4_1)
+						local var_8_1 = var_0_0.Battle.BattleBuffUnit.New(self._damageBuffID, nil, arg_4_1)
 
-						var_8_2:SetOrb(arg_4_1, self._damageBuffLV or 1)
-						var_8_0:AddBuff(var_8_2)
+						var_8_1:SetOrb(arg_4_1, self._damageBuffLV or 1)
+						var_8_0:AddBuff(var_8_1)
 					end
 				end
 			end

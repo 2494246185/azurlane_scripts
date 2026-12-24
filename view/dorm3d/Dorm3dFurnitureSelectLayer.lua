@@ -564,6 +564,14 @@ function Dorm3dFurnitureSelectLayer:UpdateViewFurnitureItem(arg_66_1)
 
 			self:UpdateView()
 		end
+
+		local var_68_1 = var_66_0.template:getConfig("camera")
+
+		if var_68_1 and var_68_1 ~= "" then
+			self.scene:SwitchFurnitureCamera(var_68_1)
+		elseif self.normalZones[self.zoneIndex] then
+			self.scene:SwitchFurnitureZone(self.normalZones[self.zoneIndex])
+		end
 	end)
 
 	local var_66_7 = var_66_0.count == 0 and var_66_0.template:GetShopID() or 0

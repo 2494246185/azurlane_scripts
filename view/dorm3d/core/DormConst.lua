@@ -42,6 +42,8 @@ DormConst.BONE_TO_TOUCH = {
 function DormConst.GetDefaultSystemClasses()
 	return {
 		FurnitureSystem,
+		DormEffectSystem,
+		DormIkShortTimelineSystem,
 		SlideExtraSystem,
 		Dorm3dStockingMgr,
 		TeleportSystem,

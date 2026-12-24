@@ -29,7 +29,11 @@ function ys.Battle.BattleDataProxy.ClearFormulas(arg_5_0)
 	arg_5_0._calculateDamageCrush = nil
 end
 
-function ys.Battle.BattleDataProxy.HandleBulletHit(arg_6_0, arg_6_1, arg_6_2)
+function ys.Battle.BattleDataProxy:HandleBulletHit(arg_6_1, arg_6_2)
+	if arg_6_1 and (arg_6_1._disposed or not self._bulletList[arg_6_1:GetUniqueID()]) then
+		return false
+	end
+
 	if not arg_6_2 then
 		assert(false, "HandleBulletHit, but no vehicleData")
 

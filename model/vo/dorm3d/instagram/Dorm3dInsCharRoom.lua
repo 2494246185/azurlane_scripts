@@ -8,7 +8,7 @@ function Dorm3dInsCharRoom:Ctor(arg_1_1)
 end
 
 function Dorm3dInsCharRoom:GetName()
-	return ShipGroup.getDefaultShipNameByGroupID(self.groupId)
+	return Apartment.GetName(self.groupId)
 end
 
 function Dorm3dInsCharRoom:GetFurnitureNum()

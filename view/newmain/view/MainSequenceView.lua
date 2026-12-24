@@ -25,6 +25,7 @@ function MainSequenceView:Ctor()
 		MainReplaceFoodSequence.New(),
 		MainOverDueEquipmentSequence.New(),
 		MainSkinDiscountItemTipSequence.New(),
+		MainBuySkinGiveGiftTipSequence.New(),
 		MainOverDueSkinDiscountItemSequence.New(),
 		MainOverDueAttireSequence.New(),
 		MainOverDueSkinSequence.New(),

@@ -373,8 +373,34 @@ end
 
 function BattleCldSystem:HandleWallCldWithBullet(arg_19_1, arg_19_2)
 	for iter_19_0 = 1, #arg_19_2 do
-		if arg_19_2[iter_19_0].data.type == var_0_1.CldType.BULLET and arg_19_2[iter_19_0].data.Active == true and arg_19_2[iter_19_0].data.ImmuneCLD == false and not self._proxy:HandleWallHitByBullet(arg_19_1, (self:GetBullet(arg_19_2[iter_19_0].data.UID))) then
-			return
+		if arg_19_2[iter_19_0].data.type == var_0_1.CldType.BULLET and arg_19_2[iter_19_0].data.Active == true and arg_19_2[iter_19_0].data.ImmuneCLD == false then
+			local var_19_0 = self:GetBullet(arg_19_2[iter_19_0].data.UID)
+
+			if not var_19_0 and not arg_19_1._missingBulletTraceLogged then
+				arg_19_1._missingBulletTraceLogged = true
+
+				local var_19_1 = arg_19_1:GetHost()
+				local var_19_2 = self._proxy:GetWallList()
+				local var_19_3 = self._proxy:GetBulletList()
+				local var_19_4 = tostring(Time.frameCount)
+				local var_19_5 = tostring(arg_19_1:GetUniqueID())
+				local var_19_6 = tostring(arg_19_1)
+				local var_19_7 = tostring(var_19_1)
+				local var_19_10
+
+				if var_19_1 then
+					::label_19_0::
+
+					var_19_10 = var_19_1._tempData and var_19_1._tempData.id
+				end
+
+				originalPrint(string.format("[WallBulletTrace] frame=%s wallUID=%s wall=%s host=%s hostType=%s buff=%s effect=%s remaining=%s wallMatch=%s bulletUID=%s bullet=%s node=%s nodeData=%s area=%s active=%s immune=%s iff=%s index=%s count=%s cldSystem=%s proxy=%s bulletList=%s", var_19_4, var_19_5, var_19_6, var_19_7, tostring(var_19_1 and var_19_1.__name), tostring(var_19_1 and var_19_1._buffID), tostring(var_19_10), tostring(var_19_1 and var_19_1._count), tostring(var_19_2 and var_19_2[arg_19_1:GetUniqueID()] == arg_19_1), tostring(arg_19_2[iter_19_0].data.UID), tostring(var_19_0), tostring(arg_19_2[iter_19_0]), tostring(arg_19_2[iter_19_0].data), tostring(arg_19_2[iter_19_0].area), tostring(arg_19_2[iter_19_0].data.Active), tostring(arg_19_2[iter_19_0].data.ImmuneCLD), tostring(arg_19_2[iter_19_0].data.IFF), tostring(iter_19_0), tostring(#arg_19_2), tostring(self), tostring(self._proxy), tostring(var_19_3)))
+				originalPrint(debug.traceback("[WallBulletTrace] active node without bullet", 2))
+			end
+
+			if not self._proxy:HandleWallHitByBullet(arg_19_1, var_19_0) then
+				return
+			end
 		end
 	end
 end

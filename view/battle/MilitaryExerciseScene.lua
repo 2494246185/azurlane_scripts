@@ -282,7 +282,7 @@ function MilitaryExerciseScene:updateRecoverTime(arg_32_1)
 	local var_32_0 = findTF(self.seasonInfoPanel, "recover_container/time")
 
 	if arg_32_1 == 0 then
-		setText(var_32_0, "")
+		setTextWithFontRuns(var_32_0, "", true)
 
 		return
 	end
@@ -291,11 +291,13 @@ function MilitaryExerciseScene:updateRecoverTime(arg_32_1)
 		local var_33_0 = arg_32_1 - pg.TimeMgr.GetInstance():GetServerTime()
 
 		if var_33_0 > 0 then
-			setText(var_32_0, i18n("exercise_count_recover_tip", pg.TimeMgr.GetInstance():DescCDTime(var_33_0)))
+			setTextWithFontRuns(var_32_0, i18n("exercise_count_recover_tip", pg.TimeMgr.GetInstance():DescCDTime(var_33_0)), true)
 		else
 			self.recoverTimer:Stop()
 
 			self.recoverTimer = nil
+
+			setTextWithFontRuns(var_32_0, "", true)
 		end
 	end, 1, -1)
 

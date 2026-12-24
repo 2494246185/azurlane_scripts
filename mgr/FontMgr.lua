@@ -105,7 +105,7 @@ function pg.FontMgr.SplitTextAtFirstHan(arg_7_0)
 	return string.sub(arg_7_0, 1, var_7_0 - 1), string.sub(arg_7_0, var_7_0), var_7_0
 end
 
-function pg.FontMgr.SplitTextFontRuns(arg_8_0, arg_8_1)
+function pg.FontMgr.SplitTextFontRuns(arg_8_0, arg_8_1, arg_8_2)
 	local var_8_0 = {}
 	local var_8_1 = {}
 	local var_8_2
@@ -172,14 +172,16 @@ function pg.FontMgr.SplitTextFontRuns(arg_8_0, arg_8_1)
 			var_8_6 = var_8_7 + 1
 		else
 			local var_8_15 = string.byte(arg_8_0, var_8_6)
-			local var_8_16 = var_8_15 >= 128
+			local var_8_16 = var_8_15 < 192 and 1 or var_8_15 < 224 and 2 or var_8_15 < 240 and 3 or 4
+			local var_8_17 = string.sub(arg_8_0, var_8_6, var_8_6 + (var_8_15 < 192 and 1 or var_8_15 < 224 and 2 or var_8_15 < 240 and 3 or 4) - 1)
+			local var_8_18 = var_8_15 >= 128 and (not arg_8_2 or var_0_0.FindFirstHanPosition(var_8_17) ~= nil)
 
-			if var_8_2 and var_8_3 ~= var_8_16 then
+			if var_8_2 and var_8_3 ~= var_8_18 then
 				var_8_5()
 			end
 
 			if not var_8_2 then
-				var_8_3 = var_8_16
+				var_8_3 = var_8_18
 				var_8_2 = {}
 
 				for iter_8_0, iter_8_1 in ipairs(var_8_1) do
@@ -187,10 +189,8 @@ function pg.FontMgr.SplitTextFontRuns(arg_8_0, arg_8_1)
 				end
 			end
 
-			local var_8_17 = var_8_15 < 192 and 1 or var_8_15 < 224 and 2 or var_8_15 < 240 and 3 or 4
-
-			var_8_2[#var_8_2 + 1] = string.sub(arg_8_0, var_8_6, var_8_6 + (var_8_15 < 192 and 1 or var_8_15 < 224 and 2 or var_8_15 < 240 and 3 or 4) - 1)
-			var_8_6 = var_8_6 + var_8_17
+			var_8_2[#var_8_2 + 1] = var_8_17
+			var_8_6 = var_8_6 + var_8_16
 		end
 	end
 

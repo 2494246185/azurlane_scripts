@@ -135,13 +135,21 @@ function CarWashTimelineSystem:LoadTransitionAsset(arg_12_1, arg_12_2)
 	local var_12_1 = CarWashTimelineSystem.DEFAULT_TRANSITION_ASSETS[arg_12_1.type]
 
 	assert(CarWashTimelineSystem.DEFAULT_TRANSITION_ASSETS[arg_12_1.type], "CarWash transition asset path is nil: " .. tostring(arg_12_1.type))
-	self:GetLoader():GetAsset(var_12_1, "", typeof(UnityEngine.Playables.PlayableAsset), true, function(arg_13_0)
-		assert(arg_13_0, "CarWash transition asset load failed: " .. tostring(var_12_1))
 
-		self.transitionAssets[var_12_0] = arg_13_0
+	local var_12_2 = false
 
-		existCall(arg_12_2, arg_13_0)
-	end)
+	if not false then
+		self.transitionLoad = self:GetLoader():GetAsset(var_12_1, "", typeof(UnityEngine.Playables.PlayableAsset), true, function(arg_13_0)
+			var_12_2 = true
+			self.transitionLoad = nil
+
+			assert(arg_13_0, "CarWash transition asset load failed: " .. tostring(var_12_1))
+
+			self.transitionAssets[var_12_0] = arg_13_0
+
+			existCall(arg_12_2, arg_13_0)
+		end)
+	end
 end
 
 function CarWashTimelineSystem:OnTransitionSignal(arg_14_1)
@@ -206,6 +214,12 @@ function CarWashTimelineSystem:OnTransitionEnd(arg_17_1)
 end
 
 function CarWashTimelineSystem:StopTransition()
+	if self.transitionLoad then
+		self:GetLoader():CancelRequest(self.transitionLoad)
+
+		self.transitionLoad = nil
+	end
+
 	if self.transitionPlayer then
 		self.transitionPlayer:SetSpeed(1)
 		self.transitionPlayer:Stop()

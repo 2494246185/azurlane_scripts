@@ -18,6 +18,9 @@ function CarWashBaseSystem:WrapContext(arg_1_1)
 		GetLadyGO = function()
 			return arg_1_1.ladyGO
 		end,
+		GetExtraProps = function()
+			return arg_1_1.extraProps
+		end,
 		GetGameConfig = function()
 			return arg_1_1.contextData.gameConfig
 		end,
@@ -25,7 +28,7 @@ function CarWashBaseSystem:WrapContext(arg_1_1)
 			return arg_1_1.contextData
 		end,
 		GetLoader = function()
-			return arg_1_1._loader
+			return arg_1_1.dormLoader
 		end,
 		GetHxHelper = function()
 			return arg_1_1.hxHelper
@@ -54,6 +57,10 @@ end
 
 function CarWashBaseSystem:GetLadyGO()
 	return self.context:GetLadyGO()
+end
+
+function CarWashBaseSystem:GetExtraProps()
+	return self.context:GetExtraProps()
 end
 
 function CarWashBaseSystem:GetGameConfig()

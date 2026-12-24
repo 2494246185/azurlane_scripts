@@ -38,7 +38,7 @@ function FurnitureSlideExtraLayer:InitUI()
 
 		if arg_5_0 == UIItemList.EventUpdate then
 			GetImageSpriteFromAtlasAsync(pg.dorm3d_resource[pg.dorm3d_resource.get_id_list_by_ship_group[self.slideList[arg_5_1 + 1]][2]].head_Icon, "", arg_5_2:Find("icon"), true)
-			setText(arg_5_2:Find("name"), ShipGroup.getDefaultShipNameByGroupID(self.slideList[arg_5_1 + 1]))
+			setText(arg_5_2:Find("name"), Apartment.GetName(self.slideList[arg_5_1 + 1]))
 			onButton(self, arg_5_2, function()
 				self:emit(FurnitureSlideExtraMediator.GO_SLIDE_PERFORMANCE, var_5_0)
 			end, SFX_DORM_CLICK)

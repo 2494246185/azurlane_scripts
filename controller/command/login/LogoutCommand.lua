@@ -56,6 +56,7 @@ function LogoutCommand:execute(arg_1_1)
 	ActivityMainScene.FetchReturnersTime = nil
 	ActivityMainScene.Data2Time = nil
 	MainSkinDiscountItemTipSequence.TipFlag = nil
+	MainBuySkinGiveGiftTipSequence.TipFlag = nil
 	MainPrevPeriodCrusingChargeTipSequence.TIP = true
 	COMBAT_SKIN_KEY = nil
 

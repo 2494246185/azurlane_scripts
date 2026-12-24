@@ -215,7 +215,9 @@ function GameHallContainerUI:setCharSit(arg_9_1, arg_9_2)
 
 	local var_9_0 = arg_9_1.model
 
-	arg_9_1.model:SetLocalScale(var_0_2)
+	arg_9_1.curScale.x = var_0_2.x
+
+	var_9_0:SetLocalScale(arg_9_1.curScale)
 	self:setCharAction(var_9_0, "sit", 0, nil)
 	self:setAnimAction(arg_9_2.anim, "sit", 0, nil)
 

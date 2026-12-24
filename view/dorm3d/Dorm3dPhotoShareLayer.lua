@@ -161,14 +161,28 @@ function Dorm3dPhotoShareLayer:LoadFrame(arg_13_1, arg_13_2, arg_13_3)
 		return
 	end
 
+	local var_13_4 = self.selectFrameId
+
 	if self.loadingDic[self.selectFrameId] then
+		self.loadingDic[var_13_4] = var_13_3
+
 		return
 	end
 
-	local var_13_4 = self.selectFrameId
+	self.loadingDic[var_13_4] = var_13_3
 
-	LoadAnyAsync("ui/" .. var_13_0.frameTfName, "", nil, function(arg_15_0)
-		self.loadingDic[var_13_4] = false
+	Dorm3dLoader.LoadFrameInstance("ui/" .. var_13_0.frameTfName, function(arg_15_0)
+		self.loadingDic[var_13_4] = nil
+
+		if IsNil(arg_15_0) then
+			return
+		end
+
+		if self.exited then
+			Object.Destroy(arg_15_0)
+
+			return
+		end
 
 		setParent(arg_15_0, self.photoAdapter)
 
@@ -177,7 +191,7 @@ function Dorm3dPhotoShareLayer:LoadFrame(arg_13_1, arg_13_2, arg_13_3)
 		self.frameDic[var_13_4] = arg_15_0.transform
 
 		if self.selectFrameId == var_13_4 then
-			var_13_3(var_15_0)
+			self.loadingDic[var_13_4](var_15_0)
 		else
 			setActive(var_15_0, false)
 		end
@@ -195,8 +209,6 @@ function Dorm3dPhotoShareLayer:LoadFrame(arg_13_1, arg_13_2, arg_13_3)
 		if var_15_2 then
 			var_15_2:GetComponent(typeof(PinchZoom)).enabled = false
 		end
-
-		var_13_3(var_15_0)
 	end)
 end
 

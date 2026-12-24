@@ -30,7 +30,7 @@ function WinterFestival2025ShrinePage:OnDataSetting()
 	self.isAchieved = self.activity.data1
 	self.playCount = self.activity.data2
 	self.startTimestamp = self.activity.data3
-	self.maxDay = self.activity:getConfig("config_id")
+	self.maxDay = pg.activity_event_count[self.activity:getConfig("config_id")].total_num
 	self.dayFromStart = pg.TimeMgr.GetInstance():DiffDay(self.startTimestamp, pg.TimeMgr.GetInstance():GetServerTime()) + 1
 	self.curDay = math.clamp(self.dayFromStart, 1, self.maxDay)
 	self.storyIDTable = {}
@@ -74,7 +74,7 @@ function WinterFestival2025ShrinePage:OnFirstFlush()
 		end
 	end, SFX_PANEL)
 	onButton(self, self.goBtn, function()
-		pg.m02:sendNotification(GAME.GO_MINI_GAME, WinterFestival2025ShrinePage.GO_MINI_GAME_ID, {})
+		pg.m02:sendNotification(GAME.GO_MINI_GAME, self.GO_MINI_GAME_ID, {})
 	end, SFX_PANEL)
 
 	local var_4_1 = {}

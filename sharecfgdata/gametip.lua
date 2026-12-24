@@ -56339,3 +56339,45 @@ end)()
 	}
 end)()
 
+(function()
+	_G.pg.base.gametip.BlackSunSkinMagazinePage_tip_readAll = {
+		tip = "阅读全部内容后解锁",
+	}
+end)()
+
+(function()
+	_G.pg.base.gametip.main_buy_skin_give_gift_tip = {
+		tip = "获得<color=#953D3A>$1</color>/$2件指定换装后可获得永恒礼盒*1",
+	}
+end)()
+
+(function()
+	_G.pg.base.gametip.common_stop_remind = {
+		tip = "不再提醒",
+	}
+end)()
+
+(function()
+	_G.pg.base.gametip.buy_skin_give_gift_title = {
+		tip = "铃音寄语",
+	}
+end)()
+
+(function()
+	_G.pg.base.gametip.dorm3d_yuekecheng_chair = {
+		tip = "客厅",
+	}
+end)()
+
+(function()
+	_G.pg.base.gametip.dorm3d_yuekecheng_bed = {
+		tip = "卧室",
+	}
+end)()
+
+(function()
+	_G.pg.base.gametip.dorm3d_yuekecheng_table = {
+		tip = "琴房",
+	}
+end)()
+

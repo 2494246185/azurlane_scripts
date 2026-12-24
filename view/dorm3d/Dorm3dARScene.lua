@@ -60,6 +60,7 @@ function Dorm3dARScene:Ctor(...)
 end
 
 function Dorm3dARScene:preload(arg_8_1)
+	self.dormLoader = Dorm3dLoader.New(self)
 	self.room = getProxy(ApartmentProxy):getRoom(self.contextData.roomId)
 
 	local var_8_0, var_8_1 = unpack(string.split(var_0_1, "|"))
@@ -113,7 +114,7 @@ function Dorm3dARScene:LoadCharacter(arg_13_1, arg_13_2)
 
 		assert(pg.dorm3d_resource[var_13_2].model_id)
 		table.insert(var_13_0, function(arg_14_0)
-			self.hxHelper:LoadMaterials(self._loader, iter_13_1, arg_14_0)
+			self.hxHelper:LoadMaterials(self.dormLoader, iter_13_1, arg_14_0)
 		end)
 
 		self.skinId = var_13_5
@@ -122,7 +123,7 @@ function Dorm3dARScene:LoadCharacter(arg_13_1, arg_13_2)
 		}
 
 		table.insert(var_13_0, function(arg_15_0)
-			self._loader:GetPrefab(string.format("dorm3d/character/%s/prefabs/%s", var_13_4, var_13_6), "", true, function(arg_16_0)
+			self.dormLoader:GetPrefab(string.format("dorm3d/character/%s/prefabs/%s", var_13_4, var_13_6), "", true, function(arg_16_0)
 				var_13_1.ladyGameObject = arg_16_0
 
 				setActive(arg_16_0.transform, false)
@@ -367,6 +368,8 @@ function Dorm3dARScene:InitARFinish()
 end
 
 function Dorm3dARScene:willExit()
+	self.dormLoader:Dispose()
+
 	self.hxHelper = nil
 
 	if self.ARCheck then

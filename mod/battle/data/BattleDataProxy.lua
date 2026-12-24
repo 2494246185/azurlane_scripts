@@ -1696,11 +1696,7 @@ function var_0_9:SpawnAirFighter(arg_95_1)
 		if var_95_2.currentNumber < var_95_2.totalNumber then
 			var_95_2.currentNumber = var_95_2.currentNumber + 1
 
-			local var_96_0 = self:CreateAirFighter(arg_95_1)
-
-			var_96_0:SetFormationOffset(var_95_1[arg_96_0])
-			var_96_0:SetFormationIndex(arg_96_0)
-			var_96_0:SetDeadCallBack(function()
+			self:CreateAirFighter(arg_95_1, var_95_1[arg_96_0], arg_96_0, function()
 				var_95_2.totalNumber = var_95_2.totalNumber - 1
 				var_95_2.currentNumber = var_95_2.currentNumber - 1
 
@@ -1708,8 +1704,7 @@ function var_0_9:SpawnAirFighter(arg_95_1)
 					index = var_95_0
 				}))
 				self:DispatchEvent(var_0_0.Event.New(var_0_1.UPDATE_AIR_SUPPORT_LABEL, {}))
-			end)
-			var_96_0:SetLiveCallBack(function()
+			end, function()
 				var_95_2.currentNumber = var_95_2.currentNumber - 1
 			end)
 		end
@@ -1817,10 +1812,14 @@ function var_0_9:CreateAircraft(arg_104_1, arg_104_2, arg_104_3, arg_104_4)
 	return var_104_1
 end
 
-function var_0_9:CreateAirFighter(arg_105_1)
+function var_0_9:CreateAirFighter(arg_105_1, arg_105_2, arg_105_3, arg_105_4, arg_105_5)
 	local var_105_0 = self:GenerateAircraftID()
 	local var_105_1 = var_0_5.CreateAirFighterUnit(var_105_0, arg_105_1)
 
+	var_105_1:SetDeadCallBack(arg_105_4)
+	var_105_1:SetLiveCallBack(arg_105_5)
+	var_105_1:SetFormationOffset(arg_105_2)
+	var_105_1:SetFormationIndex(arg_105_3)
 	self:doCreateAirUnit(var_105_0, var_105_1, var_0_3.UnitType.AIRFIGHTER_UNIT, true)
 
 	return var_105_1
@@ -1913,9 +1912,11 @@ function var_0_9:CreateBulletUnit(arg_110_1, arg_110_2, arg_110_3, arg_110_4)
 end
 
 function var_0_9:RemoveBulletUnit(arg_111_1)
-	if self._bulletList[arg_111_1] == nil then
+	if self._bulletList[arg_111_1] == nil or self._bulletList[arg_111_1]._removing then
 		return
 	end
+
+	self._bulletList[arg_111_1]._removing = true
 
 	self._bulletList[arg_111_1]:DamageUnitListWriteback()
 

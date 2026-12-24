@@ -447,7 +447,7 @@ function Dorm3dInsMainLayer:DeleteRoom(arg_63_1)
 		local var_64_1 = var_64_0:getConfig("room")
 
 		if var_64_0:isPersonalRoom() then
-			var_64_1 = ShipGroup.getDefaultShipNameByGroupID(var_64_0:getPersonalGroupId())
+			var_64_1 = Apartment.GetName(var_64_0:getPersonalGroupId())
 		end
 
 		local var_64_2 = var_64_0:isPersonalRoom() and DormGroupConst.GetDelRoomSize(string.lower(var_64_0:getConfig("resource_name")), {

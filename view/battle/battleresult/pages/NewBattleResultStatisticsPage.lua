@@ -603,7 +603,7 @@ function NewBattleResultStatisticsPage:UpdateFailedPainting(arg_63_1)
 
 		local var_64_0 = arg_64_0
 
-		setParent(arg_64_0.transform, self.paintingTr, true)
+		setParent(arg_64_0.transform, self.paintingTr)
 		var_64_0.transform:SetAsFirstSibling()
 		arg_63_1()
 	end)

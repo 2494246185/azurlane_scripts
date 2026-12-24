@@ -87,6 +87,10 @@ function BattleMissileUnit:IsOutRange()
 end
 
 function BattleMissileUnit:OutRange(arg_11_1)
+	if self._disposed then
+		return
+	end
+
 	self:DispatchEvent(var_0_0.Event.New(var_0_3.EXPLODE, {
 		UID = arg_11_1
 	}))

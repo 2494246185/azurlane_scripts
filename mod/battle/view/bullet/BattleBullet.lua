@@ -11,6 +11,9 @@ local var_0_4 = ys.Battle.BattleBullet
 
 function ys.Battle.BattleBullet.Ctor(arg_1_0)
 	var_0_4.super.Ctor(arg_1_0)
+
+	arg_1_0._disposed = false
+
 	var_0_0.EventListener.AttachEventListener(arg_1_0)
 
 	arg_1_0.resMgr = var_0_0.Battle.BattleResourceManager.GetInstance()
@@ -20,6 +23,10 @@ function ys.Battle.BattleBullet.Ctor(arg_1_0)
 end
 
 function ys.Battle.BattleBullet:Update(arg_2_1)
+	if self._disposed or not self._bulletData or not self._tf then
+		return
+	end
+
 	local var_2_0 = self._bulletData:GetSpeed()
 
 	self._calcSpeed:Set(var_2_0.x, var_2_0.y, var_2_0.z)
@@ -85,16 +92,28 @@ function ys.Battle.BattleBullet:RemoveBulletEvent()
 end
 
 function ys.Battle.BattleBullet:onBulletHit(arg_8_1)
+	if self._disposed or not self._go or IsNil(self._go) then
+		return
+	end
+
 	self:_bulletHitFunc(arg_8_1.Data.UID, arg_8_1.Data.type)
 end
 
 function ys.Battle.BattleBullet:onIntercepted()
+	if self._disposed or not self._go or IsNil(self._go) then
+		return
+	end
+
 	local var_9_0, var_9_1 = var_0_0.Battle.BattleFXPool.GetInstance():GetFX(self:GetBulletData():GetTemplate().hit_fx)
 
 	pg.EffectMgr.GetInstance():PlayBattleEffect(var_9_0, var_9_1:Add(self:GetPosition()), true)
 end
 
 function ys.Battle.BattleBullet:onOutRange(arg_10_1)
+	if self._disposed or not self._go or IsNil(self._go) then
+		return
+	end
+
 	self:DoOutRange()
 end
 
@@ -107,6 +126,8 @@ function ys.Battle.BattleBullet:GetPosition()
 end
 
 function ys.Battle.BattleBullet:Dispose()
+	self._disposed = true
+
 	if self._rotateScript then
 		self._rotateScript:SetSpeed(Vector3.zero)
 	end
@@ -148,6 +169,12 @@ function ys.Battle.BattleBullet:GetTrackFXID()
 end
 
 function ys.Battle.BattleBullet:AddModel(arg_18_1)
+	if self._disposed then
+		var_0_0.Battle.BattleResourceManager.GetInstance():DestroyOb(arg_18_1)
+
+		return false
+	end
+
 	if self._isTempGO and self._go == nil then
 		var_0_0.Battle.BattleResourceManager.GetInstance():DestroyOb(arg_18_1)
 

@@ -1,8 +1,5 @@
 local DOACoreActivityMsgBox = class("DOACoreActivityMsgBox", import("view.base.BaseSubView"))
 
-DOACoreActivityMsgBox.SKIP_TYPE_SCENE = 2
-DOACoreActivityMsgBox.SKIP_TYPE_ACTIVITY = 3
-
 function DOACoreActivityMsgBox:Ctor(arg_1_1, arg_1_2, arg_1_3)
 	DOACoreActivityMsgBox.super.Ctor(self, arg_1_1, arg_1_2, arg_1_3)
 end
@@ -58,24 +55,33 @@ function DOACoreActivityMsgBox:Show(arg_7_1)
 	UpdateOwnDisplay(self.ownTF, var_7_0)
 	changeToScrollText(self.title, var_7_0.cfg.name)
 	setText(self.desc, var_7_0.desc)
-	setActive(self.owner, false)
-	setActive(self.ownerLimit, true)
-	setText(self.ownerLimit:Find("Text"), arg_7_1.count .. "/" .. (arg_7_1.count_limit or 0))
 
-	if #arg_7_1.skipable_list > 1 then
-		self:setWindowSize(#arg_7_1.skipable_list - 1)
+	if arg_7_1.show_type == Msgbox4LinkCollectGuide.SHOW_TYPE_NORMAL then
+		setActive(self.owner, true)
+		setActive(self.ownerLimit, false)
+		setText(self.owner:Find("Text"), arg_7_1.count)
+	elseif arg_7_1.show_type == Msgbox4LinkCollectGuide.SHOW_TYPE_LIMIT then
+		setActive(self.owner, false)
+		setActive(self.ownerLimit, true)
+		setText(self.ownerLimit:Find("Text"), arg_7_1.count .. "/" .. (arg_7_1.count_limit or 0))
 	end
 
-	UIItemList.StaticAlign(self.list, self.tpl, #arg_7_1.skipable_list, function(arg_8_0, arg_8_1, arg_8_2)
+	local var_7_1 = #arg_7_1.skipable_list
+
+	if #arg_7_1.skipable_list > 1 then
+		self:setWindowSize(var_7_1 - 1)
+	end
+
+	UIItemList.StaticAlign(self.list, self.tpl, var_7_1, function(arg_8_0, arg_8_1, arg_8_2)
 		if arg_8_0 == UIItemList.EventUpdate then
 			local var_8_0 = arg_7_1.skipable_list[arg_8_1 + 1][1]
 			local var_8_1 = arg_7_1.skipable_list[arg_8_1 + 1][2]
 
 			changeToScrollText(arg_8_2:Find("mask/title"), arg_7_1.skipable_list[arg_8_1 + 1][3])
 			onButton(self, arg_8_2:Find("skip_btn"), function()
-				if var_8_0 == DOACoreActivityMsgBox.SKIP_TYPE_SCENE then
+				if var_8_0 == Msgbox4LinkCollectGuide.SKIP_TYPE_SCENE then
 					pg.m02:sendNotification(GAME.GO_SCENE, var_8_1[1], var_8_1[2] or {})
-				elseif var_8_0 == DOACoreActivityMsgBox.SKIP_TYPE_ACTIVITY then
+				elseif var_8_0 == Msgbox4LinkCollectGuide.SKIP_TYPE_ACTIVITY then
 					pg.m02:sendNotification(GAME.GO_SCENE, SCENE.ACTIVITY, {
 						id = var_8_1
 					})

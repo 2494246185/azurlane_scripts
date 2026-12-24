@@ -1005,6 +1005,12 @@ function Player:ExistCgChar()
 	return self.cgCharacter > 0
 end
 
+function Player:AddCgChar(arg_107_1)
+	if not self:ExistCgId(arg_107_1) then
+		table.insert(self.cgList, arg_107_1)
+	end
+end
+
 function Player:GetEducateCharacter()
 	return self.educateCharacter
 end
@@ -1013,27 +1019,27 @@ function Player:GetCgCharacter()
 	return self.cgCharacter
 end
 
-function Player:SetEducateCharacter(arg_109_1)
-	self.educateCharacter = arg_109_1
+function Player:SetEducateCharacter(arg_110_1)
+	self.educateCharacter = arg_110_1
 end
 
-function Player:SetCgCharacter(arg_110_1)
-	self.cgCharacter = arg_110_1
+function Player:SetCgCharacter(arg_111_1)
+	self.cgCharacter = arg_111_1
 end
 
-function Player:CanGetResource(arg_111_1)
-	local var_111_0 = id2res(arg_111_1)
-	local var_111_1
+function Player:CanGetResource(arg_112_1)
+	local var_112_0 = id2res(arg_112_1)
+	local var_112_1
 
-	if arg_111_1 == 1 then
-		var_111_1 = self:getLevelMaxGold()
-	elseif arg_111_1 == 2 then
-		var_111_1 = self:getLevelMaxOil()
+	if arg_112_1 == 1 then
+		var_112_1 = self:getLevelMaxGold()
+	elseif arg_112_1 == 2 then
+		var_112_1 = self:getLevelMaxOil()
 	else
 		assert(false)
 	end
 
-	if var_111_1 <= self[var_111_0] then
+	if var_112_1 <= self[var_112_0] then
 		return false
 	end
 
@@ -1041,10 +1047,10 @@ function Player:CanGetResource(arg_111_1)
 end
 
 function Player:GetExtendStoreCost()
-	local var_112_0 = {}
+	local var_113_0 = {}
 
 	if pg.mail_storeroom[self.mailStoreLevel].upgrade_gem > 0 then
-		var_112_0.diamond = Drop.New({
+		var_113_0.diamond = Drop.New({
 			type = DROP_TYPE_RESOURCE,
 			id = PlayerConst.ResDiamond,
 			count = pg.mail_storeroom[self.mailStoreLevel].upgrade_gem
@@ -1052,49 +1058,49 @@ function Player:GetExtendStoreCost()
 	end
 
 	if pg.mail_storeroom[self.mailStoreLevel].upgrade_gold > 0 then
-		var_112_0.gold = Drop.New({
+		var_113_0.gold = Drop.New({
 			type = DROP_TYPE_RESOURCE,
 			id = PlayerConst.ResGold,
 			count = pg.mail_storeroom[self.mailStoreLevel].upgrade_gold
 		})
 	end
 
-	return var_112_0.diamond, var_112_0.gold
+	return var_113_0.diamond, var_113_0.gold
 end
 
 function Player:IsStoreLevelMax()
 	return not pg.mail_storeroom[self.mailStoreLevel + 1]
 end
 
-function Player:updateMedalList(arg_114_1)
-	for iter_114_0, iter_114_1 in ipairs(arg_114_1) do
-		self.activityMedalGroupList[pg.activity_medal_template[iter_114_1.key].group] = self.activityMedalGroupList[pg.activity_medal_template[iter_114_1.key].group] or ActivityMedalGroup.New(pg.activity_medal_template[iter_114_1.key].group)
+function Player:updateMedalList(arg_115_1)
+	for iter_115_0, iter_115_1 in ipairs(arg_115_1) do
+		self.activityMedalGroupList[pg.activity_medal_template[iter_115_1.key].group] = self.activityMedalGroupList[pg.activity_medal_template[iter_115_1.key].group] or ActivityMedalGroup.New(pg.activity_medal_template[iter_115_1.key].group)
 
-		self.activityMedalGroupList[pg.activity_medal_template[iter_114_1.key].group]:UpdateMedal(iter_114_1.key, iter_114_1.value)
+		self.activityMedalGroupList[pg.activity_medal_template[iter_115_1.key].group]:UpdateMedal(iter_115_1.key, iter_115_1.value)
 	end
 end
 
-function Player:getActivityMedalExist(arg_115_1)
-	return self.activityMedalGroupList[pg.activity_medal_template[arg_115_1].group] and self.activityMedalGroupList[pg.activity_medal_template[arg_115_1].group]:OwnMedel(arg_115_1)
+function Player:getActivityMedalExist(arg_116_1)
+	return self.activityMedalGroupList[pg.activity_medal_template[arg_116_1].group] and self.activityMedalGroupList[pg.activity_medal_template[arg_116_1].group]:OwnMedel(arg_116_1)
 end
 
 function Player:getActivityMedalGroup()
 	return self.activityMedalGroupList
 end
 
-function Player:GetGuideIndex(arg_117_1)
-	if arg_117_1 then
+function Player:GetGuideIndex(arg_118_1)
+	if arg_118_1 then
 		return self.newGuideIndex
 	else
 		return self.guideIndex
 	end
 end
 
-function Player:UpdateGuideIndex(arg_118_1, arg_118_2)
-	if arg_118_1 then
-		self.newGuideIndex = arg_118_2
+function Player:UpdateGuideIndex(arg_119_1, arg_119_2)
+	if arg_119_1 then
+		self.newGuideIndex = arg_119_2
 	else
-		self.guideIndex = arg_118_2
+		self.guideIndex = arg_119_2
 	end
 end
 

@@ -445,6 +445,12 @@ function DialogueStep:GetCustomActorName()
 	if type(self.actorName) == "number" and self.actorName == 0 and getProxy(PlayerProxy) then
 		return getProxy(PlayerProxy):getRawData().name
 	elseif type(self.actorName) == "number" then
+		if self:ShouldReplaceDorm() then
+			if pg.dorm3d_dorm_template[self.actorName] and pg.dorm3d_dorm_template[self.actorName].name then
+				return pg.dorm3d_dorm_template[self.actorName].name
+			end
+		end
+
 		return ShipGroup.getDefaultShipNameByGroupID(self.actorName)
 	elseif type(self.actorName) == "string" then
 		return self.actorName

@@ -621,7 +621,15 @@ end
 function BattleSceneMediator:AddBullet(arg_52_1)
 	local var_52_0 = arg_52_1:GetBulletData()
 
+	if arg_52_1.__name == var_0_0.Battle.BattleScaleBullet.__name then
+		arg_52_1:TraceLifecycle("scene.add.begin", self)
+	end
+
 	self._bulletList[var_52_0:GetUniqueID()] = arg_52_1
+
+	if arg_52_1.__name == var_0_0.Battle.BattleScaleBullet.__name then
+		arg_52_1:TraceLifecycle("scene.add.registered", self)
+	end
 
 	local var_52_1 = arg_52_1:GetGO()
 
@@ -636,12 +644,20 @@ end
 
 function BattleSceneMediator:RemoveBullet(arg_53_1)
 	if self._bulletList[arg_53_1] then
+		if self._bulletList[arg_53_1].__name == var_0_0.Battle.BattleScaleBullet.__name then
+			self._bulletList[arg_53_1]:TraceLifecycle("scene.remove.begin", self)
+		end
+
 		self._particleBulletList[self._bulletList[arg_53_1]] = nil
 
 		self._bulletList[arg_53_1]:GetFactory():RemoveBullet(self._bulletList[arg_53_1])
 	end
 
 	self._bulletList[arg_53_1] = nil
+
+	if self._bulletList[arg_53_1] and self._bulletList[arg_53_1].__name == var_0_0.Battle.BattleScaleBullet.__name then
+		self._bulletList[arg_53_1]:TraceLifecycle("scene.remove.end", self)
+	end
 end
 
 function BattleSceneMediator:GetBulletRoot()

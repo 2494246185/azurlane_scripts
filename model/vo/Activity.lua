@@ -50,7 +50,8 @@ function Activity.GetType2Class()
 		[ActivityConst.ACTIVITY_TYPE_PT_RANK] = PTRankActivity,
 		[ActivityConst.ACTIVITY_TYPE_PT_BUFF] = PTBuffActivity,
 		[ActivityConst.ACTIVITY_TYPE_PT_BUFF_MARK2] = PTBuffActivity,
-		[ActivityConst.ACTIVITY_TYPE_UR_EXCHANGE] = URExchangeActivity
+		[ActivityConst.ACTIVITY_TYPE_UR_EXCHANGE] = URExchangeActivity,
+		[ActivityConst.ACTIVITY_TYPE_BUY_SKIN_GIVE_GIFT] = BuySkinGiveGiftActivity
 	}
 
 	return var_0_1

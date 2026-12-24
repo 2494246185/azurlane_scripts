@@ -20,6 +20,10 @@ function VoiceChat:GetBgName()
 end
 
 function VoiceChat:GetShipName()
+	if pg.dorm3d_dorm_template[self.shipGroup] and pg.dorm3d_dorm_template[self.shipGroup].name then
+		return pg.dorm3d_dorm_template[self.shipGroup].name
+	end
+
 	local var_3_0 = ShipGroup.getDefaultShipConfig(self.shipGroup)
 
 	assert(var_3_0, "shipGroup not found:" .. self.shipGroup)

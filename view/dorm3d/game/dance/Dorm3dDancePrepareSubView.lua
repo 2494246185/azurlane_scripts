@@ -9,7 +9,7 @@ function Dorm3dDancePrepareSubView:Init()
 
 	setText(self.songText, self.gameConfig.song_name)
 
-	local var_1_0 = ShipGroup.getDefaultShipNameByGroupID(self.contextData.groupId)
+	local var_1_0 = Apartment.GetName(self.contextData.groupId)
 
 	setText(self.performerText, i18n("dorm3d_cafe_minigame1", var_1_0))
 	setText(self.hintText, i18n("dorm3d_cafe_minigame2", var_1_0))

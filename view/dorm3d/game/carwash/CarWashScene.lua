@@ -31,6 +31,7 @@ function CarWashScene:loadingQueue()
 end
 
 function CarWashScene:preload(arg_8_1)
+	self.dormLoader = Dorm3dLoader.New(self)
 	self.sceneInfo = {
 		{
 			name = "map_carwash_01",
@@ -45,7 +46,7 @@ function CarWashScene:preload(arg_8_1)
 
 	seriesAsync({
 		function(arg_9_0)
-			self.hxHelper:LoadMaterials(self._loader, self.contextData.groupId, arg_9_0)
+			self.hxHelper:LoadMaterials(self.dormLoader, self.contextData.groupId, arg_9_0)
 		end,
 		function(arg_10_0)
 			SceneOpMgr.Inst:LoadSceneAsync(self.sceneInfo[1].path, self.sceneInfo[1].name, LoadSceneMode.Additive, function(arg_11_0, arg_11_1)
@@ -59,13 +60,88 @@ function CarWashScene:preload(arg_8_1)
 			end)
 		end,
 		function(arg_14_0)
-			self._loader:GetPrefab(pg.dorm3d_carwash[self.contextData.groupId].character_prefab, "", true, function(arg_15_0)
+			self.dormLoader:GetPrefab(pg.dorm3d_carwash[self.contextData.groupId].character_prefab, "", true, function(arg_15_0)
 				self.ladyGO = arg_15_0
 
 				arg_14_0()
 			end)
+		end,
+		function(arg_16_0)
+			self.extraProps = {}
+
+			local var_16_0 = self:CollectExtraPropABPaths()
+
+			if #var_16_0 == 0 then
+				arg_16_0()
+
+				return
+			end
+
+			parallelAsync(underscore.map(var_16_0, function(arg_17_0)
+				return function(arg_18_0)
+					self.dormLoader:GetPrefab(arg_17_0, "", true, function(arg_19_0)
+						setActive(arg_19_0, false)
+
+						local var_19_0 = arg_19_0:GetComponent(typeof(Animator)) or arg_19_0:GetComponentInChildren(typeof(Animator), true)
+
+						assert(var_19_0, "CarWash extra prop Animator not found: " .. tostring(arg_17_0))
+
+						self.extraProps[arg_17_0] = {
+							ab = arg_17_0,
+							go = arg_19_0,
+							tf = arg_19_0.transform,
+							animator = var_19_0
+						}
+
+						arg_18_0()
+					end)
+				end
+			end), arg_16_0)
 		end
 	}, arg_8_1)
+end
+
+function CarWashScene:CollectExtraPropABPaths()
+	local var_20_0 = {}
+	local var_20_1 = {}
+
+	local function var_20_2(arg_21_0)
+		if type(arg_21_0) ~= "table" or not arg_21_0[1] or arg_21_0[1] == "" then
+			return
+		end
+
+		local var_21_0 = arg_21_0[1]
+
+		if not var_20_1[arg_21_0[1]] then
+			var_20_1[var_21_0] = true
+
+			table.insert(var_20_0, var_21_0)
+		end
+	end
+
+	local var_20_3 = {}
+
+	for iter_20_0, iter_20_1 in ipairs(pg.dorm3d_carwash[self.contextData.groupId].pos or {}) do
+		table.insert(var_20_3, iter_20_1)
+	end
+
+	if pg.dorm3d_carwash[self.contextData.groupId].pos_phase2 and pg.dorm3d_carwash[self.contextData.groupId].pos_phase2 ~= 0 then
+		table.insert(var_20_3, pg.dorm3d_carwash[self.contextData.groupId].pos_phase2)
+	end
+
+	for iter_20_2, iter_20_3 in ipairs(var_20_3) do
+		if pg.dorm3d_carwash_pos[iter_20_3] then
+			var_20_2(pg.dorm3d_carwash_pos[iter_20_3].extra_item)
+
+			for iter_20_4, iter_20_5 in ipairs(pg.dorm3d_carwash_pos[iter_20_3].fury_anim or {}) do
+				if pg.dorm3d_carwash_animation[iter_20_5] then
+					var_20_2(pg.dorm3d_carwash_animation[iter_20_5].extra_item)
+				end
+			end
+		end
+	end
+
+	return var_20_0
 end
 
 function CarWashScene:willExit()
@@ -77,11 +153,13 @@ function CarWashScene:willExit()
 		self.updateHandler = nil
 	end
 
+	self.dormLoader:Dispose()
+
 	self.hxHelper = nil
 
-	seriesAsync(underscore.map(self.sceneInfo, function(arg_17_0)
-		return function(arg_18_0)
-			SceneOpMgr.Inst:UnloadSceneAsync(arg_17_0.path, arg_17_0.name, arg_18_0)
+	seriesAsync(underscore.map(self.sceneInfo, function(arg_23_0)
+		return function(arg_24_0)
+			SceneOpMgr.Inst:UnloadSceneAsync(arg_23_0.path, arg_23_0.name, arg_24_0)
 		end
 	end), function()
 		return

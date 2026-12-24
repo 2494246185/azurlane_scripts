@@ -28,6 +28,10 @@ function ys.Battle.BattleAirFighterCharacter:AddModel(arg_3_1)
 end
 
 function ys.Battle.BattleAirFighterCharacter:Update()
+	if not self._go or IsNil(self._go) then
+		return
+	end
+
 	self:UpdateMatrix()
 	self:UpdateUIComponentPosition()
 	self:UpdateHPPop()
@@ -53,8 +57,12 @@ function ys.Battle.BattleAirFighterCharacter:RemoveUnitEvent()
 	self._unitData:UnregisterEventListener(self, var_0_0.AIR_STRIKE_STATE_CHANGE)
 end
 
-function ys.Battle.BattleAirFighterCharacter:onStrikeStateChange()
+function ys.Battle.BattleAirFighterCharacter:SyncStrikeState()
 	local var_7_0 = self._unitData:GetStrikeState()
+
+	if not self._tf or IsNil(self._tf) then
+		return
+	end
 
 	if var_7_0 == var_0_1.STRIKE_STATE_FLY then
 		local var_7_1 = (12 / (self._unitData:GetFormationIndex() + 3) + 1) * self._unitData:GetSize()
@@ -63,29 +71,30 @@ function ys.Battle.BattleAirFighterCharacter:onStrikeStateChange()
 
 		self._tf.localScale = self._scaleVector
 
-		self._shadow:SetActive(false)
-	elseif var_7_0 == var_0_1.STRIKE_STATE_BACK then
+		if self._HPBar and not IsNil(self._HPBar) then
+			self._HPBar:SetActive(false)
+		end
+
+		if self._shadow and not IsNil(self._shadow) then
+			self._shadow:SetActive(false)
+		end
+	else
 		local var_7_2 = self._unitData:GetSize()
 
-		self._scaleVector:Set(-var_7_2, var_7_2, var_7_2)
+		self._scaleVector:Set(((var_7_0 == var_0_1.STRIKE_STATE_BACKWARD or var_7_0 == var_0_1.STRIKE_STATE_RECYCLE) and 1 or -1) * var_7_2, var_7_2, var_7_2)
 
 		self._tf.localScale = self._scaleVector
 
-		self._HPBar:SetActive(true)
-		self._shadow:SetActive(true)
-	elseif var_7_0 == var_0_1.STRIKE_STATE_DOWN then
-		-- block empty
-	elseif var_7_0 == var_0_1.STRIKE_STATE_ATTACK then
-		-- block empty
-	elseif var_7_0 == var_0_1.STRIKE_STATE_UP then
-		-- block empty
-	elseif var_7_0 == var_0_1.STRIKE_STATE_FREE then
-		-- block empty
-	elseif var_7_0 == var_0_1.STRIKE_STATE_BACKWARD then
-		local var_7_3 = self._unitData:GetSize()
+		if self._HPBar and not IsNil(self._HPBar) then
+			self._HPBar:SetActive(true)
+		end
 
-		self._scaleVector:Set(var_7_3, var_7_3, var_7_3)
-
-		self._tf.localScale = self._scaleVector
+		if self._shadow and not IsNil(self._shadow) then
+			self._shadow:SetActive(true)
+		end
 	end
+end
+
+function ys.Battle.BattleAirFighterCharacter:onStrikeStateChange()
+	self:SyncStrikeState()
 end

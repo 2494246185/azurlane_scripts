@@ -144,6 +144,7 @@ end
 function ys.Battle.BattleBulletUnit.Ctor(arg_7_0, arg_7_1, arg_7_2)
 	var_0_0.EventDispatcher.AttachEventDispatcher(arg_7_0)
 
+	arg_7_0._disposed = false
 	arg_7_0._battleProxy = var_0_0.Battle.BattleDataProxy.GetInstance()
 	arg_7_0._uniqueID = arg_7_1
 	arg_7_0._speedExemptKey = "bullet_" .. arg_7_1
@@ -160,6 +161,10 @@ function ys.Battle.BattleBulletUnit.Ctor(arg_7_0, arg_7_1, arg_7_2)
 end
 
 function ys.Battle.BattleBulletUnit:Update(arg_8_1)
+	if self._disposed then
+		return
+	end
+
 	local var_8_0 = self:GetSpeedRatio()
 
 	self:updateSpeed(arg_8_1)
@@ -192,6 +197,10 @@ function ys.Battle.BattleBulletUnit.SetStartTimeStamp(arg_11_0, arg_11_1)
 end
 
 function ys.Battle.BattleBulletUnit:Hit(arg_12_1, arg_12_2)
+	if self._disposed or not self._battleProxy:GetBulletList()[self._uniqueID] then
+		return
+	end
+
 	self._collidedList[arg_12_1] = true
 
 	self:DispatchEvent(var_0_0.Event.New(var_0_1.HIT, {
@@ -201,6 +210,10 @@ function ys.Battle.BattleBulletUnit:Hit(arg_12_1, arg_12_2)
 end
 
 function ys.Battle.BattleBulletUnit:Intercepted()
+	if self._disposed or not self._battleProxy:GetBulletList()[self._uniqueID] then
+		return
+	end
+
 	self:DispatchEvent(var_0_0.Event.New(var_0_1.INTERCEPTED, {}))
 end
 
@@ -716,6 +729,7 @@ function ys.Battle.BattleBulletUnit:IsAutoRotate()
 end
 
 function ys.Battle.BattleBulletUnit.Dispose(arg_96_0)
+	arg_96_0._disposed = true
 	arg_96_0._dataProxy = nil
 
 	var_0_0.EventDispatcher.DetachEventDispatcher(arg_96_0)
@@ -840,6 +854,10 @@ function ys.Battle.BattleBulletUnit.SetOutRangeCallback(arg_109_0, arg_109_1)
 end
 
 function ys.Battle.BattleBulletUnit:OutRange()
+	if self._disposed or not self._battleProxy:GetBulletList()[self._uniqueID] then
+		return
+	end
+
 	self:DispatchEvent(var_0_0.Event.New(var_0_1.OUT_RANGE, {}))
 	self:_outRangeFunc()
 end

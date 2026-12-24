@@ -23,15 +23,24 @@ function EscapeManorCollectMsgBox:Show(arg_3_1)
 	UpdateOwnDisplay(self.ownTF, var_3_0)
 	changeToScrollText(self.title, var_3_0.cfg.name)
 	setText(self.desc, var_3_0.desc)
-	setActive(self.owner, false)
-	setActive(self.ownerLimit, true)
-	setText(self.ownerLimit:Find("Text"), arg_3_1.count .. "/" .. (arg_3_1.count_limit or 0))
+
+	if arg_3_1.show_type == Msgbox4LinkCollectGuide.SHOW_TYPE_NORMAL then
+		setActive(self.owner, true)
+		setActive(self.ownerLimit, false)
+		setText(self.owner:Find("Text"), arg_3_1.count)
+	elseif arg_3_1.show_type == Msgbox4LinkCollectGuide.SHOW_TYPE_LIMIT then
+		setActive(self.owner, false)
+		setActive(self.ownerLimit, true)
+		setText(self.ownerLimit:Find("Text"), arg_3_1.count .. "/" .. (arg_3_1.count_limit or 0))
+	end
+
+	local var_3_1 = #arg_3_1.skipable_list
 
 	if #arg_3_1.skipable_list > 1 then
 		self.list.localPosition = Vector3(130, -49, 0)
 	end
 
-	UIItemList.StaticAlign(self.list, self.tpl, #arg_3_1.skipable_list, function(arg_4_0, arg_4_1, arg_4_2)
+	UIItemList.StaticAlign(self.list, self.tpl, var_3_1, function(arg_4_0, arg_4_1, arg_4_2)
 		if arg_4_0 == UIItemList.EventUpdate then
 			local var_4_0 = arg_3_1.skipable_list[arg_4_1 + 1][1]
 			local var_4_1 = arg_3_1.skipable_list[arg_4_1 + 1][2]

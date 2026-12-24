@@ -18,6 +18,10 @@ function CarWashLadySystem:OnInit()
 	self.waitingReactionReturnIdle = false
 	self.reactionLeftIdle = false
 	self.gameState = nil
+	self.extraProps = self:GetExtraProps() or {}
+	self.currentPosNode = nil
+	self.activeExtraProp = nil
+	self.isTimelineHidden = false
 end
 
 function CarWashLadySystem:RegisterEvents()
@@ -45,15 +49,23 @@ function CarWashLadySystem:RegisterEvents()
 		self:OnPlayPhase2Reaction(arg_8_1)
 	end)
 	self:Bind(CarWashTimelineSystem.TIMELINE_SEQUENCE_BEGIN, function()
+		self.isTimelineHidden = true
+
 		pg.ViewUtils.SetLayer(self.ladyTransform, Layer.UIHidden)
+		self:SetExtraPropTimelineHidden(self.activeExtraProp, true)
 	end)
 	self:Bind(CarWashTimelineSystem.TIMELINE_SEQUENCE_END, function()
+		self.isTimelineHidden = false
+
 		pg.ViewUtils.SetLayer(self.ladyTransform, Layer.Character3D)
 		pg.ViewUtils.SetLayer(self.physicsCollider, Layer.CameraRT)
+		self:SetExtraPropTimelineHidden(self.activeExtraProp, false)
 	end)
 end
 
 function CarWashLadySystem:OnDispose()
+	self:HideExtraProp()
+
 	self.hiddenReactionHitTime = nil
 	self.hiddenReactionConfigId = nil
 	self.hiddenReactionTriggered = nil
@@ -63,6 +75,10 @@ function CarWashLadySystem:OnDispose()
 	self.reactionLeftIdle = nil
 	self.gameState = nil
 	self.colliderMap = nil
+	self.extraProps = nil
+	self.currentPosNode = nil
+	self.activeExtraProp = nil
+	self.isTimelineHidden = nil
 end
 
 function CarWashLadySystem:OnUpdate(arg_12_1)
@@ -131,8 +147,15 @@ function CarWashLadySystem:OnLadyPosChanged(arg_18_1)
 	local var_18_0 = self.ladyPositionRoot:Find(self.posConfig.pos)
 
 	assert(var_18_0, "CarWash lady position node not found: " .. self.posConfig.pos)
+
+	self.currentPosNode = var_18_0
+
 	setParent(self.ladyTransform, var_18_0)
 	self:PlayAnim(self.posConfig.idle_anim, 0)
+
+	local var_18_1, var_18_2 = self:GetPosExtraItem(self.posConfig)
+
+	self:SyncExtraProp(var_18_1, var_18_2, 0)
 
 	if self.hitReactionTF and self.hitReactionComp then
 		setActive(self.hitReactionTF, false)
@@ -194,13 +217,13 @@ function CarWashLadySystem:OnCharacterHit(arg_25_1, arg_25_2, arg_25_3)
 	arg_25_3 = arg_25_3 or self:GetCharacterHitConfig(arg_25_1.collider.gameObject.name)
 
 	if arg_25_3 and self:CanTriggerReactionAnim() then
-		local var_25_0 = self:GetTriggerAnim(arg_25_3)
+		local var_25_0, var_25_1, var_25_2 = self:GetTriggerAnim(arg_25_3)
 
 		if var_25_0 ~= "" then
 			self:PlayReactionAnim(var_25_0, function()
 				self:Emit(CarWashGameFlowSystem.MODIFY_HEART_BEAT_VALUE, arg_25_3.mood_value_plus)
 				self:Emit(CarWashMainPage.SHOW_EXPRESSION_HUD, (arg_25_3.mood_value_plus > 0 or nil) and (CarWashMainPage.EXPRESSION_TYPE.LIKE or CarWashMainPage.EXPRESSION_TYPE.HATE))
-			end)
+			end, var_25_1, var_25_2)
 
 			return
 		end
@@ -266,13 +289,13 @@ function CarWashLadySystem:OnPlayPhase2Reaction(arg_30_1)
 
 	assert(pg.dorm3d_carwash_animation[arg_30_1.animId], "CarWash phase2 animation config not found: " .. tostring(arg_30_1.animId))
 
-	local var_30_1 = self:GetTriggerAnim(pg.dorm3d_carwash_animation[arg_30_1.animId])
+	local var_30_1, var_30_2, var_30_3 = self:GetTriggerAnim(pg.dorm3d_carwash_animation[arg_30_1.animId])
 
 	assert(var_30_1 ~= "", "CarWash phase2 reaction animation not found: " .. tostring(var_30_0))
 	warning("Play phase2 reaction anim: " .. var_30_1)
 	self:PlayReactionAnim(var_30_1, function()
 		existCall(arg_30_1.callback, true)
-	end)
+	end, var_30_2, var_30_3)
 end
 
 function CarWashLadySystem:TryHandleHiddenReaction(arg_32_1, arg_32_2)
@@ -327,27 +350,35 @@ end
 
 function CarWashLadySystem:GetTriggerAnim(arg_37_1)
 	if arg_37_1.anim ~= "" then
-		return arg_37_1.anim
+		local var_37_0, var_37_1 = self:GetAnimExtraItem(arg_37_1, false)
+
+		return arg_37_1.anim, var_37_0, var_37_1
 	end
 
 	if arg_37_1.anim_l ~= "" and arg_37_1.anim_r ~= "" then
-		if self:IsMainCameraOnLeftSide() then
-			return arg_37_1.anim_l
-		else
-			return arg_37_1.anim_r
+		local var_37_2 = self:IsMainCameraOnLeftSide()
+		local var_37_3
+
+		if var_37_2 then
+			var_37_3 = arg_37_1.anim_l or arg_37_1.anim_r
 		end
+
+		local var_37_4, var_37_5 = self:GetAnimExtraItem(arg_37_1, true, var_37_2)
+
+		return var_37_3, var_37_4, var_37_5
 	end
 
-	return ""
+	return "", nil, nil
 end
 
-function CarWashLadySystem:PlayReactionAnim(arg_38_1, arg_38_2)
+function CarWashLadySystem:PlayReactionAnim(arg_38_1, arg_38_2, arg_38_3, arg_38_4)
 	self.reactionAnim = arg_38_1
 	self.reactionCallback = arg_38_2
 	self.waitingReactionReturnIdle = true
 	self.reactionLeftIdle = false
 
 	self:PlayAnim(arg_38_1)
+	self:SyncExtraProp(arg_38_3, arg_38_4)
 end
 
 function CarWashLadySystem:UpdateReactionState()
@@ -368,6 +399,7 @@ function CarWashLadySystem:UpdateReactionState()
 	local var_39_0 = self.reactionCallback
 
 	self:ResetReactionState()
+	self:RestoreIdleExtraProp()
 	existCall(var_39_0)
 end
 
@@ -424,6 +456,160 @@ function CarWashLadySystem:PlayFaceAnim(arg_44_1)
 	end
 
 	self.ladyAnimator:CrossFadeInFixedTime(arg_44_1, 0, self.ladyAnimFaceLayerIndex)
+end
+
+function CarWashLadySystem:GetPosExtraItem(arg_45_1)
+	local var_45_0 = arg_45_1 and arg_45_1.extra_item
+
+	if type(arg_45_1 and arg_45_1.extra_item) ~= "table" or #var_45_0 == 0 then
+		return nil, nil
+	end
+
+	assert(#var_45_0 == 2 and var_45_0[1] ~= "" and var_45_0[2] ~= "", "CarWash pos extra_item must be {ab, anim}: posId=" .. tostring(arg_45_1.id))
+
+	return var_45_0[1], var_45_0[2]
+end
+
+function CarWashLadySystem:GetAnimExtraItem(arg_46_1, arg_46_2, arg_46_3)
+	local var_46_0 = arg_46_1 and arg_46_1.extra_item
+
+	if type(arg_46_1 and arg_46_1.extra_item) ~= "table" or #var_46_0 == 0 then
+		return nil, nil
+	end
+
+	if arg_46_2 then
+		assert(#var_46_0 == 3 and var_46_0[1] ~= "" and var_46_0[2] ~= "" and var_46_0[3] ~= "", "CarWash directional animation extra_item must be {ab, anim_l, anim_r}: animId=" .. tostring(arg_46_1.id))
+
+		return var_46_0[1], (arg_46_3 or nil) and (var_46_0[2] or var_46_0[3])
+	end
+
+	assert(#var_46_0 == 2 and var_46_0[1] ~= "" and var_46_0[2] ~= "", "CarWash animation extra_item must be {ab, anim}: animId=" .. tostring(arg_46_1.id))
+
+	return var_46_0[1], var_46_0[2]
+end
+
+function CarWashLadySystem:SyncExtraProp(arg_47_1, arg_47_2, arg_47_3)
+	if not arg_47_1 or arg_47_1 == "" then
+		self:HideExtraProp()
+
+		return
+	end
+
+	assert(arg_47_2 and arg_47_2 ~= "", "CarWash extra prop anim is empty for ab: " .. tostring(arg_47_1))
+	assert(self.currentPosNode, "CarWash current pos node is nil")
+
+	local var_47_0 = self.extraProps and self.extraProps[arg_47_1]
+
+	assert(var_47_0, "CarWash extra prop not preloaded: " .. tostring(arg_47_1))
+
+	local var_47_1 = self.activeExtraProp == var_47_0
+
+	if self.activeExtraProp ~= var_47_0 then
+		self:HideExtraProp()
+
+		self.activeExtraProp = var_47_0
+	end
+
+	local var_47_2 = var_47_0.tf.parent ~= self.currentPosNode
+
+	if var_47_0.tf.parent ~= self.currentPosNode or not var_47_1 then
+		setParent(var_47_0.tf, self.currentPosNode)
+
+		var_47_0.tf.localPosition = Vector3.zero
+		var_47_0.tf.localRotation = Quaternion.identity
+	end
+
+	if not var_47_1 then
+		setActive(var_47_0.go, true)
+
+		if self.isTimelineHidden then
+			self:SetExtraPropTimelineHidden(var_47_0, true)
+		end
+	end
+
+	local var_47_3 = var_47_0.animator
+
+	if IsUnityEditor and not var_47_3:HasState(0, Animator.StringToHash(arg_47_2)) then
+		errorMsg("！！！！！！！！道具动画不存在>>>>>>>>>>>>>", arg_47_1, arg_47_2)
+	end
+
+	arg_47_3 = arg_47_3 or 0.5
+
+	if not var_47_1 or var_47_2 or arg_47_3 <= 0 then
+		var_47_3:Play(arg_47_2, 0, 0)
+		var_47_3:Update(0)
+	elseif not var_47_3:GetCurrentAnimatorStateInfo(0):IsName(arg_47_2) then
+		var_47_3:CrossFadeInFixedTime(arg_47_2, arg_47_3, 0)
+	end
+end
+
+function CarWashLadySystem:RestoreIdleExtraProp()
+	local var_48_0, var_48_1 = self:GetPosExtraItem(self.posConfig)
+
+	if not var_48_0 then
+		self:HideExtraProp()
+
+		return
+	end
+
+	local var_48_2 = self.extraProps and self.extraProps[var_48_0]
+
+	if self.activeExtraProp == var_48_2 and var_48_2 and var_48_2.animator then
+		if not var_48_2.animator:IsInTransition(0) then
+			if var_48_2.animator:GetCurrentAnimatorStateInfo(0):IsName(var_48_1) then
+				return
+			end
+		end
+	end
+
+	self:SyncExtraProp(var_48_0, var_48_1, 0)
+end
+
+function CarWashLadySystem:HideExtraProp()
+	if not self.activeExtraProp then
+		return
+	end
+
+	self.activeExtraProp = nil
+
+	self:SetExtraPropTimelineHidden(self.activeExtraProp, false)
+
+	if not IsNil(self.activeExtraProp.go) then
+		setActive(self.activeExtraProp.go, false)
+	end
+end
+
+function CarWashLadySystem:SetExtraPropTimelineHidden(arg_50_1, arg_50_2)
+	if not arg_50_1 or IsNil(arg_50_1.tf) then
+		return
+	end
+
+	if arg_50_2 then
+		if arg_50_1.savedLayers then
+			return
+		end
+
+		local var_50_0 = {}
+
+		table.IpairsCArray(arg_50_1.tf:GetComponentsInChildren(typeof(Transform), true), function(arg_51_0, arg_51_1)
+			var_50_0[arg_51_1] = arg_51_1.gameObject.layer
+			arg_51_1.gameObject.layer = Layer.UIHidden
+		end)
+
+		arg_50_1.savedLayers = var_50_0
+	else
+		if not arg_50_1.savedLayers then
+			return
+		end
+
+		for iter_50_0, iter_50_1 in pairs(arg_50_1.savedLayers) do
+			if not IsNil(iter_50_0) then
+				iter_50_0.gameObject.layer = iter_50_1
+			end
+		end
+
+		arg_50_1.savedLayers = nil
+	end
 end
 
 return CarWashLadySystem

@@ -86,6 +86,10 @@ function ys.Battle.BattleShrapnelBulletUnit:Update(arg_7_1)
 end
 
 function ys.Battle.BattleShrapnelBulletUnit:ChangeShrapnelState(arg_8_1)
+	if self._disposed then
+		return
+	end
+
 	if var_0_5.STATE_PRIORITY[self._currentState] and var_0_5.STATE_PRIORITY[self._currentState] >= var_0_5.STATE_PRIORITY[arg_8_1] then
 		return
 	end

@@ -76,7 +76,7 @@ function Dorm3dDanceGameSubView:FlushCamera()
 end
 
 function Dorm3dDanceGameSubView:Flush()
-	setText(self._tf:Find("main/hint"), i18n("dorm3d_cafe_minigame2", (ShipGroup.getDefaultShipNameByGroupID(self.contextData.groupId))))
+	setText(self._tf:Find("main/hint"), i18n("dorm3d_cafe_minigame2", (Apartment.GetName(self.contextData.groupId))))
 
 	local var_11_0 = #self.contextData.photoData
 	local var_11_1 = #self.contextData.photoData >= Dorm3dDanceConst.PHOTO_TIMES

@@ -128,8 +128,18 @@ function Dorm3dPhotoSelectFrame:init()
 
 			self.loadingDic[arg_5_1] = true
 
-			LoadAnyAsync("ui/" .. var_5_0.frameTfName, "", nil, function(arg_8_0)
-				self.loadingDic[arg_5_1] = false
+			Dorm3dLoader.LoadFrameInstance("ui/" .. var_5_0.frameTfName, function(arg_8_0)
+				self.loadingDic[arg_5_1] = nil
+
+				if IsNil(arg_8_0) then
+					return
+				end
+
+				if self.exited then
+					Object.Destroy(arg_8_0)
+
+					return
+				end
 
 				setParent(arg_8_0, self.frameAdapter)
 
@@ -240,6 +250,10 @@ function Dorm3dPhotoSelectFrame:didEnter()
 		self:closeView()
 	end, SFX_CANCEL)
 	onButton(self, self.confirmBtnTrans, function()
+		if not self.frameDic[self.selectIndex] then
+			return
+		end
+
 		self:SelectFrame()
 		self:closeView()
 	end, SFX_CANCEL)

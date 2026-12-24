@@ -32,7 +32,10 @@ function BaseSystem:WrapContext(arg_2_1)
 			return arg_2_1:GetIKPointByName(arg_9_0)
 		end,
 		GetLoader = function()
-			return arg_2_1._loader
+			return arg_2_1.dormLoader
+		end,
+		MoveObjectToBaseScene = function(arg_11_0)
+			arg_2_1:MoveObjectToBaseScene(arg_11_0)
 		end,
 		GetRoom = function()
 			return arg_2_1.room
@@ -40,16 +43,16 @@ function BaseSystem:WrapContext(arg_2_1)
 		GetTimeIndex = function()
 			return arg_2_1.contextData and arg_2_1.contextData.timeIndex
 		end,
-		CheckSceneItemActive = function(arg_13_0)
+		CheckSceneItemActive = function(arg_14_0)
 			if arg_2_1.CheckSceneItemActive then
-				return arg_2_1:CheckSceneItemActive(arg_13_0)
+				return arg_2_1:CheckSceneItemActive(arg_14_0)
 			end
 
 			return true
 		end,
-		IsModeInHidePending = function(arg_14_0)
+		IsModeInHidePending = function(arg_15_0)
 			if arg_2_1.IsModeInHidePending then
-				return arg_2_1:IsModeInHidePending(arg_14_0)
+				return arg_2_1:IsModeInHidePending(arg_15_0)
 			end
 
 			return false
@@ -121,70 +124,70 @@ function BaseSystem:RegisterEvents()
 	return
 end
 
-function BaseSystem:Emit(arg_32_1, ...)
-	self.event:emit(arg_32_1, ...)
+function BaseSystem:Emit(arg_33_1, ...)
+	self.event:emit(arg_33_1, ...)
 end
 
-function BaseSystem:Bind(arg_33_1, arg_33_2)
-	self.bindings[arg_33_1] = self.bindings[arg_33_1] or {}
+function BaseSystem:Bind(arg_34_1, arg_34_2)
+	self.bindings[arg_34_1] = self.bindings[arg_34_1] or {}
 
-	table.insert(self.bindings[arg_33_1], arg_33_2)
-	self.event:connect(arg_33_1, arg_33_2)
+	table.insert(self.bindings[arg_34_1], arg_34_2)
+	self.event:connect(arg_34_1, arg_34_2)
 end
 
-function BaseSystem:Unbind(arg_34_1)
-	if not self.bindings[arg_34_1] then
+function BaseSystem:Unbind(arg_35_1)
+	if not self.bindings[arg_35_1] then
 		return
 	end
 
-	for iter_34_0, iter_34_1 in ipairs(self.bindings[arg_34_1]) do
-		self.event:disconnect(arg_34_1, iter_34_1)
+	for iter_35_0, iter_35_1 in ipairs(self.bindings[arg_35_1]) do
+		self.event:disconnect(arg_35_1, iter_35_1)
 	end
 
-	self.bindings[arg_34_1] = nil
+	self.bindings[arg_35_1] = nil
 end
 
 function BaseSystem:UnbindAll()
-	for iter_35_0, iter_35_1 in pairs(self.bindings) do
-		self:Unbind(iter_35_0)
+	for iter_36_0, iter_36_1 in pairs(self.bindings) do
+		self:Unbind(iter_36_0)
 	end
 
 	self.bindings = {}
 end
 
-function BaseSystem:Update(arg_36_1)
+function BaseSystem:Update(arg_37_1)
 	if not self.isInitialized then
 		return
 	end
 
-	self:OnUpdate(arg_36_1)
+	self:OnUpdate(arg_37_1)
 end
 
-function BaseSystem:OnUpdate(arg_37_1)
+function BaseSystem:OnUpdate(arg_38_1)
 	return
 end
 
-function BaseSystem:LateUpdate(arg_38_1)
+function BaseSystem:LateUpdate(arg_39_1)
 	if not self.isInitialized then
 		return
 	end
 
-	self:OnLateUpdate(arg_38_1)
+	self:OnLateUpdate(arg_39_1)
 end
 
-function BaseSystem:OnLateUpdate(arg_39_1)
+function BaseSystem:OnLateUpdate(arg_40_1)
 	return
 end
 
-function BaseSystem:HandleNotification(arg_40_1, arg_40_2)
+function BaseSystem:HandleNotification(arg_41_1, arg_41_2)
 	if not self.isInitialized then
 		return
 	end
 
-	self:OnHandleNotification(arg_40_1, arg_40_2)
+	self:OnHandleNotification(arg_41_1, arg_41_2)
 end
 
-function BaseSystem:OnHandleNotification(arg_41_1, arg_41_2)
+function BaseSystem:OnHandleNotification(arg_42_1, arg_42_2)
 	return
 end
 
@@ -192,12 +195,12 @@ function BaseSystem.GetInterests()
 	return {}
 end
 
-function BaseSystem:Func(arg_43_1, ...)
+function BaseSystem:Func(arg_44_1, ...)
 	if not self.isInitialized then
 		return nil
 	end
 
-	local var_43_0 = self.scene
+	local var_44_0 = self.scene
 
 	if not self.scene then
 		warning("Scene is nil")
@@ -205,23 +208,23 @@ function BaseSystem:Func(arg_43_1, ...)
 		return nil
 	end
 
-	local var_43_1 = var_43_0[arg_43_1]
+	local var_44_1 = var_44_0[arg_44_1]
 
-	if not var_43_0[arg_43_1] then
-		warning("Method " .. arg_43_1 .. " not found in scene")
+	if not var_44_0[arg_44_1] then
+		warning("Method " .. arg_44_1 .. " not found in scene")
 
 		return nil
 	end
 
-	return var_43_1(var_43_0, ...)
+	return var_44_1(var_44_0, ...)
 end
 
-function BaseSystem:Get(arg_44_1)
+function BaseSystem:Get(arg_45_1)
 	if not self.isInitialized then
 		return nil
 	end
 
-	return self.scene[arg_44_1]
+	return self.scene[arg_45_1]
 end
 
 function BaseSystem:GetModelRoot()
@@ -232,28 +235,32 @@ function BaseSystem:GetCurrentLadyEnv()
 	return self.context.GetCurrentLadyEnv()
 end
 
-function BaseSystem:GetLadyBaseZone(arg_47_1)
-	return self.context.GetLadyBaseZone(arg_47_1)
+function BaseSystem:GetLadyBaseZone(arg_48_1)
+	return self.context.GetLadyBaseZone(arg_48_1)
 end
 
-function BaseSystem:GetSceneItem(arg_48_1)
-	return self.context.GetSceneItem(arg_48_1)
+function BaseSystem:GetSceneItem(arg_49_1)
+	return self.context.GetSceneItem(arg_49_1)
 end
 
 function BaseSystem:GetFurnitureSlotRoot()
 	return self.context.GetFurnitureSlotRoot()
 end
 
-function BaseSystem:GetZoneByName(arg_50_1)
-	return self.context.GetZoneByName(arg_50_1)
+function BaseSystem:GetZoneByName(arg_51_1)
+	return self.context.GetZoneByName(arg_51_1)
 end
 
-function BaseSystem:GetIKPointByName(arg_51_1)
-	return self.context.GetIKPointByName(arg_51_1)
+function BaseSystem:GetIKPointByName(arg_52_1)
+	return self.context.GetIKPointByName(arg_52_1)
 end
 
 function BaseSystem:GetLoader()
 	return self.context.GetLoader()
+end
+
+function BaseSystem:MoveObjectToBaseScene(arg_54_1)
+	self.context.MoveObjectToBaseScene(arg_54_1)
 end
 
 function BaseSystem:GetRoom()
@@ -264,12 +271,12 @@ function BaseSystem:GetTimeIndex()
 	return self.context.GetTimeIndex()
 end
 
-function BaseSystem:CheckSceneItemActive(arg_55_1)
-	return self.context.CheckSceneItemActive(arg_55_1)
+function BaseSystem:CheckSceneItemActive(arg_57_1)
+	return self.context.CheckSceneItemActive(arg_57_1)
 end
 
-function BaseSystem:IsModeInHidePending(arg_56_1)
-	return self.context.IsModeInHidePending(arg_56_1)
+function BaseSystem:IsModeInHidePending(arg_58_1)
+	return self.context.IsModeInHidePending(arg_58_1)
 end
 
 function BaseSystem:GetIsInFurnitureSelect()

@@ -55,19 +55,30 @@ end
 function pg.CriMgr:InitCri(arg_8_1)
 	local var_8_0 = GameObject.Find("CRIWARE")
 
-	var_8_0:AddComponent(typeof(CriWareMgr))
+	GetOrAddComponent(var_8_0, typeof(CriWareMgr))
 
 	self.criInitializer = var_8_0:GetComponent(typeof(CriWare.CriWareInitializer))
-	self.criInitializer.fileSystemConfig.numberOfLoaders = 128
-	self.criInitializer.manaConfig.numberOfDecoders = 128
-	self.criInitializer.atomConfig.useRandomSeedWithTime = true
-	self.criInitializer.DecrypterConfig.key = "621561580448882"
 
-	self.criInitializer:Initialize()
+	if not CriWare.CriWareInitializer.IsInitialized() then
+		self.criInitializer.fileSystemConfig.numberOfLoaders = 128
+		self.criInitializer.manaConfig.numberOfDecoders = 128
+		self.criInitializer.atomConfig.useRandomSeedWithTime = true
+		self.criInitializer.DecrypterConfig.key = "621561580448882"
 
-	self.criInst = CriWareMgr.Inst
+		self.criInitializer:Initialize()
+	end
 
-	self.criInst:Init(function()
+	local var_8_1 = CriWareMgr.Inst
+
+	CriWareMgr.Inst:Init(function()
+		if self.criInst == var_8_1 and not IsNil(self.bgmWaveAnalyzer) then
+			arg_8_1()
+
+			return
+		end
+
+		self.criInst = var_8_1
+
 		self:ResetAllVolume()
 
 		local var_9_0 = self.criInst:GetChannelData(var_0_1.C_VOICE)

@@ -74,10 +74,10 @@ function Dorm3dHxHelper:LoadMaterials(arg_5_1, arg_5_2, arg_5_3)
 
 	for iter_5_4, iter_5_5 in pairs(var_5_1) do
 		table.insert(var_5_4, function(arg_6_0)
-			arg_5_1:StoreBundle(iter_5_4, function()
+			arg_5_1:StoreBundle(iter_5_4, function(arg_7_0)
 				for iter_7_0, iter_7_1 in ipairs(iter_5_5) do
 					local var_7_0, var_7_1 = unpack(iter_7_1)
-					local var_7_2 = AssetBundleHelper.LoadAsset(iter_5_4, var_7_1, typeof(Material))
+					local var_7_2 = arg_7_0(var_7_1, typeof(Material))
 
 					assert(not IsNil(var_7_2), string.format("Failed to load Dorm3D HX material: skin=%s bundle=%s asset=%s", var_7_0, iter_5_4, var_7_1))
 
@@ -285,7 +285,11 @@ function Dorm3dHxHelper:ShowHolyLight(arg_18_1, arg_18_2)
 		var_19_2.axisThreshold = var_19_2.defaultAxisThreshold
 		var_19_2.rotationOffset = Vector3(unpack(var_19_1.rotation_offset))
 
-		LoadSpriteAsync(var_19_1.texture, "", function(arg_20_0)
+		Dorm3dLoader.LoadSpriteAsync(var_19_1.texture, "", function(arg_20_0)
+			if IsNil(arg_19_2) then
+				return
+			end
+
 			local var_20_0 = arg_19_2:GetComponent(typeof(Image))
 
 			var_20_0.sprite = arg_20_0

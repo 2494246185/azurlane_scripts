@@ -26,6 +26,7 @@ function ys.Battle.BattleAirFighterCharacterFactory:MakeModel(arg_3_1)
 		self:MakePopNumPool(arg_3_1)
 		self:MakeBloodBar(arg_3_1)
 		self:MakeShadow(arg_3_1)
+		arg_3_1:SyncStrikeState()
 	end
 
 	self:GetCharacterPool():InstAirCharacter(arg_3_1:GetModleID(), function(arg_5_0)

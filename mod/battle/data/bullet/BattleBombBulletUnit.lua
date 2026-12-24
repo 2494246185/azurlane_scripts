@@ -50,6 +50,10 @@ function ys.Battle.BattleBombBulletUnit:IsOutRange(arg_5_1)
 end
 
 function ys.Battle.BattleBombBulletUnit:OutRange()
+	if self._disposed then
+		return
+	end
+
 	self:DispatchEvent(var_0_0.Event.New(var_0_1.EXPLODE, {
 		UID = unitUniqueID
 	}))
