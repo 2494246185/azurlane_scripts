@@ -1,0 +1,16 @@
+{
+  "version": "9.8.174",
+  "is_patch": false,
+  "updated_at": "2026-12-24T03:17:51.576338+00:00",
+  "file_count": 47356,
+  "total_size": 434908685,
+  "archive_size": 0,
+  "archive_format": null,
+  "archive_name": null,
+  "raw_version": "9.8.174",
+  "patch_sequence": 1,
+  "scripts64_md5": "d7928f3321dd8b6fc9d123a6f920a991",
+  "azhash": "$azhash$9$8$174$86d2fd1f90c0439b",
+  "ref": "v9.8.174",
+  "storage": "github"
+}
