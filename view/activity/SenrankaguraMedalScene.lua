@@ -10,8 +10,8 @@ function SenrankaguraMedalScene:getUIName()
 end
 
 function SenrankaguraMedalScene.GetTaskCountAble()
-	local var_2_1
 	local var_2_0
+	local var_2_1
 
 	if not getProxy(ActivityProxy):getActivityById(ActivityConst.SENRANKAGURA_TASK_ID) then
 		do return false end

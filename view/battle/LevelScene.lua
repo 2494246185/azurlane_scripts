@@ -2587,8 +2587,8 @@ function LevelScene:GetMapBG(arg_217_1, arg_217_2)
 		local var_217_4 = {
 			self:GetMapElement(arg_217_1)
 		}
-		local var_217_6
 		local var_217_5
+		local var_217_6
 
 		if not arg_217_2 or math.abs(var_217_0 - arg_217_2) ~= 1 then
 			do return var_217_4 end

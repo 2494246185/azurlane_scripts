@@ -136,8 +136,8 @@ function BossSingleBattleFleetSelectSubPanel:SetOilLimit(arg_11_1)
 
 		setActive(self.rtCostLimit:Find("cost_noraml/Text"), arg_11_1[1] > 0)
 
-		local var_11_4
 		local var_11_3
+		local var_11_4
 
 		if var_11_2 > 0 then
 			setText(self.rtCostLimit:Find("cost_noraml/Text"), string.format("%s(%d)", i18n("formationScene_use_oil_limit_surface"), var_11_2))

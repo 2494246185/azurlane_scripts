@@ -168,8 +168,8 @@ function MainLiveAreaPage:OnInit()
 			table.insert(var_17_0, function(arg_19_0)
 				local var_19_0 = {}
 				local var_19_1 = GroupHelper.GetGroupMgrByName(var_17_1)
-				local var_19_3
 				local var_19_2
+				local var_19_3
 
 				if var_19_1.toUpdate then
 					for iter_19_0 = 0, var_19_1.toUpdate.Count - 1 do
