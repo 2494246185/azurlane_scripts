@@ -22,7 +22,7 @@ function ShadowCityMainPage:OnUpdateFlush()
 end
 
 function ShadowCityMainPage:updateTip()
-	setActive(self.rpManual, (getProxy(ActivityProxy):getActivityById(self.activity:getConfig("config_client").medalGroupId):readyToAchieve()))
+	setActive(self.rpManual, (getProxy(ActivityProxy):getActivityById(self.activity:getConfig("config_client").medal_group_id):readyToAchieve()))
 end
 
 return ShadowCityMainPage

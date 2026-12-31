@@ -63,9 +63,7 @@ function CatterySettlementPage:SetPainting()
 	self._loader:GetPaintingPrefab({
 		self.painting,
 		var_9_0,
-		"jiesuan",
-		nil,
-		"commanderpainting/"
+		"jiesuan"
 	}, true, nil)
 end
 
